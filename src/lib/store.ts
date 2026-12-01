@@ -81,7 +81,7 @@ export function useStore() {
     return () => { alive = false; };
   }, []);
 
-  // Compte Rise : à la connexion, on garde la version la plus récente (compte ou téléphone)
+  // Compte NMB : à la connexion, on garde la version la plus récente (compte ou téléphone)
   useEffect(() => {
     const attach = async (u: Who) => {
       const changed = u?.id !== userRef.current?.id;

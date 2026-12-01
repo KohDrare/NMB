@@ -111,7 +111,7 @@ export function Onboarding({ onDone, initial, acct }: { onDone: (s: (prev: State
       if (!s || !s.arc || !Array.isArray(s.quests)) throw new Error();
       buzz([10, 30, 10]);
       onDone(() => ({ ...migrate(s), onboarded: true }));
-    } catch { setImportErr('Ce n’est pas une sauvegarde Rise valide.'); }
+    } catch { setImportErr('Ce n’est pas une sauvegarde NMB valide.'); }
   };
 
   const qs = useMemo(() => visibleQuestions(a), [a]);

@@ -16,7 +16,7 @@ interface Float { id: number; x: number; y: number; text: string; sub?: string }
 const TABS: { k: Tab; label: string; icon: string }[] = [
   { k: 'today', label: 'Quêtes', icon: '⚔' },
   { k: 'agenda', label: 'Agenda', icon: '▦' },
-  { k: 'code', label: 'Code', icon: '☯' },
+  { k: 'code', label: 'Rise', icon: '☯' },
   { k: 'status', label: 'Statut', icon: '◉' },
   { k: 'arc', label: 'Arc', icon: '◈' },
 ];

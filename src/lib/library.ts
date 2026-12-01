@@ -92,7 +92,7 @@ export const LIBRARY: LibQuest[] = [
   { key: 'gentil', icon: '🤝', stat: 'confiance', pillar: 'onizuka', kind: 'check', minutes: 10, slot: 'any', goals: ['social'], weak: [],
     levels: [{ name: 'Un acte gentil concret', rank: 'D', freq: 2 }, { name: 'Un acte gentil concret', rank: 'D', freq: 4 }, { name: 'Aider vraiment quelqu’un', rank: 'C', freq: 3 }] },
   { key: 'journal', icon: '✍️', stat: 'sagesse', pillar: 'onizuka', kind: 'check', minutes: 8, slot: 'soir', goals: ['esprit'], weak: ['stress', 'constance'],
-    levels: [{ name: 'Écrire une phrase sur ma journée', rank: 'E', freq: 5 }, { name: 'Bilan du soir LE CODE', rank: 'D', freq: 7 }, { name: 'Bilan + une leçon apprise', rank: 'C', freq: 7 }] },
+    levels: [{ name: 'Écrire une phrase sur ma journée', rank: 'E', freq: 5 }, { name: 'Bilan du soir Rise', rank: 'D', freq: 7 }, { name: 'Bilan + une leçon apprise', rank: 'C', freq: 7 }] },
   { key: 'famille', icon: '🏠', stat: 'confiance', pillar: 'onizuka', kind: 'check', minutes: 30, slot: 'soir', goals: ['social'], weak: ['telephone'],
     levels: [{ name: 'Moment sans écran avec la famille / les potes', rank: 'D', freq: 2 }, { name: 'Moment sans écran avec la famille / les potes', rank: 'C', freq: 3 }] },
 ];

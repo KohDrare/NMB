@@ -61,7 +61,7 @@ export function Settings({ state, c, update, replace, acct }: {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `rise-sauvegarde-${todayKey()}.json`;
+    a.download = `nmb-sauvegarde-${todayKey()}.json`;
     try { a.click(); } catch { /* téléchargement bloqué */ }
   };
   const copyData = () => {
@@ -182,7 +182,7 @@ export function Settings({ state, c, update, replace, acct }: {
         {info && <p className="mono" style={{ marginTop: 10, color: 'var(--accent)' }}>{info}</p>}
       </Panel>
 
-      <p className="muted small center foot">Rise v0.2 · fait maison</p>
+      <p className="muted small center foot">NMB v0.2 · fait maison</p>
 
       {builder && !editing && <ProgramBuilder state={state} update={update} onClose={() => setBuilder(false)} onCustom={() => setEditing({})} />}
       {editing && <QuestEditor quest={editing} onClose={() => setEditing(null)} onSave={save} onArchive={editing.id ? () => archive(editing.id!) : undefined} />}

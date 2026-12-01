@@ -331,7 +331,7 @@ export const DUEL_INSIGHT = [
   'Anakin n’a pas choisi la cruauté. Il a choisi de sauver celle qu’il aimait, à tout prix. Amour + peur de perdre + refus de lâcher = la chute. La plupart des ténèbres commencent par une bonne intention qui s’accroche.',
   'Le bien n’est pas l’absence d’émotion, de peur ou d’ombre. C’est le refus de les laisser commander. La lumière est plus exigeante parce qu’elle demande de lâcher ; les ténèbres sont plus faciles parce qu’elles flattent l’ego et promettent un raccourci. Plus rapide n’est jamais plus fort.',
 ];
-export const DUEL_TIEBACK = 'C’est le même combat que tout LE CODE. La voie Jedi, c’est la présence, la liberté du regard des autres (Luffy), la maîtrise calme (Goku), la compassion qui voit le bon (Onizuka). La voie Sith, ce sont les pièges : l’ego, l’attachement à l’image, l’action dictée par la peur, le besoin de dominer. Le côté obscur n’est pas plus fort. Il est juste plus rapide, et il dévore celui qui l’emprunte.';
+export const DUEL_TIEBACK = 'C’est le même combat que tout Rise. La voie Jedi, c’est la présence, la liberté du regard des autres (Luffy), la maîtrise calme (Goku), la compassion qui voit le bon (Onizuka). La voie Sith, ce sont les pièges : l’ego, l’attachement à l’image, l’action dictée par la peur, le besoin de dominer. Le côté obscur n’est pas plus fort. Il est juste plus rapide, et il dévore celui qui l’emprunte.';
 DUEL.push(['Le chemin', 'Plus dur, plus lent : il libère', 'Plus rapide, séduisant : il asservit']);
 
 /** Parole du jour : tourne parmi tous les maîtres. */

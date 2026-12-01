@@ -69,7 +69,7 @@ export function Code({ state, c, update }: { state: State; c: Computed; update: 
 
   return (
     <div className="screen code-screen">
-      <h1 className="screen-title">LE <em>CODE</em></h1>
+      <h1 className="screen-title"><em>RISE</em></h1>
       <div className="seg three">
         <button className={view === 'maitres' ? 'on' : ''} onClick={() => setView('maitres')}>☯ Maîtres</button>
         <button className={view === 'boussole' ? 'on' : ''} onClick={() => setView('boussole')}>🧭 Boussole</button>
@@ -167,7 +167,7 @@ export function Code({ state, c, update }: { state: State; c: Computed; update: 
         <p className="rit-q">🏴‍☠️ Être sincère avant d’être impressionnant.</p>
         <p className="rit-q">🏍️ Chercher à comprendre avant de juger.</p>
         <p className="rit-q">🏴‍☠️ Face à un problème : répondre par une action concrète.</p>
-        <h5 className="fold-h">Le soir · ai-je vécu le code ?</h5>
+        <h5 className="fold-h">Le soir · ai-je vécu Rise ?</h5>
         {EVENING.map((e, i) => <p key={i} className="rit-q"><span>{PILLARS[e.p].icon}</span>{e.t}</p>)}
         <p className="muted small" style={{ marginTop: 8 }}>Le fil conducteur : quand tu remarques que tu es parti dans ta tête, reviens. Une respiration. Le présent.</p>
       </details>

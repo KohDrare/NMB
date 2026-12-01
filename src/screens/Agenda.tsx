@@ -206,7 +206,7 @@ export function Agenda({ state, c, update }: { state: State; c: Computed; update
 
       {/* ---- Import Calendrier Apple ---- */}
       <Panel label="MON CALENDRIER APPLE">
-        <p className="muted small">Importe ton calendrier (boulot, cours, entraînements) pour voir tes journées chargées directement dans Rise, à côté de tes quêtes.</p>
+        <p className="muted small">Importe ton calendrier (boulot, cours, entraînements) pour voir tes journées chargées directement dans NMB, à côté de tes quêtes.</p>
         {(state.calendars || []).map(cal => (
           <div key={cal.id} className="imp-cal" style={{ borderLeftColor: cal.color }}>
             <div><b>{cal.name}</b><small>{cal.items.length} événements · importé le {prettyDate(cal.importedAt)}</small></div>

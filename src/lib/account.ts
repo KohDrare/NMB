@@ -1,6 +1,6 @@
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
 
-/* Compte Rise : connexion e-mail + mot de passe, sauvegarde de toutes tes données dans le cloud.
+/* Compte NMB : connexion e-mail + mot de passe, sauvegarde de toutes tes données dans le cloud.
    Table `saves` (une ligne par joueur, protégée : chacun ne voit que la sienne).
    L'URL et la clé publique (faite pour être dans l'app) viennent de la config du projet Supabase. */
 
