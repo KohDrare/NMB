@@ -33,6 +33,7 @@ export interface Quest {
   slot?: 'matin' | 'journee' | 'soir' | 'any';
   reason?: string;      // pourquoi le Système l'a choisie
   when?: string;        // moment conseillé
+  myWhy?: string;       // le pourquoi personnel du joueur
 }
 
 export interface Arc { id: string; name: string; start: string; length: number }
@@ -92,4 +93,7 @@ export interface State {
   adapt?: Record<string, string>;   // questId → date de la dernière mise au point
   adaptSeen?: string;               // date du dernier popup
   calendars?: import('./icsimport').ImportedCal[];   // calendriers importés (Apple)
+  whyChains?: WhyChain[];           // chaînes des pourquoi
 }
+
+export interface WhyChain { id: string; date: string; topic: string; steps: string[]; root?: string }

@@ -5,6 +5,7 @@ import { ALGO, COMPASS, DUEL, DUEL_INSIGHT, DUEL_TIEBACK, JEDI, MASTERS, MORNING
 import { buzz } from '../lib/store';
 import { Panel } from '../components/ui';
 import { Understand } from '../components/Understand';
+import { Compass } from '../components/Compass';
 
 const tagIcons = (c: string) => c === 'mix' ? '🏴‍☠️🐉🏍️' : PILLARS[c as keyof typeof PILLARS].icon;
 
@@ -43,14 +44,14 @@ function MasterSheet({ m, onClose }: { m: Master; onClose: () => void }) {
   );
 }
 
-export function Code({ c }: { state: State; c: Computed }) {
+export function Code({ state, c, update }: { state: State; c: Computed; update: (fn: (s: State) => State) => void }) {
   const [q, setQ] = useState('');
   const [need, setNeed] = useState<string | null>(null);
   const [open, setOpen] = useState<Master | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const [pIdx, setPIdx] = useState(c.arcDay * 7 + 3);
   const parole = paroleOfDay(pIdx);
-  const [view, setView] = useState<'maitres' | 'comprendre'>('maitres');
+  const [view, setView] = useState<'maitres' | 'boussole' | 'comprendre'>('maitres');
 
   const needObj = NEEDS.find(n => n.k === need);
   const list = useMemo(() => {
@@ -69,11 +70,12 @@ export function Code({ c }: { state: State; c: Computed }) {
   return (
     <div className="screen code-screen">
       <h1 className="screen-title">LE <em>CODE</em></h1>
-      <div className="seg">
-        <button className={view === 'maitres' ? 'on' : ''} onClick={() => setView('maitres')}>☯ Maîtres & réflexes</button>
+      <div className="seg three">
+        <button className={view === 'maitres' ? 'on' : ''} onClick={() => setView('maitres')}>☯ Maîtres</button>
+        <button className={view === 'boussole' ? 'on' : ''} onClick={() => setView('boussole')}>🧭 Boussole</button>
         <button className={view === 'comprendre' ? 'on' : ''} onClick={() => setView('comprendre')}>🧠 Comprendre</button>
       </div>
-      {view === 'comprendre' ? <Understand /> : <>
+      {view === 'comprendre' ? <Understand /> : view === 'boussole' ? <Compass state={state} update={update} /> : <>
       <p className="code-intro">Un manuel mental. Tu ne deviens pas Luffy, Goku ou Onizuka : <b>tu deviens toi</b>. Ils sont là comme des maîtres, quand tu as besoin d’inspiration ou que tu ne sais pas comment réagir. Ici, pas de quêtes, pas de points.</p>
 
       {/* ---- Parole du jour ---- */}

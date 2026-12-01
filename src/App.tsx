@@ -22,7 +22,7 @@ const TABS: { k: Tab; label: string; icon: string }[] = [
 ];
 
 export default function App() {
-  const [state, update, replace] = useStore();
+  const [state, update, replace, acct] = useStore();
   const [tab, setTab] = useState<Tab>('today');
   const [floats, setFloats] = useState<Float[]>([]);
   const [perfect, setPerfect] = useState(false);
@@ -65,7 +65,7 @@ export default function App() {
     setTimeout(() => setFloats(f => f.filter(z => z.id !== id)), 1300);
   };
 
-  if (!state.onboarded) return <div className="app"><div className="bg-fx" /><Onboarding initial={state.profile} onDone={update} /></div>;
+  if (!state.onboarded) return <div className="app"><div className="bg-fx" /><Onboarding initial={state.profile} onDone={update} acct={acct} /></div>;
 
   return (
     <div className="app">
@@ -73,10 +73,10 @@ export default function App() {
       <main>
         {tab === 'today' && <Today state={state} c={c} update={update} onXp={onXp} onSettings={() => setTab('settings')} onCode={() => setTab('code')} />}
         {tab === 'agenda' && <Agenda state={state} c={c} update={update} />}
-        {tab === 'code' && <Code state={state} c={c} />}
+        {tab === 'code' && <Code state={state} c={c} update={update} />}
         {tab === 'arc' && <ArcMap state={state} c={c} />}
         {tab === 'status' && <Status state={state} c={c} onSettings={() => setTab('settings')} />}
-        {tab === 'settings' && <Settings state={state} c={c} update={update} replace={replace} />}
+        {tab === 'settings' && <Settings state={state} c={c} update={update} replace={replace} acct={acct} />}
       </main>
 
       <nav className="tabbar">

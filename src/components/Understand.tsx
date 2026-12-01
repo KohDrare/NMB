@@ -6,24 +6,55 @@ import { Panel } from './ui';
 
 const TIER_ORDER: Tier[] = ['racine', 'fondation', 'resultat'];
 
+type Edge = { from: string; to: string; level: 1 | 2 };
+const TIER_IX: Record<Tier, number> = { racine: 0, fondation: 1, resultat: 2 };
+
+/** Les liens à dessiner : uniquement d'une colonne à la suivante (racine → fondation → résultat),
+    pour que tout se lise comme une cascade qui part des racines. */
+function cascade(sel: string): { edges: Edge[]; down: Set<string>; up: Set<string>; chains: string[][] } {
+  const o = OBJ[sel]; const edges: Edge[] = []; const down = new Set<string>(); const up = new Set<string>(); const chains: string[][] = [];
+  if (!o) return { edges, down, up, chains };
+  const ti = TIER_IX[o.tier];
+  const next = (k: string) => (OBJ[k]?.links || []).map(l => l.to).filter(t => TIER_IX[OBJ[t].tier] === TIER_IX[OBJ[k].tier] + 1);
+  const prev = (k: string) => causesOf(k).map(c => c.from.k).filter(f => TIER_IX[OBJ[f].tier] === TIER_IX[OBJ[k].tier] - 1);
+  // vers la droite
+  const l1 = next(sel);
+  l1.forEach(t => { edges.push({ from: sel, to: t, level: 1 }); down.add(t); });
+  if (ti === 0) {
+    const reached = new Set<string>();
+    l1.forEach(f => next(f).forEach(r => { edges.push({ from: f, to: r, level: 2 }); down.add(r); reached.add(r); chains.push([sel, f, r]); }));
+    // effets directs racine → résultat : on les fait passer par une fondation touchée
+    o.links.map(l => l.to).filter(t => OBJ[t].tier === 'resultat' && !reached.has(t)).forEach(r => {
+      const bridge = l1[0]; if (!bridge) return;
+      edges.push({ from: bridge, to: r, level: 2 }); down.add(r); chains.push([sel, bridge, r]);
+    });
+  }
+  // vers la gauche
+  const p1 = prev(sel);
+  p1.forEach(f => { edges.push({ from: f, to: sel, level: 1 }); up.add(f); });
+  if (ti === 2) p1.forEach(f => prev(f).forEach(r => { edges.push({ from: r, to: f, level: 2 }); up.add(r); chains.push([r, f, sel]); }));
+  if (ti === 1) p1.forEach(r => l1.forEach(x => chains.push([r, sel, x])));
+  return { edges, down, up, chains };
+}
+
 function HabitMap() {
   const [sel, setSel] = useState<string>('nophone');
   const box = useRef<HTMLDivElement>(null);
-  const [lines, setLines] = useState<{ x1: number; y1: number; x2: number; y2: number; kind: 'out' | 'in' }[]>([]);
+  const [lines, setLines] = useState<{ x1: number; y1: number; x2: number; y2: number; kind: 'out' | 'in'; level: 1 | 2 }[]>([]);
   const [size, setSize] = useState({ w: 0, h: 0 });
-
-  const outs = new Set(OBJ[sel]?.links.map(l => l.to));
-  const ins = new Set(causesOf(sel).map(c => c.from.k));
+  const cas = cascade(sel);
 
   useLayoutEffect(() => {
     const draw = () => {
       const root = box.current; if (!root) return;
       const r0 = root.getBoundingClientRect();
       const pos = (k: string) => { const el = root.querySelector(`[data-k="${k}"]`) as HTMLElement | null; if (!el) return null; const r = el.getBoundingClientRect(); return { l: r.left - r0.left, r: r.right - r0.left, y: r.top - r0.top + r.height / 2 }; };
-      const a = pos(sel); if (!a) return;
       const L: typeof lines = [];
-      for (const k of outs) { const b = pos(k); if (b) L.push(b.l > a.l ? { x1: a.r, y1: a.y, x2: b.l, y2: b.y, kind: 'out' } : { x1: a.l, y1: a.y, x2: b.r, y2: b.y, kind: 'out' }); }
-      for (const k of ins) { const b = pos(k); if (b) L.push(b.l < a.l ? { x1: b.r, y1: b.y, x2: a.l, y2: a.y, kind: 'in' } : { x1: b.l, y1: b.y, x2: a.r, y2: a.y, kind: 'in' }); }
+      for (const e of cascade(sel).edges) {
+        const a = pos(e.from), b = pos(e.to); if (!a || !b) continue;
+        const kind = cas.up.has(e.from) || (e.to === sel && e.from !== sel) ? 'in' : 'out';
+        L.push({ x1: a.r, y1: a.y, x2: b.l - 4, y2: b.y, kind, level: e.level });
+      }
       setLines(L); setSize({ w: root.clientWidth, h: root.clientHeight });
     };
     draw();
@@ -34,13 +65,18 @@ function HabitMap() {
 
   const o = OBJ[sel];
   const inf = influence(sel);
+  const nm = (k: string) => `${OBJ[k].icon} ${OBJ[k].short}`;
   return (
     <>
       <div className="hmap" ref={box}>
         <svg className="hmap-lines" width={size.w} height={size.h}>
+          <defs>
+            <marker id="arr-out" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" className="arr out" /></marker>
+            <marker id="arr-in" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" className="arr in" /></marker>
+          </defs>
           {lines.map((l, i) => {
             const mx = (l.x1 + l.x2) / 2;
-            return <path key={i} d={`M${l.x1},${l.y1} C${mx},${l.y1} ${mx},${l.y2} ${l.x2},${l.y2}`} className={l.kind} />;
+            return <path key={i} d={`M${l.x1},${l.y1} C${mx},${l.y1} ${mx},${l.y2} ${l.x2},${l.y2}`} className={`${l.kind} lv${l.level}`} markerEnd={`url(#arr-${l.kind})`} />;
           })}
         </svg>
         {TIER_ORDER.map(t => (
@@ -48,7 +84,7 @@ function HabitMap() {
             <div className="hcol-h" style={{ color: TIERS[t].color }}>{TIERS[t].icon} {TIERS[t].label}</div>
             {OBJECTIVES.filter(x => x.tier === t).map(x => (
               <button key={x.k} data-k={x.k}
-                className={`hnode ${x.k === sel ? 'sel' : ''} ${outs.has(x.k) ? 'out' : ''} ${ins.has(x.k) ? 'in' : ''}`}
+                className={`hnode ${x.k === sel ? 'sel' : ''} ${cas.down.has(x.k) ? 'out' : ''} ${cas.up.has(x.k) ? 'in' : ''} ${x.k !== sel && !cas.down.has(x.k) && !cas.up.has(x.k) ? 'dim' : ''}`}
                 style={{ ['--tc' as string]: TIERS[t].color }} onClick={() => setSel(x.k)}>
                 <span>{x.icon}</span>{x.short}
               </button>
@@ -56,13 +92,14 @@ function HabitMap() {
           </div>
         ))}
       </div>
-      <div className="hmap-legend"><span><i className="out" />pèse sur</span><span><i className="in" />influencé par</span></div>
+      <div className="hmap-legend"><span><i className="out" />agit sur</span><span><i className="in" />vient de</span><span><i className="lv2" />effet en cascade</span></div>
       {o && (
         <div className="hdetail" style={{ ['--tc' as string]: TIERS[o.tier].color }}>
           <h4>{o.icon} {o.title}</h4>
           <small style={{ color: TIERS[o.tier].color }}>{TIERS[o.tier].icon} {TIERS[o.tier].label}{inf.length ? ` · touche ${inf.length} objectif${inf.length > 1 ? 's' : ''} en tout (direct + indirect)` : ''}</small>
-          {o.links.length > 0 && <><h5>Pèse sur</h5>{o.links.map(l => <p key={l.to}><b>{OBJ[l.to].icon} {OBJ[l.to].short}</b> : {l.why}</p>)}</>}
-          {causesOf(sel).length > 0 && <><h5>Influencé par</h5>{causesOf(sel).map(c => <p key={c.from.k}><b>{c.from.icon} {c.from.short}</b> : {c.why}</p>)}</>}
+          {cas.chains.length > 0 && <><h5>La cascade</h5><div className="hchains">{[...new Set(cas.chains.map(c => c.join('>')))].slice(0, 8).map(c => <span key={c}>{c.split('>').map(nm).join('  →  ')}</span>)}</div></>}
+          {o.links.length > 0 && <><h5>Agit sur</h5>{o.links.map(l => <p key={l.to}><b>{nm(l.to)}</b> : {l.why}</p>)}</>}
+          {causesOf(sel).length > 0 && <><h5>Vient de</h5>{causesOf(sel).map(c => <p key={c.from.k}><b>{c.from.icon} {c.from.short}</b> : {c.why}</p>)}</>}
         </div>
       )}
     </>
@@ -153,7 +190,7 @@ export function Understand() {
   return (
     <>
       <h2 className="code-h">La carte des habitudes</h2>
-      <p className="muted">Tout est lié. Touche un objectif pour voir ce qu’il touche. Les <b style={{ color: TIERS.racine.color }}>racines</b> pèsent sur presque tout : c’est souvent par là qu’il faut commencer.</p>
+      <p className="muted">Tout est lié. Touche un objectif pour voir sa cascade : les <b style={{ color: TIERS.racine.color }}>racines</b> agissent sur les <b style={{ color: TIERS.fondation.color }}>fondations</b>, qui agissent sur les <b style={{ color: TIERS.resultat.color }}>résultats</b>. Au final, tout part d’une racine.</p>
       <HabitMap />
       <h2 className="code-h">L’addiction</h2>
       <p className="muted">Comprendre le mécanisme, c’est déjà reprendre un peu de contrôle.</p>

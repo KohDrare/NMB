@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { cloudStore } from './platform';
+import { currentUser, loadRemote, onAuth, saveRemote, type Who } from './account';
 import { LIB, WHEN } from './library';
 import type { Profile, State, ThemeKey } from './types';
 import { todayKey } from './dates';
@@ -54,10 +55,17 @@ export function migrate(s: any): State {
   return st;
 }
 
+export type SyncState = 'off' | 'syncing' | 'ok' | 'error';
+
 export function useStore() {
   const [state, setState] = useState<State>(load);
   const cloud = useRef<Awaited<ReturnType<typeof cloudStore>>>(null);
   const timer = useRef<number | undefined>(undefined);
+  const [user, setUser] = useState<Who>(null);
+  const [sync, setSync] = useState<SyncState>('off');
+  const userRef = useRef<Who>(null);
+  const ready = useRef(false);       // a-t-on déjà comparé avec la sauvegarde du compte ?
+  const stateRef = useRef(state); stateRef.current = state;
 
   // Synchro cloud (artifact Claude) si disponible : récupère la version la plus récente
   useEffect(() => {
@@ -73,17 +81,40 @@ export function useStore() {
     return () => { alive = false; };
   }, []);
 
+  // Compte Rise : à la connexion, on garde la version la plus récente (compte ou téléphone)
+  useEffect(() => {
+    const attach = async (u: Who) => {
+      const changed = u?.id !== userRef.current?.id;
+      userRef.current = u; setUser(u);
+      if (!u) { ready.current = false; setSync('off'); return; }
+      if (!changed && ready.current) return;
+      setSync('syncing');
+      try {
+        const remote = await loadRemote(u.id);
+        const local = stateRef.current;
+        if (remote && ((remote.updatedAt || 0) >= (local.updatedAt || 0) || !local.onboarded)) setState(migrate(remote));
+        else if (local.onboarded) await saveRemote(u.id, local);
+        ready.current = true; setSync('ok');
+      } catch { setSync('error'); }
+    };
+    currentUser().then(attach);
+    return onAuth(u => { attach(u); });
+  }, []);
+
   useEffect(() => {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
-    if (cloud.current && state.updatedAt) {
-      clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => { cloud.current?.save(state).catch(() => {}); }, 1500);
-    }
+    if (!state.updatedAt) return;
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      cloud.current?.save(state).catch(() => {});
+      const u = userRef.current;
+      if (u && ready.current) { setSync('syncing'); saveRemote(u.id, state).then(() => setSync('ok'), () => setSync('error')); }
+    }, 1200);
   }, [state]);
 
   const update = useCallback((fn: (s: State) => State) => setState(s => ({ ...fn(s), updatedAt: Date.now() })), []);
   const replace = useCallback((s: State) => setState({ ...s, updatedAt: Date.now() }), []);
-  return [state, update, replace] as const;
+  return [state, update, replace, { user, sync }] as const;
 }
 
 export const THEMES: Record<ThemeKey, { name: string; accent: string; accent2: string; glow: string; bg: string }> = {

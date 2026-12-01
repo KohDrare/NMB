@@ -8,6 +8,10 @@ import { THEMES, freshState, migrate, uid } from '../lib/store';
 import { Chip, Modal, Panel, RankBadge } from '../components/ui';
 import { QuestEditor } from '../components/QuestEditor';
 import { QuestDetail } from '../components/QuestDetail';
+import { ProgramBuilder } from '../components/ProgramBuilder';
+import { AccountPanel } from '../components/AccountPanel';
+import type { Who } from '../lib/account';
+import type { SyncState } from '../lib/store';
 
 const AVATARS = ['🗡️', '🐺', '🐉', '🦅', '🦁', '🥷', '👁️', '⚡', '🌑', '🔥', '🌊', '🪐'];
 
@@ -15,8 +19,8 @@ const daysLabel = (d: number[]) => d.length === 7 ? 'Tous les jours'
   : [1, 2, 3, 4, 5].every(x => d.includes(x)) && d.length === 5 ? 'En semaine'
   : [1, 2, 3, 4, 5, 6, 0].filter(x => d.includes(x)).map(x => DAY_SHORT[x]).join(' · ');
 
-export function Settings({ state, c, update, replace }: {
-  state: State; c: Computed;
+export function Settings({ state, c, update, replace, acct }: {
+  state: State; c: Computed; acct: { user: Who; sync: SyncState };
   update: (fn: (s: State) => State) => void;
   replace: (s: State) => void;
 }) {
@@ -32,6 +36,7 @@ export function Settings({ state, c, update, replace }: {
   const active = state.quests.filter(q => !q.archived);
   const off = diffDays(state.arc.start, todayKey());
   const [redo, setRedo] = useState(false);
+  const [builder, setBuilder] = useState(false);
   const restart = () => {
     const arcXp = c.days.reduce((s, d) => s + d.xp, 0);
     update(s => ({ ...s, onboarded: false, pastArcs: arcXp > 0 ? [...s.pastArcs, { ...s.arc, xp: arcXp, perfect: c.perfectDays }] : s.pastArcs, quests: [] }));
@@ -56,7 +61,7 @@ export function Settings({ state, c, update, replace }: {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `arc-sauvegarde-${todayKey()}.json`;
+    a.download = `rise-sauvegarde-${todayKey()}.json`;
     try { a.click(); } catch { /* téléchargement bloqué */ }
   };
   const copyData = () => {
@@ -83,6 +88,7 @@ export function Settings({ state, c, update, replace }: {
   return (
     <div className="screen">
       <h1 className="screen-title">Réglages</h1>
+      <AccountPanel user={acct.user} sync={acct.sync} />
 
       <Panel label="QUÊTES" right={<span className="mono small">{active.length}</span>}>
         <div className="qlist">
@@ -117,7 +123,10 @@ export function Settings({ state, c, update, replace }: {
 
       <Panel label="MON PROGRAMME">
         <p className="muted small">Phase {phaseOf(Math.max(0, off), state.arc.length) + 1} · {PHASES[phaseOf(Math.max(0, off), state.arc.length)].name}. Intensité : {state.profile.intensity}. Le détail est dans Statut → Ma fiche joueur.</p>
-        <button className="btn ghost" style={{ marginTop: 10 }} onClick={() => setRedo(true)}>Refaire le questionnaire</button>
+        <div className="row-btns" style={{ marginTop: 10 }}>
+          <button className="btn ghost" onClick={() => setBuilder(true)}>🛠️ Construire moi-même</button>
+          <button className="btn ghost" onClick={() => setRedo(true)}>Refaire le questionnaire</button>
+        </div>
       </Panel>
 
       <Panel label="PROFIL">
@@ -162,7 +171,7 @@ export function Settings({ state, c, update, replace }: {
       </Panel>
 
       <Panel label="DONNÉES">
-        <p className="muted small">Tout reste sur ton téléphone. Pas de compte, pas de serveur. Fais une sauvegarde de temps en temps.</p>
+        <p className="muted small">Avec un compte, tout est sauvegardé automatiquement. Sans compte, tout reste sur cet appareil : exporte une sauvegarde de temps en temps.</p>
         <div className="row-btns">
           <button className="btn ghost" onClick={exportData}>Exporter</button>
           <button className="btn ghost" onClick={copyData}>Copier</button>
@@ -173,8 +182,9 @@ export function Settings({ state, c, update, replace }: {
         {info && <p className="mono" style={{ marginTop: 10, color: 'var(--accent)' }}>{info}</p>}
       </Panel>
 
-      <p className="muted small center foot">ARC v0.1 · fait maison</p>
+      <p className="muted small center foot">Rise v0.2 · fait maison</p>
 
+      {builder && !editing && <ProgramBuilder state={state} update={update} onClose={() => setBuilder(false)} onCustom={() => setEditing({})} />}
       {editing && <QuestEditor quest={editing} onClose={() => setEditing(null)} onSave={save} onArchive={editing.id ? () => archive(editing.id!) : undefined} />}
 
       <Modal open={presetOpen} onClose={() => setPresetOpen(false)} title="CATALOGUE DE QUÊTES">
@@ -212,7 +222,7 @@ export function Settings({ state, c, update, replace }: {
         <div className="chips">{[21, 30, 66, 90].map(n => <Chip key={n} active={newLen === n} onClick={() => setNewLen(n)}>{n} jours</Chip>)}</div>
         <div className="modal-actions"><button className="btn primary" onClick={startNewArc}>Lancer</button></div>
       </Modal>
-      {guide && <QuestDetail q={guide} state={state} c={c} onClose={() => setGuide(null)} onEdit={() => { setEditing(guide); setGuide(null); }} />}
+      {guide && <QuestDetail q={guide} state={state} c={c} update={update} onClose={() => setGuide(null)} onEdit={() => { setEditing(guide); setGuide(null); }} />}
     </div>
   );
 }

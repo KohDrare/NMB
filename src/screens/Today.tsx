@@ -10,6 +10,11 @@ import { paroleOfDay } from '../lib/code';
 import { addDays, prettyDate } from '../lib/dates';
 import { buzz } from '../lib/store';
 import { Bar, Panel, RankBadge, Ring } from '../components/ui';
+import { ProgramBuilder } from '../components/ProgramBuilder';
+import { QuestEditor } from '../components/QuestEditor';
+import { WhyCards } from '../components/WhyCards';
+import { whyCards } from '../lib/why';
+import { uid } from '../lib/store';
 
 const MOODS = ['😞', '😕', '😐', '🙂', '😄'];
 
@@ -22,6 +27,9 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
   const [detail, setDetail] = useState<Quest | null>(null);
   const props = proposals(state, c);
   const [tuneOpen, setTuneOpen] = useState(false);
+  const [builder, setBuilder] = useState(false);
+  const [custom, setCustom] = useState(false);
+  const noProgram = state.quests.filter(q => !q.archived).length === 0;
   useEffect(() => {
     if (props.length && state.adaptSeen !== c.today) { const t = setTimeout(() => setTuneOpen(true), 900); return () => clearTimeout(t); }
   }, [props.length, state.adaptSeen, c.today]);
@@ -164,7 +172,16 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
       </div>
 
       {!inArc && <p className="muted center">Ce jour est avant le début de ton arc.</p>}
-      {inArc && quests.length === 0 && (
+      {noProgram && (
+        <Panel label="TON PROGRAMME EST VIDE" className="empty-prog">
+          <p>Construis ton programme toi-même : choisis tes quêtes, leurs jours, quand elles commencent, et tes objectifs. Ou laisse le Système le faire avec le questionnaire.</p>
+          <div className="row-btns">
+            <button className="btn primary" onClick={() => setBuilder(true)}>🛠️ Construire mon programme</button>
+            <button className="btn ghost" onClick={() => update(s => ({ ...s, onboarded: false }))}>Faire le questionnaire</button>
+          </div>
+        </Panel>
+      )}
+      {inArc && !noProgram && quests.length === 0 && (
         <Panel className="rest"><p className="center">🌙 Aucune quête prévue. <b>Jour de repos.</b><br /><span className="muted">La récupération fait aussi partie de l’entraînement.</span></p></Panel>
       )}
 
@@ -213,6 +230,16 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
         <div className="teaser"><span>🔒</span><p>Une nouvelle quête se débloque dans <b>{nu} jour{nu > 1 ? 's' : ''}</b>. Le Système attend de voir si tu tiens.</p></div>
       )}
 
+      {offset === 0 && quests.length > 0 && (() => {
+        const q = quests[c.arcDay % quests.length];
+        return (
+          <div className="why-today">
+            <small className="mono">💭 RAPPEL · POURQUOI TU LE FAIS</small>
+            <WhyCards key={q.id} cards={whyCards(q.libKey, q.myWhy)} color={STATS[q.stat].color} label={`${q.icon} ${q.name}`} />
+          </div>
+        );
+      })()}
+
       <div className="mantra-card" style={{ ['--mc' as string]: parole.m.color }} onClick={onCode}>
         <small className="mono">PAROLE DU JOUR · {parole.m.name.toUpperCase()}</small>
         <p>« {parole.text} »</p>
@@ -229,7 +256,9 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
           <textarea value={journal.note || ''} onChange={e => setJournal({ note: e.target.value })} placeholder="Une phrase sur ta journée (facultatif)" rows={2} maxLength={280} />
         </Panel>
       )}
-      {detail && <QuestDetail q={detail} state={state} c={c} onClose={() => setDetail(null)} />}
+      {detail && <QuestDetail q={detail} state={state} c={c} update={update} onClose={() => setDetail(null)} />}
+      {builder && !custom && <ProgramBuilder state={state} update={update} onClose={() => setBuilder(false)} onCustom={() => setCustom(true)} />}
+      {custom && <QuestEditor quest={{}} onClose={() => setCustom(false)} onSave={q => { update(s => ({ ...s, quests: [...s.quests, { ...(q as Quest), id: uid(), createdAt: c.today + new Date().toISOString().slice(10) }] })); setCustom(false); }} />}
 
       <Modal open={tuneOpen && props.length > 0} onClose={closeTune} title="[SYSTÈME] MISE AU POINT">
         <p className="muted small" style={{ marginBottom: 12 }}>Le Système a analysé tes derniers jours. C’est toi qui décides.</p>

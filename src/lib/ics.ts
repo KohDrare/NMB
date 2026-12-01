@@ -28,7 +28,7 @@ export interface IcsOptions { quests: boolean; days: number; events: boolean; ob
 
 /** Fichier .ics compatible Calendrier Apple / Google : quêtes du jour, rappels, événements, objectifs. */
 export function buildIcs(state: State, o: IcsOptions): string {
-  const out: string[] = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ARC//Programme//FR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:ARC · Mon arc'];
+  const out: string[] = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rise//Programme//FR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Rise · Mon arc'];
   const today = todayKey();
   const end = addDays(state.arc.start, state.arc.length - 1);
   const last = o.days > 0 ? (addDays(today, o.days - 1) < end ? addDays(today, o.days - 1) : end) : end;
@@ -47,7 +47,7 @@ export function buildIcs(state: State, o: IcsOptions): string {
   }
   if (o.reminders) {
     const until = d8(end) + 'T235959Z';
-    out.push(ev('bilan-soir', today, { time: state.reminders.evening, minutes: 10, alarm: 0, title: '🌙 Bilan du soir · LE CODE', desc: 'Ai-je vécu le code aujourd’hui ? Coche tes quêtes et ton bilan dans ARC.', rrule: `FREQ=DAILY;UNTIL=${until}` }));
+    out.push(ev('bilan-soir', today, { time: state.reminders.evening, minutes: 10, alarm: 0, title: '🌙 Bilan du soir · LE CODE', desc: 'Ai-je vécu le code aujourd’hui ? Coche tes quêtes et ton bilan dans Rise.', rrule: `FREQ=DAILY;UNTIL=${until}` }));
   }
   if (o.events) {
     for (const e of state.events) {

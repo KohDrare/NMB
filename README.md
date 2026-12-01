@@ -1,7 +1,7 @@
-# ARC — 66 jours pour level up
+# Rise — 66 jours pour level up
 
 App d'habitudes gamifiée, inspirée de Solo Leveling : chaque habitude est une quête, chaque jour tenu fait monter ton niveau.
-Gratuite, sans compte, les données restent sur le téléphone (localStorage). Installable comme une app (PWA).
+Gratuite. Sans compte, les données restent sur le téléphone (localStorage) ; avec un compte (Supabase), elles sont sauvegardées et synchronisées sur tous tes appareils. Installable comme une app (PWA).
 
 ## Lancer
 

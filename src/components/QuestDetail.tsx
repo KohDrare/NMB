@@ -5,11 +5,14 @@ import { GUIDES, personalTips } from '../lib/tips';
 import { LIB, WHEN } from '../lib/library';
 import { DAY_SHORT } from '../lib/dates';
 import { RankBadge } from './ui';
+import { WhyCards } from './WhyCards';
+import { whyCards } from '../lib/why';
+import { useState } from 'react';
 
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 const daysTxt = (d: number[]) => d.length === 7 ? 'tous les jours' : ORDER.filter(x => d.includes(x)).map(x => DAY_SHORT[x]).join(' · ');
 
-export function QuestDetail({ q, state, c, onClose, onEdit }: { q: Quest; state: Pick<State, 'quests' | 'profile'>; c?: Computed; onClose: () => void; onEdit?: () => void }) {
+export function QuestDetail({ q, state, c, onClose, onEdit, update }: { q: Quest; state: Pick<State, 'quests' | 'profile'>; c?: Computed; onClose: () => void; onEdit?: () => void; update?: (fn: (s: State) => State) => void }) {
   const base = state.quests.find(x => x.id === q.id) || q;
   const key = base.libKey || '';
   const g = GUIDES[key];
@@ -19,6 +22,9 @@ export function QuestDetail({ q, state, c, onClose, onEdit }: { q: Quest; state:
   const when = base.when || WHEN[key];
   const stages = base.stages || [];
   const off = c ? c.arcDay - 1 : -1;
+  const [mine, setMine] = useState(base.myWhy || '');
+  const [editWhy, setEditWhy] = useState(false);
+  const saveWhy = () => { update?.(s => ({ ...s, quests: s.quests.map(x => x.id === base.id ? { ...x, myWhy: mine.trim() } : x) })); setEditWhy(false); };
 
   return (
     <div className="modal-back" onClick={onClose}>
@@ -43,6 +49,13 @@ export function QuestDetail({ q, state, c, onClose, onEdit }: { q: Quest; state:
 
         {base.reason && <p className="qd-why"><b>Pourquoi cette quête :</b> {base.reason}</p>}
         {when && <p className="qd-when">⏰ <b>Quand :</b> {when}</p>}
+
+        <section className="qd-sec"><h5>💭 Pourquoi tu le fais</h5>
+          <WhyCards key={base.id + (base.myWhy || '')} cards={whyCards(key, base.myWhy)} color={STATS[q.stat].color} />
+          {update && (editWhy
+            ? <div className="mywhy-edit"><textarea rows={2} value={mine} onChange={e => setMine(e.target.value)} maxLength={200} placeholder="ex : pour être présent pour mon frère, pas absent dans mon téléphone" autoFocus /><button className="btn primary" onClick={saveWhy}>Garder</button></div>
+            : <button className="link-btn" onClick={() => setEditWhy(true)}>{base.myWhy ? '✏️ Modifier mon pourquoi' : '✍️ Écrire mon pourquoi à moi'}</button>)}
+        </section>
 
         {g ? (
           <>

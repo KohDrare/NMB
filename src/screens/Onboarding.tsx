@@ -5,10 +5,13 @@ import { PILLARS } from '../lib/code';
 import { STATS } from '../lib/game';
 import { DAY_SHORT, addDays, todayKey } from '../lib/dates';
 import { OBJ, TIERS, causesOf, influence, type Tier } from '../lib/objectives';
-import { uid, buzz, defaultProfile } from '../lib/store';
+import { uid, buzz, defaultProfile, migrate } from '../lib/store';
 import { CLASSES, MODULES, derive, visibleQuestions, type Answers, type Question } from '../lib/quiz';
 import { ProfileSheet } from '../components/ProfileSheet';
 import { Panel, RankBadge } from '../components/ui';
+import { AccountPanel } from '../components/AccountPanel';
+import { accountsEnabled, type Who } from '../lib/account';
+import type { SyncState } from '../lib/store';
 
 const AVATARS = ['🗡️', '🐺', '🐉', '🦅', '🦁', '🥷', '👁️', '⚡', '🌑', '🔥', '🌊', '🪐'];
 const WHY_EX = ['Devenir quelqu’un sur qui je peux compter.', 'Arrêter de remettre ma vie à demain.', 'Être en forme et fier de moi.', 'Réussir mes études sans stress.'];
@@ -80,7 +83,7 @@ function ModuleHeader({ mod, qIndex, qCount, onBack, sound, setSound }: { mod: n
   );
 }
 
-export function Onboarding({ onDone, initial }: { onDone: (s: (prev: State) => State) => void; initial?: Profile }) {
+export function Onboarding({ onDone, initial, acct }: { onDone: (s: (prev: State) => State) => void; initial?: Profile; acct?: { user: Who; sync: SyncState } }) {
   const [phase, setPhase] = useState<'intro' | 'name' | 'quiz' | 'why' | 'analyse' | 'reveal'>('intro');
   const [name, setName] = useState(initial?.name || '');
   const [avatar, setAvatar] = useState(initial?.avatar || '🗡️');
@@ -89,6 +92,27 @@ export function Onboarding({ onDone, initial }: { onDone: (s: (prev: State) => S
   const [qi, setQi] = useState(0);
   const [removed, setRemoved] = useState<string[]>([]);
   const [sound, setSound] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [paste, setPaste] = useState('');
+  const [importErr, setImportErr] = useState('');
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  // Passer le questionnaire : on arrive direct dans l'app, programme vide, à construire soi-même
+  const skip = () => {
+    buzz(10);
+    onDone(s => ({ ...s, onboarded: true, profile: { ...s.profile, name: s.profile.name || name.trim() || 'Joueur', avatar: s.profile.avatar || avatar },
+      arc: s.quests.length ? s.arc : { id: uid(), name: `Arc ${s.pastArcs.length + 1}`, start: todayKey(), length: 66 } }));
+  };
+  // Importer une sauvegarde (fichier ou texte copié depuis un autre navigateur / appareil)
+  const doImport = (text: string) => {
+    try {
+      const s = JSON.parse(text.trim());
+      if (!s || !s.arc || !Array.isArray(s.quests)) throw new Error();
+      buzz([10, 30, 10]);
+      onDone(() => ({ ...migrate(s), onboarded: true }));
+    } catch { setImportErr('Ce n’est pas une sauvegarde Rise valide.'); }
+  };
 
   const qs = useMemo(() => visibleQuestions(a), [a]);
   const q: Question | undefined = qs[Math.min(qi, qs.length - 1)];
@@ -156,7 +180,25 @@ export function Onboarding({ onDone, initial }: { onDone: (s: (prev: State) => S
               <p className="sys-big">Tu as été sélectionné pour devenir <b>Joueur</b>.</p>
               <p className="muted">Le Système va déchiffrer 6 modules : ton focus, ton corps, tes objectifs, ton repos, ta classe et ton rythme. Il construira ensuite <b style={{ color: 'var(--text)' }}>ton</b> programme, qui commence petit et se renforce jour après jour.</p>
               <button className="btn primary big" onClick={() => { blip(true, 1320); setSound(true); setPhase('name'); }}>Accepter</button>
+              {accountsEnabled && !acct?.user && <button className="btn ghost" style={{ width: '100%', marginTop: 12 }} onClick={() => setLoginOpen(o => !o)}>👤 J’ai déjà un compte</button>}
+              <div className="onb-alt">
+                <button className="btn ghost" onClick={() => { setImportOpen(true); setImportErr(''); }}>📥 Importer mes données</button>
+                <button className="btn ghost" onClick={skip}>Passer le questionnaire</button>
+              </div>
+              <p className="muted small">Passer : tu arrives direct dans l’app et tu construis ton programme toi-même (quêtes, objectifs, dates).</p>
             </Panel>
+            {loginOpen && acct && <AccountPanel user={acct.user} sync={acct.sync} compact />}
+            {acct?.user && <p className="mono small center" style={{ marginTop: 10, color: 'var(--good)' }}>Connecté : {acct.user.email}. Pas de sauvegarde sur ce compte pour l’instant : lance-toi, elle se fera automatiquement.</p>}
+            {importOpen && (
+              <Panel label="IMPORTER">
+                <p className="muted small">Depuis l’autre navigateur ou appareil : Réglages → Données → <b>Exporter</b> (fichier) ou <b>Copier</b> (texte). Puis importe-le ici.</p>
+                <button className="btn ghost" style={{ width: '100%' }} onClick={() => fileRef.current?.click()}>Choisir le fichier .json</button>
+                <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={e => { const f = e.target.files?.[0]; if (f) f.text().then(doImport); }} />
+                <textarea rows={3} value={paste} onChange={e => { setPaste(e.target.value); setImportErr(''); }} placeholder="…ou colle ici le texte copié" style={{ marginTop: 8 }} />
+                <div className="modal-actions"><button className="btn ghost" onClick={() => setImportOpen(false)}>Annuler</button><button className="btn primary" disabled={!paste.trim()} onClick={() => doImport(paste)}>Importer</button></div>
+                {importErr && <p className="mono small" style={{ color: 'var(--bad)' }}>{importErr}</p>}
+              </Panel>
+            )}
           </div>
         </div>
       )}

@@ -74,7 +74,7 @@ export const OBJECTIVES: ObjTpl[] = [
     { to: 'focus', why: 'du temps calme avant les distractions' },
   ] },
   { k: 'energy', tier: 'fondation', title: 'Avoir plus d’énergie', short: 'Énergie', icon: '⚡', stat: 'vitalite', quests: ['eau', 'soleil', 'marche'], links: [
-    { to: 'fit', why: 'de l’énergie pour s’entraîner' }, { to: 'focus', why: 'on commence plus facilement' }, { to: 'project', why: 'il reste de l’énergie le soir' },
+    { to: 'fit', why: 'de l’énergie pour s’entraîner' }, { to: 'run5k', why: 'du souffle et de l’énergie pour courir' }, { to: 'focus', why: 'on commence plus facilement' }, { to: 'project', why: 'il reste de l’énergie le soir' },
   ] },
   { k: 'eat', tier: 'fondation', title: 'Manger plus sainement', short: 'Alimentation', icon: '🥗', stat: 'vitalite', quests: ['manger', 'eau'], links: [
     { to: 'energy', why: 'moins de coups de barre' }, { to: 'fit', why: 'le carburant de l’entraînement' },
