@@ -34,6 +34,7 @@ const IC: Record<string, React.ReactElement> = {
 export default function App() {
   const [state, update, replace, acct] = useStore();
   const [tab, setTab] = useState<Tab>('today');
+  const [jelly, setJelly] = useState(false);
   const [floats, setFloats] = useState<Float[]>([]);
   const [perfect, setPerfect] = useState(false);
   const [levelUp, setLevelUp] = useState<number | null>(null);
@@ -89,11 +90,13 @@ export default function App() {
         {tab === 'settings' && <Settings state={state} c={c} update={update} replace={replace} acct={acct} />}
       </main>
 
+      <div className="scroll-edge" />
+      <div className="nav-compact"><span className="nav-compact-in">{TABS.find(t => t.k === tab)?.label || 'Réglages'}</span></div>
       <nav className="tabbar">
         <div className="tabbar-pill">
-          {TABS.findIndex(t => t.k === tab) >= 0 && <span className="tb-ind" style={{ width: `calc((100% - 10px) / ${TABS.length})`, transform: `translateX(${TABS.findIndex(t => t.k === tab) * 100}%)` }} />}
+          {TABS.findIndex(t => t.k === tab) >= 0 && <span className={`tb-ind ${jelly ? 'moving' : ''}`} style={{ width: `calc((100% - 10px) / ${TABS.length})`, transform: `translateX(${TABS.findIndex(t => t.k === tab) * 100}%)` }} />}
           {TABS.map(t => (
-            <button key={t.k} className={tab === t.k ? 'on' : ''} onClick={() => { setTab(t.k); buzz(6); }}>
+            <button key={t.k} className={tab === t.k ? 'on' : ''} onClick={() => { if (t.k !== tab) { setJelly(true); setTimeout(() => setJelly(false), 560); scrollTo(0, 0); } setTab(t.k); buzz(6); }}>
               {IC[t.k]}<span>{t.label}</span>
             </button>
           ))}
