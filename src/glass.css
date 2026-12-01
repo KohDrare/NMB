@@ -302,7 +302,9 @@ html.glass {
   & .parole-day small, & .pd-more, & .rx-top .mono, & .fold-h, & .sw-k, & .kpi small, & .sw-xp-t, & .tl-dot, & .hcol-h, & .mh-lbl { font-family: var(--body); letter-spacing: .01em; }
   & .code-intro { color: var(--muted); font-size: 16px; line-height: 1.5; }
   & .code-intro b { color: var(--text); }
-  & .needs > * { border-radius: 16px; background: var(--fill2); }
+  & .needs > * { border-radius: 16px; background: var(--fill2); transition: background .25s, box-shadow .25s, transform .3s var(--spring); }
+  & .needs > .on { background: color-mix(in srgb, var(--accent) 28%, var(--group)); box-shadow: inset 0 0 0 2px var(--accent); font-weight: 600; }
+  & .needs > *:active { transform: scale(.96); }
   & .seg.three button { font-size: 13.5px; padding: 8px 2px; }
   & .day-tabs:has(> :only-child) { display: none; }
   &:has(.modal-back) .nav-compact, &:has(.modal-back) .scroll-edge { opacity: 0; }
@@ -321,8 +323,10 @@ html.glass {
   & .tl-dot { transform: none; border-radius: 50%; box-shadow: none; }
   & .timeline { background: none; }
   & .cal-d { border-radius: 12px; border: 0; }
-  & .cal-d.today { box-shadow: inset 0 0 0 2px var(--accent); }
-  & .cal-d.sel { box-shadow: none; background: var(--accent); color: #fff; }
+  & .cal-d.today { box-shadow: none; }
+  & .cal-d.today .cd-n { color: var(--accent); font-weight: 800; }
+  & .cal-d.sel { background: color-mix(in srgb, var(--accent) 26%, var(--group)); box-shadow: inset 0 0 0 2px var(--accent); }
+  & .cal-d.sel .cd-n { color: #fff; }
   & .cal-wd { font-family: var(--body); font-weight: 600; }
   & .mini-quests { gap: 0; border-radius: 16px; overflow: hidden; background: var(--fill2); }
   & .mq { border: 0; border-radius: 0; background: none; padding: 11px 12px; align-items: center; }
