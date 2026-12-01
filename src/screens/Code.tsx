@@ -4,6 +4,7 @@ import type { Computed } from '../lib/game';
 import { ALGO, COMPASS, DUEL, DUEL_INSIGHT, DUEL_TIEBACK, JEDI, MASTERS, MORNING, EVENING, NEEDS, PILLARS, REFLEXES, SITH, paroleOfDay, type Master } from '../lib/code';
 import { buzz } from '../lib/store';
 import { Panel } from '../components/ui';
+import { Understand } from '../components/Understand';
 
 const tagIcons = (c: string) => c === 'mix' ? '🏴‍☠️🐉🏍️' : PILLARS[c as keyof typeof PILLARS].icon;
 
@@ -49,6 +50,7 @@ export function Code({ c }: { state: State; c: Computed }) {
   const [flash, setFlash] = useState<string | null>(null);
   const [pIdx, setPIdx] = useState(c.arcDay * 7 + 3);
   const parole = paroleOfDay(pIdx);
+  const [view, setView] = useState<'maitres' | 'comprendre'>('maitres');
 
   const needObj = NEEDS.find(n => n.k === need);
   const list = useMemo(() => {
@@ -67,6 +69,11 @@ export function Code({ c }: { state: State; c: Computed }) {
   return (
     <div className="screen code-screen">
       <h1 className="screen-title">LE <em>CODE</em></h1>
+      <div className="seg">
+        <button className={view === 'maitres' ? 'on' : ''} onClick={() => setView('maitres')}>☯ Maîtres & réflexes</button>
+        <button className={view === 'comprendre' ? 'on' : ''} onClick={() => setView('comprendre')}>🧠 Comprendre</button>
+      </div>
+      {view === 'comprendre' ? <Understand /> : <>
       <p className="code-intro">Un manuel mental. Tu ne deviens pas Luffy, Goku ou Onizuka : <b>tu deviens toi</b>. Ils sont là comme des maîtres, quand tu as besoin d’inspiration ou que tu ne sais pas comment réagir. Ici, pas de quêtes, pas de points.</p>
 
       {/* ---- Parole du jour ---- */}
@@ -183,6 +190,7 @@ export function Code({ c }: { state: State; c: Computed }) {
         <div className="rx-list">{REFLEXES.map(r => <ReflexCard key={r.code} r={r} />)}</div>
       </details>
 
+      </>}
       {open && <div className="modal-back" onClick={() => setOpen(null)}><div className="modal" onClick={e => e.stopPropagation()}><MasterSheet m={open} onClose={() => setOpen(null)} /></div></div>}
     </div>
   );

@@ -67,7 +67,7 @@ export function generateProgram(p: Profile, length: number, startDate: string): 
   const reasons = p.reasons || {};
 
   // Les quêtes « casser une mauvaise habitude » ne sont proposées que si tu l'as citée
-  const BREAK = ['noporn', 'notabac', 'alcool', 'gaming'];
+  const BREAK = ['noporn', 'notabac', 'alcool', 'gaming', 'nodrug'];
   const ranked = LIBRARY.filter(q => !BREAK.includes(q.key) || (p.focus || []).includes(q.key))
     .map(q => ({ q, s: score(q, p) })).sort((a, b) => b.s - a.s);
   const picked: { q: LibQuest; why: string }[] = [];

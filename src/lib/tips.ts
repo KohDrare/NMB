@@ -172,6 +172,14 @@ export const GUIDES: Record<string, Guide> = {
     fail: 'Dépassé ? Ce n’est pas grave. Demain, minuteur dès le début et arrêt en fin de partie, pas au milieu d’une nouvelle.',
     related: ['seance', 'reve'],
   },
+  nodrug: {
+    body: 'Le cannabis et les autres drogues jouent sur le circuit de la récompense : le cerveau apprend à associer des moments (soirée, ennui, stress, potes) au produit, et l’envie revient surtout dans ces moments-là. À l’arrêt, sommeil agité, irritabilité et rêves intenses sont fréquents les premières semaines, puis ça se calme.',
+    how: ['Repère tes moments de consommation (seul le soir ? avec qui ? pour dormir ? pour fuir le stress ?) : c’est là qu’il faut un plan.', 'Commence par les jours de semaine, puis élargis.', 'Ne garde pas de produit chez toi : la distance est ta meilleure alliée.', 'Prépare une phrase pour refuser sans te justifier.'],
+    replace: ['Pour dormir → routine du soir : écrans coupés, étirements, lecture.', 'Contre le stress → sport, marche, respiration lente.', 'L’ennui du soir → un projet, un jeu avec des gens, un appel.', 'Le moment entre potes → proposer une activité (sport, ciné, foot).'],
+    fail: 'Un écart ne remet pas tout à zéro. Note ce qui l’a déclenché et ajuste ton plan pour ce moment-là.',
+    warn: 'Infor-Drogues & Addictions répond aux questions et accompagne, anonymement : 02 227 52 52. Si tu consommes beaucoup ou d’autres produits, parles-en à un médecin avant d’arrêter d’un coup.',
+    related: ['marche', 'coucher', 'meditation'],
+  },
   alcool: {
     body: 'L’alcool aide à s’endormir mais dégrade la qualité du sommeil et la récupération, et fait baisser le moral les jours suivants.',
     how: ['Décide avant de sortir combien tu bois (ou zéro).', 'Alterne avec de l’eau ou des softs.', 'Prépare ta réponse : « je conduis », « je m’entraîne demain ».'],

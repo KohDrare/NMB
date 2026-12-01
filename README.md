@@ -12,10 +12,8 @@ npm run build        # version PWA dans dist/ (à héberger : GitHub Pages, Netl
 npm run build:single # un seul fichier HTML autonome dans dist-single/
 ```
 
-Déploiement automatique : chaque push sur `main` construit l'app et la publie sur GitHub Pages
-(workflow `.github/workflows/deploy.yml`) → https://kohdrare.github.io/NMB/
-
-Pour l'installer sur un téléphone : ouvrir ce lien dans Safari → Partager → « Sur l'écran d'accueil ».
+Pour l'installer sur un téléphone : héberger `dist/` en HTTPS (ex. GitHub Pages), ouvrir le lien,
+puis « Ajouter à l'écran d'accueil » (Safari → Partager / Chrome → menu).
 
 ## Ce qu'il y a dedans
 
@@ -30,6 +28,7 @@ Pour l'installer sur un téléphone : ouvrir ce lien dans Safari → Partager �
 - **Questionnaire en 6 modules façon Rise** (`src/lib/quiz.ts`) : FOCUS · CORPS · OBJECTIFS · REPOS · CLASSE · RYTHME, questions adaptatives, classe attribuée
 - **Programme progressif** (`src/lib/program.ts`) : 8 à 15 quêtes selon le profil, 2-4 au départ, une nouvelle tous les ~5 jours, renforcement après ≥ 10 jours, moment conseillé par quête, raison de chaque choix (fiche joueur)
 - **LE CODE** (`src/lib/code.ts`, onglet Code) : guide des maîtres (Luffy, Goku, Onizuka, le Sage du présent), paroles, « qu’est-ce qui se passe ? », 23 réflexes, Jedi vs Sith, rituel, boussole — aucune quête ni XP
+- **Comprendre** (`src/components/Understand.tsx`) : carte des liens entre objectifs (racines → fondations → résultats) et guide de l’addiction (mécanisme, autotest, comment en sortir, aide en Belgique)
 - **Agenda** : calendrier, objectifs (catalogue + quêtes liées), rappels, import du Calendrier Apple en .ics (`src/lib/icsimport.ts`)
 - **Guides de quête** (`src/lib/tips.ts`) accessibles partout (📖) et **mise au point adaptative** (`src/lib/adapt.ts`)
 

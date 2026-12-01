@@ -7,7 +7,7 @@ import { PHASES, phaseOf, phaseStarts } from '../lib/program';
 import { useRef } from 'react';
 import { addDays, diffDays, fromKey, prettyDate, toKey, weekday } from '../lib/dates';
 import { CAL_COLORS, parseIcs, type ImportedItem } from '../lib/icsimport';
-import { OBJECTIVES, OBJ } from '../lib/objectives';
+import { OBJECTIVES, OBJ, TIERS, influence } from '../lib/objectives';
 import { LIB } from '../lib/library';
 import { questFromLib } from '../lib/program';
 import { uid } from '../lib/store';
@@ -184,6 +184,9 @@ export function Agenda({ state, c, update }: { state: State; c: Computed; update
                   <b>{o.title}</b>
                   <small>{STATS[o.stat || 'discipline'].icon} {STATS[o.stat || 'discipline'].label} · {o.done ? 'atteint' : left > 0 ? `dans ${left} j` : left === 0 ? 'aujourd’hui' : `dépassé de ${-left} j`} · {prettyDate(o.date)}</small>
                 </button>
+                {o.tpl && OBJ[o.tpl] && OBJ[o.tpl].links.length > 0 && (
+                  <small className="obj-links" style={{ color: TIERS[OBJ[o.tpl].tier].color }}>{TIERS[OBJ[o.tpl].tier].icon} {OBJ[o.tpl].tier === 'racine' ? 'Racine' : 'Fondation'} · pèse sur {OBJ[o.tpl].links.map(l => OBJ[l.to].short.toLowerCase()).join(', ')}</small>
+                )}
                 {o.tpl && OBJ[o.tpl] && (
                   <div className="obj-guides">
                     {OBJ[o.tpl].quests.filter(k => LIB[k]).map(k => {
@@ -249,10 +252,13 @@ export function Agenda({ state, c, update }: { state: State; c: Computed; update
           {!obEdit.id && (
             <div className="field"><span>Choisir dans le catalogue (facultatif)</span>
               <div className="obj-cat">
-                {OBJECTIVES.map(o => (
-                  <button key={o.k} className={`obj-tpl ${obEdit.tpl === o.k ? 'on' : ''}`} onClick={() => setObEdit({ ...obEdit, tpl: obEdit.tpl === o.k ? undefined : o.k, title: o.title, stat: o.stat })}>
-                    <span>{o.icon}</span>{o.title}
-                  </button>
+                {OBJECTIVES.map((o, i) => (
+                  <div key={o.k}>
+                    {o.tier !== OBJECTIVES[i - 1]?.tier && <div className="opt-group" style={{ color: TIERS[o.tier].color }}><b>{TIERS[o.tier].icon} {TIERS[o.tier].label}</b></div>}
+                    <button className={`obj-tpl ${obEdit.tpl === o.k ? 'on' : ''}`} onClick={() => setObEdit({ ...obEdit, tpl: obEdit.tpl === o.k ? undefined : o.k, title: o.title, stat: o.stat })}>
+                      <span>{o.icon}</span><span style={{ flex: 1 }}>{o.title}</span>{influence(o.k).length >= 3 && <small className="muted">→ {influence(o.k).length}</small>}
+                    </button>
+                  </div>
                 ))}
               </div>
             </div>

@@ -1,5 +1,5 @@
 import type { Goal, Pillar, Profile, Weakness } from './types';
-import { OBJ, OBJECTIVES } from './objectives';
+import { OBJ, OBJECTIVES, influence } from './objectives';
 
 /* Questionnaire façon « déchiffrement » en 6 modules. Chaque réponse nourrit l'algorithme. */
 
@@ -13,7 +13,7 @@ export const MODULES = [
 ] as const;
 export type ModuleKey = typeof MODULES[number]['k'];
 
-export interface QOpt { v: string; label: string; icon?: string }
+export interface QOpt { v: string; label: string; icon?: string; group?: string }
 export interface Question {
   id: string;
   module: ModuleKey;
@@ -61,9 +61,9 @@ export const QUESTIONS: Question[] = [
   { id: 'habit', module: 'objectifs', type: 'multi', max: 2, title: 'Quelle mauvaise habitude te nuit le plus ?', sub: 'Jusqu’à 2.', opts: [
     { v: 'telephone', label: 'Téléphone et réseaux sociaux', icon: '📱' }, { v: 'porno', label: 'Pornographie', icon: '🚫' },
     { v: 'tabac', label: 'Tabac ou vapotage', icon: '🚭' }, { v: 'jeux', label: 'Jeux vidéo', icon: '🎮' }, { v: 'malbouffe', label: 'Malbouffe', icon: '🍔' },
-    { v: 'alcool', label: 'Alcool', icon: '🍺' }, { v: 'procrastination', label: 'Procrastination', icon: '⏳' }, { v: 'aucune', label: 'Rien de particulier', icon: '✓' }] },
+    { v: 'alcool', label: 'Alcool', icon: '🍺' }, { v: 'drogue', label: 'Cannabis ou autre drogue', icon: '🌿' }, { v: 'procrastination', label: 'Procrastination', icon: '⏳' }, { v: 'aucune', label: 'Rien de particulier', icon: '✓' }] },
   { id: 'objs', module: 'objectifs', type: 'multi', max: 5, title: 'Quels objectifs t’attirent le plus dans cette liste ?', sub: 'Jusqu’à 5. Ils seront ajoutés à ton Agenda et le programme ajoutera les quêtes qui y mènent.',
-    opts: OBJECTIVES.map(o => ({ v: o.k, label: o.title, icon: o.icon })) },
+    opts: OBJECTIVES.map(o => ({ v: o.k, label: o.title, icon: o.icon, group: o.tier })) },
   { id: 'attempts', module: 'objectifs', type: 'single', title: 'Combien de fois tu as essayé de changer ?', opts: [
     { v: '0', label: 'C’est la première fois' }, { v: '1', label: '1 à 2 fois' }, { v: '2', label: '3 à 5 fois' }, { v: '3', label: 'J’ai perdu le compte' }] },
   { id: 'cause', module: 'objectifs', type: 'single', title: 'Qu’est-ce qui t’a amené à ce point ?', show: a => has(a, 'areas', 'crise'), opts: [
@@ -176,12 +176,19 @@ export function derive(a: Answers): Derived {
     jeux: () => F(1, 'Les jeux vidéo te prennent trop de temps : on les encadre.', 'gaming'),
     malbouffe: () => F(1, 'Tu as cité la malbouffe comme mauvaise habitude.', 'manger'),
     alcool: () => F(1, 'Tu veux réduire l’alcool.', 'alcool'),
+    drogue: () => F(1, 'Tu as cité la drogue : c’est une racine qui pèse sur ta motivation, ton sommeil et ton mental.', 'nodrug'),
     procrastination: () => { addW('procrastination'); F(1, 'Tu procrastines : un bloc de focus court, puis plus long.', 'deepwork'); F(3, 'Contre la procrastination : préparer la veille enlève la friction.', 'preparer'); },
   };
   for (const h of arr(a, 'habit')) H[h]?.();
 
   // Objectifs choisis dans le catalogue
-  for (const k of arr(a, 'objs')) { const o = OBJ[k]; if (o) F(2, `Tu as choisi l’objectif « ${o.title} ».`, ...o.quests); }
+  for (const k of arr(a, 'objs')) {
+    const o = OBJ[k]; if (!o) continue;
+    const inf = influence(k).map(x => OBJ[x].short.toLowerCase());
+    F(o.tier === 'racine' ? 1 : o.tier === 'fondation' ? 2 : 3,
+      o.tier === 'resultat' ? `Tu as choisi l’objectif « ${o.title} ».`
+        : `Tu as choisi « ${o.title} ». C’est ${o.tier === 'racine' ? 'une racine' : 'une fondation'} : ça pèse sur ${inf.slice(0, 4).join(', ')}${inf.length > 4 ? '…' : ''}.`, ...o.quests);
+  }
 
   // Santé mentale
   ({ anxiete: () => { addW('stress'); F(2, 'Tu vis de l’anxiété et de la rumination : la méditation et les pauses respiration calment le mental.', 'meditation', 'pauses'); },

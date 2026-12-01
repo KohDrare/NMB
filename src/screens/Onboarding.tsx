@@ -4,7 +4,7 @@ import { PHASES, generateProgram, phaseStarts } from '../lib/program';
 import { PILLARS } from '../lib/code';
 import { STATS } from '../lib/game';
 import { DAY_SHORT, addDays, todayKey } from '../lib/dates';
-import { OBJ } from '../lib/objectives';
+import { OBJ, TIERS, causesOf, influence, type Tier } from '../lib/objectives';
 import { uid, buzz, defaultProfile } from '../lib/store';
 import { CLASSES, MODULES, derive, visibleQuestions, type Answers, type Question } from '../lib/quiz';
 import { ProfileSheet } from '../components/ProfileSheet';
@@ -202,17 +202,41 @@ export function Onboarding({ onDone, initial }: { onDone: (s: (prev: State) => S
             {q.type === 'multi' && (
               <>
                 <div className="opts">
-                  {q.opts!.map(o => {
+                  {q.opts!.map((o, idx) => {
                     const cur = (a[q.id] as string[]) || [];
                     const on = cur.includes(o.v);
                     const full = !on && cur.length >= (q.max || 3);
+                    const head = o.group && o.group !== q.opts![idx - 1]?.group ? TIERS[o.group as Tier] : null;
+                    const inf = q.id === 'objs' ? influence(o.v).length : 0;
                     return (
-                      <button key={o.v} className={`opt multi ${on ? 'on' : ''} ${full ? 'dim' : ''}`} onClick={() => toggleMulti(o.v)}>
-                        {o.icon && <span className="opt-ic">{o.icon}</span>}<span>{o.label}</span><span className="opt-box">{on ? '✓' : ''}</span>
-                      </button>
+                      <div key={o.v} className="opt-wrap">
+                        {head && <div className="opt-group" style={{ color: head.color }}><b>{head.icon} {head.label}</b><small>{head.text}</small></div>}
+                        <button className={`opt multi ${on ? 'on' : ''} ${full ? 'dim' : ''}`} onClick={() => toggleMulti(o.v)}>
+                          {o.icon && <span className="opt-ic">{o.icon}</span>}
+                          <span className="opt-txt">{o.label}{inf >= 3 && <small className="opt-inf">touche {inf} autres objectifs</small>}</span>
+                          <span className="opt-box">{on ? '✓' : ''}</span>
+                        </button>
+                      </div>
                     );
                   })}
                 </div>
+                {q.id === 'objs' && (() => {
+                  const cur = (a.objs as string[]) || [];
+                  const sugg = cur.flatMap(k => causesOf(k).filter(c => c.from.tier === 'racine' && !cur.includes(c.from.k)).slice(0, 1).map(c => ({ k, c })))
+                    .filter((x, i, arr) => arr.findIndex(y => y.c.from.k === x.c.from.k) === i).slice(0, 2);
+                  return sugg.length > 0 ? (
+                    <div className="root-sugg">
+                      <small className="mono">[SYSTÈME] LIEN DÉTECTÉ</small>
+                      {sugg.map(({ k, c }) => (
+                        <div key={c.from.k} className="rs-row">
+                          <p>Tu as choisi <b>« {OBJ[k].short} »</b>. Sa racine fréquente : <b>{c.from.icon} {c.from.short}</b>, car {c.why}.</p>
+                          <button className="btn ghost" disabled={cur.length >= (q.max || 5)} onClick={() => toggleMulti(c.from.k)}>+ Ajouter « {c.from.short} »</button>
+                        </div>
+                      ))}
+                      <small className="muted">Seulement si ça te concerne : sois honnête avec toi-même.</small>
+                    </div>
+                  ) : null;
+                })()}
                 <div className="sticky-cta"><button className="btn primary big" disabled={!((a[q.id] as string[]) || []).length} onClick={next}>Continuer</button></div>
               </>
             )}

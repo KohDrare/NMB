@@ -79,6 +79,8 @@ export const LIBRARY: LibQuest[] = [
     levels: [{ name: 'Jeux vidéo max 2h', rank: 'D', freq: 7 }, { name: 'Jeux vidéo max 1h', rank: 'C', freq: 7 }, { name: 'Pas de jeux en semaine', rank: 'B', freq: 5 }] },
   { key: 'alcool', icon: '🍺', stat: 'vitalite', pillar: 'goku', kind: 'check', minutes: 0, slot: 'soir', goals: ['corps'], weak: [],
     levels: [{ name: 'Pas d’alcool en semaine', rank: 'C', freq: 5 }, { name: 'Zéro alcool', rank: 'B', freq: 7 }] },
+  { key: 'nodrug', icon: '🌿', stat: 'vitalite', pillar: 'goku', kind: 'check', minutes: 0, slot: 'soir', goals: ['esprit'], weak: [],
+    levels: [{ name: 'Pas de drogue en semaine', rank: 'C', freq: 5 }, { name: 'Pas de drogue en semaine', rank: 'B', freq: 5 }, { name: 'Zéro drogue', rank: 'A', freq: 7 }] },
   { key: 'soleil', icon: '☀️', stat: 'vitalite', pillar: 'presence', kind: 'check', minutes: 10, slot: 'matin', goals: ['sommeil', 'esprit'], weak: ['sommeil', 'motivation'],
     levels: [{ name: 'Lumière du jour 5 min au réveil', rank: 'E', freq: 5 }, { name: 'Lumière du jour 10 min au réveil', rank: 'E', freq: 7 }] },
   { key: 'gratitude', icon: '🙏', stat: 'sagesse', pillar: 'presence', kind: 'count', unit: '×', minutes: 3, slot: 'soir', goals: ['esprit'], weak: ['stress', 'motivation'],
@@ -100,7 +102,7 @@ export const CAT_OF: Record<string, Cat> = {
   meditation: 'esprit', pauses: 'esprit', marche: 'corps', pompes: 'corps', course: 'corps', seance: 'corps', mobilite: 'corps',
   froid: 'discipline', inconfort: 'discipline', reveil: 'energie', deepwork: 'reve', etudier: 'reve', ecran: 'discipline', coucher: 'energie',
   eau: 'energie', manger: 'energie', preparer: 'discipline', reve: 'reve', creer: 'reve', curiosite: 'reve', inconnu: 'lien', lecture: 'esprit',
-  noporn: 'discipline', notabac: 'discipline', gaming: 'discipline', alcool: 'discipline', soleil: 'energie', gratitude: 'esprit',
+  noporn: 'discipline', notabac: 'discipline', nodrug: 'discipline', gaming: 'discipline', alcool: 'discipline', soleil: 'energie', gratitude: 'esprit',
   sincere: 'lien', gentil: 'lien', journal: 'esprit', famille: 'lien',
 };
 export const CAT_LABEL: Record<Cat, string> = { corps: 'ton corps', esprit: 'ton esprit', energie: 'ton énergie (sommeil, eau, alimentation)', discipline: 'ta discipline', lien: 'tes relations', reve: 'tes projets et ton apprentissage' };
@@ -115,7 +117,7 @@ export const WHEN: Record<string, string> = {
   eau: 'Un verre à chaque repas + gourde visible', manger: 'Prépare ou choisis ton repas avant d’avoir faim', preparer: 'Juste après le repas du soir',
   reve: 'Bloc fixe, avant les loisirs', creer: 'Le soir, avant les écrans', curiosite: 'Le week-end, sans plan', inconnu: 'En cours, au boulot, au sport',
   lecture: 'Au lit, à la place du téléphone', noporn: 'Téléphone hors de la chambre la nuit', notabac: 'Remplace par une marche ou de l’eau',
-  gaming: 'Après tes quêtes du jour, minuteur lancé', alcool: 'Décide avant de sortir', soleil: 'Dans les 30 min après le réveil',
+  gaming: 'Après tes quêtes du jour, minuteur lancé', nodrug: 'Prévois ta soirée à l’avance, surtout les moments où tu consommais', alcool: 'Décide avant de sortir', soleil: 'Dans les 30 min après le réveil',
   gratitude: 'Au lit, avant de dormir', sincere: 'Pendant une pause de la journée', gentil: 'Quand l’occasion se présente', journal: 'Juste avant de dormir',
   famille: 'Au repas du soir ou le week-end',
 };
