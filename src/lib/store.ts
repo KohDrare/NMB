@@ -1,0 +1,107 @@
+import { useEffect, useRef, useState, useCallback } from 'react';
+import { cloudStore } from './platform';
+import { LIB, WHEN } from './library';
+import type { Profile, State, ThemeKey } from './types';
+import { todayKey } from './dates';
+
+const KEY = 'arc.state.v1';
+
+export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+export const defaultProfile = (): Profile => ({
+  name: '', why: '', avatar: '🗡️',
+  goals: [], weaknesses: [], level: 0, chrono: 'matin', minutes: 30, busyDays: [], intensity: 'equilibre', voie: 'goku', restDay: 0,
+});
+
+export function freshState(): State {
+  return {
+    version: 2,
+    onboarded: false,
+    profile: defaultProfile(),
+    theme: 'systeme',
+    arc: { id: uid(), name: 'Arc 1', start: todayKey(), length: 66 },
+    pastArcs: [],
+    quests: [],
+    log: {},
+    journal: {},
+    code: {},
+    events: [],
+    objectives: [],
+    reminders: { morning: '08:00', evening: '21:30', enabled: true },
+    seenAchievements: [],
+    lastLevelSeen: 1,
+  };
+}
+
+function load(): State {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return migrate(JSON.parse(raw));
+  } catch { /* stockage indisponible */ }
+  return freshState();
+}
+
+export function migrate(s: any): State {
+  const f = freshState();
+  const st: State = { ...f, ...s, version: 2, profile: { ...f.profile, ...(s.profile || {}) }, reminders: { ...f.reminders, ...(s.reminders || {}) } };
+  // Recale les quêtes du programme sur les niveaux à jour de la bibliothèque (ex. méditation ≥ 10 min)
+  st.quests = (st.quests || []).map(q => {
+    const lib = q.libKey ? LIB[q.libKey] : undefined;
+    if (!lib || !q.stages?.length) return q;
+    const stages = q.stages.map(x => { const L = lib.levels[Math.min(x.level, lib.levels.length - 1)]; return { ...x, name: L.name, rank: L.rank, target: L.target }; });
+    return { ...q, stages, name: stages[0].name, rank: stages[0].rank, target: stages[0].target, unit: lib.unit, when: q.when || WHEN[lib.key] };
+  });
+  return st;
+}
+
+export function useStore() {
+  const [state, setState] = useState<State>(load);
+  const cloud = useRef<Awaited<ReturnType<typeof cloudStore>>>(null);
+  const timer = useRef<number | undefined>(undefined);
+
+  // Synchro cloud (artifact Claude) si disponible : récupère la version la plus récente
+  useEffect(() => {
+    let alive = true;
+    cloudStore().then(async c => {
+      if (!alive || !c) return;
+      cloud.current = c;
+      try {
+        const remote = await c.load();
+        if (remote && alive) setState(local => (remote.updatedAt || 0) > (local.updatedAt || 0) ? migrate(remote) : local);
+      } catch { /* hors ligne */ }
+    });
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
+    if (cloud.current && state.updatedAt) {
+      clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => { cloud.current?.save(state).catch(() => {}); }, 1500);
+    }
+  }, [state]);
+
+  const update = useCallback((fn: (s: State) => State) => setState(s => ({ ...fn(s), updatedAt: Date.now() })), []);
+  const replace = useCallback((s: State) => setState({ ...s, updatedAt: Date.now() }), []);
+  return [state, update, replace] as const;
+}
+
+export const THEMES: Record<ThemeKey, { name: string; accent: string; accent2: string; glow: string; bg: string }> = {
+  systeme: { name: 'Système', accent: '#4cc9ff', accent2: '#8b7bff', glow: 'rgba(76,201,255,.45)', bg: '#05070d' },
+  braise:  { name: 'Braise',  accent: '#ff7a2f', accent2: '#ffb347', glow: 'rgba(255,122,47,.45)', bg: '#0b0705' },
+  ombre:   { name: 'Ombre',   accent: '#b06bff', accent2: '#ff5fd2', glow: 'rgba(176,107,255,.45)', bg: '#08050d' },
+  jade:    { name: 'Jade',    accent: '#3ff0a6', accent2: '#c8ff5d', glow: 'rgba(63,240,166,.40)', bg: '#040a08' },
+  sang:    { name: 'Monarque',accent: '#ff3d5a', accent2: '#ffd166', glow: 'rgba(255,61,90,.45)', bg: '#0b0406' },
+};
+
+export function applyTheme(t: ThemeKey) {
+  const th = THEMES[t];
+  const r = document.documentElement.style;
+  r.setProperty('--accent', th.accent);
+  r.setProperty('--accent2', th.accent2);
+  r.setProperty('--glow', th.glow);
+  r.setProperty('--bg', th.bg);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', th.bg);
+}
+
+export const buzz = (ms: number | number[] = 12) => { try { navigator.vibrate?.(ms); } catch { /* */ } };

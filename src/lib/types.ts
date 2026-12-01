@@ -1,0 +1,95 @@
+export type StatKey = 'force' | 'focus' | 'discipline' | 'sagesse' | 'vitalite' | 'confiance';
+export type Rank = 'E' | 'D' | 'C' | 'B' | 'A' | 'S';
+export type ThemeKey = 'systeme' | 'braise' | 'ombre' | 'jade' | 'sang';
+export type Pillar = 'luffy' | 'goku' | 'onizuka' | 'presence';
+export type Goal = 'corps' | 'esprit' | 'discipline' | 'social' | 'etudes' | 'creativite' | 'sommeil';
+export type Weakness = 'telephone' | 'procrastination' | 'sommeil' | 'motivation' | 'stress' | 'constance' | 'confiance';
+
+/** Une étape du programme : à partir du jour `from` (0 = jour 1 de l'arc) la quête prend ces réglages. */
+export interface Stage {
+  from: number;
+  name: string;
+  days: number[];       // 0 = dimanche … 6 = samedi
+  rank: Rank;
+  target?: number;
+  level: number;
+}
+
+export interface Quest {
+  id: string;
+  name: string;
+  icon: string;
+  stat: StatKey;
+  pillar?: Pillar;
+  rank: Rank;
+  days: number[];
+  kind: 'check' | 'count';
+  target?: number;
+  unit?: string;
+  archived?: boolean;
+  createdAt: string;
+  libKey?: string;      // quête issue de la bibliothèque
+  stages?: Stage[];     // programme progressif
+  slot?: 'matin' | 'journee' | 'soir' | 'any';
+  reason?: string;      // pourquoi le Système l'a choisie
+  when?: string;        // moment conseillé
+}
+
+export interface Arc { id: string; name: string; start: string; length: number }
+
+export interface Profile {
+  name: string; why: string; avatar: string;
+  goals: Goal[];
+  weaknesses: Weakness[];
+  level: 0 | 1 | 2;                 // débutant / intermédiaire / avancé
+  chrono: 'matin' | 'soir';
+  minutes: number;                  // temps dispo par jour
+  busyDays: number[];
+  intensity: 'doux' | 'equilibre' | 'hardcore' | 'extreme';
+  voie: 'luffy' | 'goku' | 'onizuka';
+  restDay: number | null;
+  answers?: Record<string, string | string[] | number>;
+  focus?: string[];          // quêtes prioritaires déduites du questionnaire
+  reasons?: Record<string, string>;
+  classKey?: string;
+}
+
+export interface JournalEntry { mood?: number; note?: string }
+
+export interface CodeEntry {
+  checks?: number[];               // index des items du bilan du soir
+  side?: 'jedi' | 'gris' | 'sith';
+  aventure?: string;               // « Quelle aventure je continue aujourd'hui ? »
+}
+
+export interface CalEvent {
+  id: string; title: string; date: string; time?: string;
+  repeat: 'none' | 'daily' | 'weekly';
+  note?: string;
+}
+
+export interface Objective {
+  id: string; title: string; date: string; stat?: StatKey; pillar?: Pillar; done: boolean; note?: string; tpl?: string;
+}
+
+export interface State {
+  version: 2;
+  onboarded: boolean;
+  profile: Profile;
+  theme: ThemeKey;
+  arc: Arc;
+  pastArcs: (Arc & { xp: number; perfect: number })[];
+  quests: Quest[];
+  log: Record<string, Record<string, number>>;
+  journal: Record<string, JournalEntry>;
+  code: Record<string, CodeEntry>;
+  events: CalEvent[];
+  objectives: Objective[];
+  reminders: { morning: string; evening: string; enabled: boolean };
+  seenAchievements: string[];
+  lastLevelSeen: number;
+  updatedAt?: number;
+  adapt?: Record<string, string>;   // questId → date de la dernière mise au point
+  adaptSeen?: string;               // date du dernier popup
+  calendars?: import('./icsimport').ImportedCal[];   // calendriers importés (Apple)
+}
