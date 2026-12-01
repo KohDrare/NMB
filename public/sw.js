@@ -1,4 +1,4 @@
-const CACHE = 'arc-v1';
+const CACHE = 'nmb-v2';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', e => {
