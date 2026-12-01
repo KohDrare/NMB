@@ -42,7 +42,6 @@ src/components/      UI (panneaux, badges de rang, anneaux, modals), éditeur de
 ```
 
 ## Comptes (sauvegarde en ligne)
-1. Crée un projet Supabase, puis colle `supabase/setup.sql` dans le SQL Editor et lance-le.
-2. Dans GitHub → Settings → Secrets and variables → Actions → onglet **Variables**, ajoute `SUPABASE_URL` et `SUPABASE_KEY` (la clé *publishable*).
-3. Relance le déploiement (onglet Actions → Run workflow, ou un nouveau commit).
-Sans ces variables, l'app marche comme avant, 100 % locale.
+Projet Supabase `NMB` (Paris). La table et ses règles sont dans `supabase/setup.sql`.
+L'URL et la clé *publishable* (faite pour être publique) sont dans `.env.production`.
+Ne jamais mettre la clé *secret* dans ce repo.
