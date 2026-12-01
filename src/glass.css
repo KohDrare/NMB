@@ -1,0 +1,247 @@
+/* =====================================================================
+   NMB · Liquid Glass (version test)
+   Principes Apple : le verre est réservé à la couche de navigation et aux
+   contrôles (barre d'onglets, boutons, feuilles, segments). Le contenu reste
+   net et lisible. Couleur = état (sélection, action principale), jamais déco.
+   Formes concentriques, typographie système, mouvement doux.
+   ===================================================================== */
+
+:root {
+  --display: -apple-system, 'SF Pro Display', BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
+  --body: -apple-system, 'SF Pro Text', BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
+  --mono: -apple-system, 'SF Pro Text', BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
+  --text: #f5f5f7;
+  --muted: rgba(235, 235, 245, .6);
+  --faint: rgba(235, 235, 245, .3);
+  --line: rgba(255, 255, 255, .08);
+  --panel: rgba(28, 28, 32, .62);
+  --good: #30d158; --warn: #ff9f0a; --bad: #ff453a;
+  --r-xl: 28px; --r-lg: 22px; --r-md: 16px; --r-sm: 12px;
+  /* recette du verre */
+  --glass-bg: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06));
+  --glass-blur: blur(22px) saturate(190%) brightness(1.08);
+  --glass-shadow: 0 10px 30px rgba(0,0,0,.32), 0 1px 2px rgba(0,0,0,.25);
+  --glass-inner: inset 0 1px 0 rgba(255,255,255,.32), inset 0 -1px 0 rgba(255,255,255,.06), inset 0 0 0 .5px rgba(255,255,255,.14);
+}
+html, body { font-size: 16px; -webkit-font-smoothing: antialiased; letter-spacing: -.01em; }
+.mono { font-family: var(--body); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+em { color: var(--accent); font-style: normal; }
+.corner { display: none !important; }
+
+/* ---------- Fond : un « wallpaper » doux qui donne vie au verre ---------- */
+.bg-fx { mask-image: none; background: #000; }
+.bg-fx::before, .bg-fx::after { content: ''; position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; animation: drift 26s ease-in-out infinite alternate; }
+.bg-fx::before { width: 520px; height: 520px; top: -160px; right: -180px; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 80%, transparent), transparent 65%); }
+.bg-fx::after { width: 480px; height: 480px; bottom: -120px; left: -200px; background: radial-gradient(circle, rgba(48, 209, 88, .55), rgba(94, 92, 230, .35) 45%, transparent 70%); animation-delay: -9s; }
+@keyframes drift { to { transform: translate(-60px, 80px) scale(1.12); } }
+
+/* ---------- Verre : composants de navigation et de contrôle ---------- */
+.tabbar-pill, .pill, .btn.ghost, .chip, .seg, .day-tabs, .icon-btn, .g-btn, .q-step button, .whyc-nav button,
+.mh-btn, .toast, .tune-banner, .icon-pick, .mood.on, .filters button {
+  position: relative; background: var(--glass-bg); border: 0 !important;
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-inner), var(--glass-shadow);
+}
+/* liseré spéculaire (la lumière qui accroche le bord du verre, en haut à gauche) */
+.tabbar-pill::before, .pill::before, .btn.ghost::before, .btn.primary::before, .seg::before, .day-tabs::before,
+.icon-btn::before, .g-btn::before, .modal::before, .toast::before, .tune-banner::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(140deg, rgba(255,255,255,.7), rgba(255,255,255,.12) 30%, rgba(255,255,255,0) 55%, rgba(255,255,255,.22) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+}
+
+/* ---------- Barre d'onglets flottante ---------- */
+.tabbar { left: 0; right: 0; transform: none; margin: 0 auto; max-width: 520px; background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
+  padding: 0 14px calc(10px + var(--safe-b)); pointer-events: none; }
+.tabbar::before { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 120px; pointer-events: none; z-index: -1;
+  background: linear-gradient(to top, rgba(0,0,0,.75), transparent); }
+.tabbar-pill { pointer-events: auto; display: flex; width: 100%; padding: 5px; border-radius: 999px; }
+.tb-ind { position: absolute; top: 5px; bottom: 5px; left: 5px; border-radius: 999px; background: rgba(255,255,255,.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 0 0 .5px rgba(255,255,255,.18);
+  transition: transform .45s cubic-bezier(.3,1.5,.5,1); }
+.tabbar button { position: relative; z-index: 1; flex: 1; gap: 3px; padding: 8px 0 6px; font-family: var(--body); font-size: 10.5px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+.tabbar button.on { color: var(--accent); text-shadow: none; }
+.tabbar button svg { width: 24px; height: 24px; display: block; }
+.tabbar button:active svg { transform: scale(.88); transition: transform .1s; }
+
+/* ---------- Écrans : grands titres façon iOS ---------- */
+.screen { padding-top: calc(20px + var(--safe-t)); padding-bottom: calc(110px + var(--safe-b)); gap: 16px; }
+.screen-title { font-family: var(--display); font-size: 34px; font-weight: 700; letter-spacing: -.02em; }
+.screen-title em { font-size: inherit; font-weight: inherit; color: inherit; }
+.code-h { font-family: var(--display); font-size: 22px; font-weight: 700; letter-spacing: -.015em; margin-top: 10px; }
+
+/* ---------- Contenu : cartes nettes, matière épaisse, pas de verre brillant ---------- */
+.panel, .quest, .preset, .gg, .mode-step, .bo, .bq-lv, .hmap, .hdetail, .rx, .mantra-card, .opt, .teaser, .today-cal,
+.tune, .ms-lesson, .chain-rules div, .chain-past details, .help-card, .qd-sec.replace, .qd-sec.perso, .whyc-face, .r, .evo, .past-arcs .mq {
+  border: 0 !important; border-radius: var(--r-lg) !important;
+  background: var(--panel); backdrop-filter: blur(40px) saturate(160%); -webkit-backdrop-filter: blur(40px) saturate(160%);
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.08);
+}
+.panel { padding: 16px; }
+.panel-label { margin: 0 0 10px; }
+.panel-label span:first-child { font-family: var(--body); font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--muted); text-shadow: none; text-transform: none; }
+.panel-label span:first-child::before { content: none; }
+.panel-label span:first-child::first-letter { text-transform: uppercase; }
+
+/* ---------- En-tête joueur et arc ---------- */
+.ph-name { font-family: var(--display); font-size: 20px; letter-spacing: -.01em; }
+.ph-class { color: var(--muted); font-weight: 500; }
+.pill { border-radius: 999px; padding: 6px 11px; font-family: var(--body); font-weight: 600; }
+.pill small { font-family: var(--body); font-size: 11px; }
+.arc-label { font-family: var(--body); letter-spacing: .12em; font-weight: 600; font-size: 11px; }
+.arc-num { font-family: var(--display); font-weight: 700; letter-spacing: -.05em; background: linear-gradient(180deg, #fff, rgba(255,255,255,.7)); -webkit-background-clip: text; background-clip: text; filter: none; }
+.arc-of { font-family: var(--display); }
+.arc-track, .bar { height: 6px; border-radius: 99px; background: rgba(255,255,255,.1); }
+.arc-fill, .bar-fill { border-radius: 99px; background: var(--accent); box-shadow: none; }
+.arc-ms { width: 8px; height: 8px; margin: -4px 0 0 -4px; transform: none; border-radius: 50%; border: 0; background: rgba(255,255,255,.25); }
+.arc-ms.on { background: #fff; box-shadow: none; }
+.phase-pill { font-family: var(--body) !important; letter-spacing: 0 !important; text-transform: none !important; border: 0 !important; border-radius: 999px !important; background: rgba(255,255,255,.1) !important; color: var(--text) !important; padding: 5px 12px !important; font-size: 12.5px !important; font-weight: 600; }
+.ring-big { font-family: var(--display); }
+
+/* ---------- Rangs : petites capsules sobres ---------- */
+.rank { transform: none; border-radius: 8px; border: 0; text-shadow: none; box-shadow: none; font-family: var(--display);
+  background: color-mix(in srgb, currentColor 18%, transparent); }
+.rank-E { color: #98989f; } .rank-D { color: #30d158; } .rank-C { color: #64d2ff; } .rank-B { color: #bf5af2; } .rank-A { color: #ff9f0a; } .rank-S { color: #ff375f; }
+
+/* ---------- Message du Système ---------- */
+.sys { background: color-mix(in srgb, var(--accent) 12%, var(--panel)) !important; }
+.sys .sys-text { font-size: 16px; line-height: 1.45; }
+
+/* ---------- Jours : contrôle segmenté en verre ---------- */
+.day-tabs { padding: 4px; border-radius: 999px; gap: 4px; }
+.day-tab { border: 0; border-radius: 999px; background: none; padding: 8px 6px; font-weight: 600; color: var(--muted); }
+.day-tab.on { background: rgba(255,255,255,.18); color: var(--text); box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+
+/* ---------- Quêtes : rangées type Rappels ---------- */
+.quest-head h3 { font-family: var(--display); font-size: 22px; font-weight: 700; letter-spacing: -.015em; color: var(--text); text-transform: none; }
+.quest-head .mono { font-weight: 600; color: var(--accent); }
+.quests { gap: 10px; }
+.quest { border-left: 0 !important; }
+.quest::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--stat); opacity: .9; }
+.quest-main { padding: 14px 14px 14px 14px; gap: 12px; }
+.q-icon { width: 40px; height: 40px; display: grid; place-items: center; font-size: 21px; border-radius: 12px; background: color-mix(in srgb, var(--stat) 16%, rgba(255,255,255,.04)); }
+.q-name { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+.q-when { color: var(--muted); }
+.q-meta { font-family: var(--body); font-size: 12px; letter-spacing: 0; }
+.q-check { width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(255,255,255,.28); color: #000; font-size: 14px; }
+.quest.done { opacity: .55; }
+.quest.done .q-check { background: var(--accent); border-color: var(--accent); box-shadow: none; }
+.q-step { padding: 0 14px 14px 66px; }
+.q-step button { border-radius: 999px; font-family: var(--body); font-weight: 600; padding: 8px; }
+.g-btn { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; flex: none; }
+
+/* ---------- Boutons : capsules ---------- */
+.btn { border-radius: 999px; font-weight: 600; font-size: 16px; letter-spacing: -.01em; padding: 13px 20px; position: relative; }
+.btn.primary { color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 92%, #fff), var(--accent)); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 24px color-mix(in srgb, var(--accent) 35%, transparent); }
+.btn.big { font-family: var(--display); text-transform: none; letter-spacing: -.01em; font-size: 17px; padding: 16px; }
+.btn.pulse { animation: none; }
+.btn.danger { color: var(--bad); }
+.btn.sm { padding: 6px 12px; font-size: 14px; }
+.icon-btn { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--text); font-size: 14px; }
+.link-btn { color: var(--accent); font-weight: 600; }
+
+/* ---------- Champs & puces ---------- */
+.field > span { font-family: var(--body); font-size: 13px; letter-spacing: 0; text-transform: none; font-weight: 600; color: var(--muted); }
+.field input, .field textarea, .journal textarea, .why-input, .chain-in input, .mywhy-edit textarea, .onb textarea, .bo input[type=date] {
+  border: 0; border-radius: var(--r-sm); background: rgba(118,118,128,.24); padding: 12px 14px; box-shadow: none; }
+.field input:focus, .field textarea:focus, .journal textarea:focus { border: 0; box-shadow: 0 0 0 2px var(--accent); }
+.chip { border-radius: 999px; padding: 8px 14px; color: var(--text); font-weight: 500; }
+.chip.on { background: color-mix(in srgb, var(--accent) 85%, #fff 5%) !important; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 18px color-mix(in srgb, var(--accent) 30%, transparent); }
+.chips.days .chip { padding: 9px 0; }
+.icon-pick { border-radius: var(--r-sm); }
+.icon-pick.on { box-shadow: 0 0 0 2px var(--accent), var(--glass-inner); }
+.mood { filter: grayscale(1); border-radius: 14px; }
+
+/* ---------- Segments ---------- */
+.seg { border-radius: 999px; padding: 4px; gap: 2px; }
+.seg button { border-radius: 999px; font-weight: 600; font-size: 13.5px; }
+.seg button.on { background: rgba(255,255,255,.18); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); color: var(--text); }
+
+/* ---------- Feuilles (modales) : grand verre, coins concentriques ---------- */
+.modal-back { background: rgba(0,0,0,.35); backdrop-filter: none; }
+.modal { border: 0; border-radius: var(--r-xl) var(--r-xl) 0 0; padding: 10px 18px calc(22px + var(--safe-b));
+  background: linear-gradient(180deg, rgba(60,60,67,.62), rgba(30,30,34,.78)); backdrop-filter: blur(40px) saturate(180%); -webkit-backdrop-filter: blur(40px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 -10px 40px rgba(0,0,0,.4); animation: sheetUp .45s cubic-bezier(.2,.9,.25,1); }
+.modal::after { content: ''; position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: rgba(255,255,255,.3); }
+@keyframes sheetUp { from { transform: translateY(100%); } }
+.modal-head { margin: 12px 0 14px; font-family: var(--display); font-size: 17px; font-weight: 700; letter-spacing: -.01em; color: var(--text); text-transform: capitalize; }
+.modal .panel, .modal .preset, .modal .bq-lv, .modal .bo, .modal .qd-sec.replace, .modal .qd-sec.perso { background: rgba(255,255,255,.07); backdrop-filter: none; }
+.qd-sec h5, .chain-past h5 { font-family: var(--body); font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--muted); font-weight: 600; }
+.qd-ic { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px; background: color-mix(in srgb, var(--stat, var(--accent)) 18%, rgba(255,255,255,.05)); }
+
+/* ---------- Divers ---------- */
+.preset, .bq-lv, .bo, .opt { border-radius: var(--r-md) !important; }
+.preset-body small, .rank-opt b { font-family: var(--body); }
+.check { border-radius: 50% !important; }
+.xp-float b { font-family: var(--display); color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.5); }
+.xp-float small { font-family: var(--body); letter-spacing: 0; text-transform: none; }
+.toast { border-radius: var(--r-lg); }
+.tune-banner { border-radius: var(--r-lg); }
+.whyc-face { border-radius: var(--r-lg) !important; }
+.whyc-face b, .mode-anchor, .ms-core { font-family: var(--display); }
+.whyc-face small, .chain-step span, .chain-express small, .why-today > small, .gg-top .mono { font-family: var(--body); letter-spacing: .02em; text-transform: none; font-weight: 600; }
+.whyc-nav button { border-radius: 50%; width: 38px; height: 38px; }
+.gg { border-top: 0 !important; box-shadow: inset 0 3px 0 var(--gc), inset 0 0 0 .5px rgba(255,255,255,.08) !important; }
+.hnode { border-radius: 10px; }
+.mhead, .mh-node, .mh-hex { font-family: var(--body); }
+.onb-title, .sys-big, .q-title { font-family: var(--display); letter-spacing: -.02em; }
+.opt { border: 0 !important; }
+.opt.on { box-shadow: 0 0 0 2px var(--accent) !important; }
+.sticky-cta { background: linear-gradient(transparent, rgba(0,0,0,.85) 40%); }
+
+/* ---------- Accessibilité : réduire la transparence / les animations ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  .tabbar-pill, .pill, .btn.ghost, .chip, .seg, .day-tabs, .icon-btn, .g-btn, .modal, .panel, .quest { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: #1c1c1e !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg-fx::before, .bg-fx::after { animation: none; }
+  .tb-ind, .modal { transition: none; animation: none; }
+}
+
+/* ---------- Titres de section en casse de phrase (comme iOS) ---------- */
+.panel-label span:first-child, .quest-head h3, .modal-head > span:first-child { text-transform: lowercase; }
+.panel-label span:first-child::first-letter, .quest-head h3::first-letter, .modal-head > span:first-child::first-letter { text-transform: uppercase; }
+
+/* ---------- Statut, Arc, Agenda ---------- */
+.sheet-btn, .kpi, .ach, .insight, .qstat, .attr, .timeline, .status-win, .phase-note, .ev, .obj, .cal-card {
+  border: 0 !important; border-radius: var(--r-lg); background: var(--panel); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.08) !important; }
+.attr { background: none; box-shadow: none !important; }
+.sw-k, .kpi small, .sw-xp-t, .ach small, .tl-dot, .hcol-h, .mh-lbl { font-family: var(--body) !important; letter-spacing: .02em !important; }
+.sw-k { text-transform: none; font-size: 12px; font-weight: 600; color: var(--muted); }
+.sw-class { text-transform: none; }
+.sw-lvl-n, .kpi b { font-family: var(--display); letter-spacing: -.04em; text-shadow: none; filter: none; }
+.radar text { font-family: var(--body); font-weight: 600; letter-spacing: 0; }
+.radar polygon, .radar path { filter: none !important; }
+.insight { border-left: 0 !important; }
+
+/* ---------- Logo sur l'écran d'accueil ---------- */
+.onb-logo { width: 96px; height: 96px; border-radius: 22px; margin: 0 auto 18px; display: block;
+  box-shadow: 0 12px 40px rgba(0,0,0,.6), inset 0 0 0 .5px rgba(255,255,255,.2); }
+
+/* ---------- Rise (maîtres, réflexes) ---------- */
+.parole-day, .needs > *, .master, .rx, .fold, .duel, .compass, .creed, .algo, .insight-box, .chain-box, .mini-quests, .rx-search, .breath, .tieback, .socle-bar {
+  border: 0 !important; border-radius: var(--r-lg) !important; background: var(--panel) !important;
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.08) !important; }
+.needs > * { border-radius: var(--r-md) !important; }
+.parole-day { background: linear-gradient(160deg, color-mix(in srgb, var(--mc, var(--accent)) 22%, rgba(28,28,32,.7)), rgba(28,28,32,.62)) !important; }
+.parole-day small, .pd-more, .rx-top .mono, .fold-h { font-family: var(--body) !important; letter-spacing: .02em !important; }
+.master-sheet { border-radius: var(--r-xl) !important; }
+.code-intro { color: var(--muted); }
+.code-intro b { color: var(--text); }
+
+/* ---------- Carte de l'arc ---------- */
+.cell { border-radius: 9px; font-family: var(--body); font-size: 11px; font-weight: 600; }
+.cell.perfect { box-shadow: none; color: #fff; }
+.cell.today { animation: none; border: 0; box-shadow: 0 0 0 2px var(--accent); }
+.tl-dot { transform: none !important; border-radius: 50% !important; box-shadow: none !important; }
+.timeline { background: none !important; box-shadow: none !important; }
+
+/* ---------- Agenda ---------- */
+.mini-quests { background: none !important; box-shadow: none !important; gap: 6px; }
+.mq { border: 0; border-radius: var(--r-md); background: rgba(255,255,255,.05); padding: 10px 12px; align-items: center; }
+.mq.ok { background: color-mix(in srgb, var(--accent) 14%, rgba(255,255,255,.04)); }
+.cal-d { border-radius: 12px !important; border: 0 !important; }
+.cal-d.today { box-shadow: inset 0 0 0 2px var(--accent); }
+.cal-d.sel { box-shadow: inset 0 0 0 2px #fff; background: rgba(255,255,255,.14) !important; }
+.cal-wd { font-family: var(--body); font-weight: 600; }
