@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { accountsEnabled, resetPassword, signIn, signOut, signUp, type Who } from '../lib/account';
+import { accountsEnabled, resetPassword, signIn, signInWallet, signOut, signUp, type Who } from '../lib/account';
 import type { SyncState } from '../lib/store';
 import { Panel } from './ui';
 
@@ -21,7 +21,7 @@ export function AccountPanel({ user, sync, compact }: { user: Who; sync: SyncSta
 
   if (user) return (
     <Panel label="COMPTE">
-      <p className="acct-who">👤 <b>{user.email}</b></p>
+      <p className="acct-who">{user.wallet ? '👻' : '👤'} <b>{user.email}</b></p>
       <p className="mono small" style={{ color: sync === 'error' ? 'var(--warn)' : 'var(--good)' }}>{SYNC_TXT[sync]}</p>
       <p className="muted small">Connecte-toi avec le même compte sur ton téléphone ou ton ordi : tu retrouves tout.</p>
       <button className="btn ghost" style={{ marginTop: 10 }} onClick={() => signOut()}>Se déconnecter</button>
@@ -34,6 +34,12 @@ export function AccountPanel({ user, sync, compact }: { user: Who; sync: SyncSta
     setMsg({ ok: r.ok, t: r.msg }); setBusy(false);
   };
   const valid = /\S+@\S+\.\S+/.test(email) && pw.length >= 6;
+  const wallet = async () => {
+    setBusy(true); setMsg(null);
+    const r = await signInWallet();
+    setMsg({ ok: r.ok, t: r.msg }); setBusy(false);
+    if (r.redirect) location.href = r.redirect;
+  };
 
   return (
     <Panel label={compact ? 'J’AI DÉJÀ UN COMPTE' : 'COMPTE'}>
@@ -46,6 +52,9 @@ export function AccountPanel({ user, sync, compact }: { user: Who; sync: SyncSta
       <label className="field"><span>Mot de passe</span><input type="password" autoComplete={mode === 'in' ? 'current-password' : 'new-password'} value={pw} onChange={e => setPw(e.target.value)} placeholder="6 caractères minimum" onKeyDown={e => e.key === 'Enter' && valid && go()} /></label>
       <button className="btn primary" style={{ width: '100%' }} disabled={!valid || busy} onClick={go}>{busy ? '…' : mode === 'in' ? 'Se connecter' : 'Créer mon compte'}</button>
       {mode === 'in' && <button className="link-btn" onClick={async () => { if (!/\S+@\S+/.test(email)) { setMsg({ ok: false, t: 'Écris ton e-mail au-dessus d’abord.' }); return; } const r = await resetPassword(email.trim()); setMsg({ ok: r.ok, t: r.msg }); }}>Mot de passe oublié ?</button>}
+      <div className="acct-or"><span>ou</span></div>
+      <button className="btn wallet-btn" disabled={busy} onClick={wallet}>👻 Continuer avec Phantom (Solana)</button>
+      <p className="muted small" style={{ marginTop: 6 }}>Tu signes un message, gratuit : ça prouve que le wallet est à toi, sans transaction et sans accès à tes fonds.</p>
       {msg && <p className="mono small" style={{ marginTop: 8, color: msg.ok ? 'var(--good)' : 'var(--bad)' }}>{msg.t}</p>}
     </Panel>
   );

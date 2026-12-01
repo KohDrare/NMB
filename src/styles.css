@@ -877,3 +877,7 @@ input[type=time], input[type=date] { color-scheme: dark; min-height: 42px; }
 .builder-flash { color: var(--good); font-size: 12px; margin-top: 8px; text-align: center; }
 
 .acct-who { font-size: 14px; margin-bottom: 4px; }
+
+.acct-or { display: flex; align-items: center; gap: 10px; margin: 14px 0 10px; color: var(--muted); font-size: 12px; }
+.acct-or::before, .acct-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.wallet-btn { width: 100%; background: linear-gradient(135deg, #ab9ff2, #7c6cf0); color: #120d2b; font-weight: 700; border: 0; }
