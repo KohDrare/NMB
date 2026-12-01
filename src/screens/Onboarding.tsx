@@ -9,6 +9,7 @@ import { uid, buzz, defaultProfile, migrate } from '../lib/store';
 import { CLASSES, MODULES, derive, visibleQuestions, type Answers, type Question } from '../lib/quiz';
 import { ProfileSheet } from '../components/ProfileSheet';
 import { Panel, RankBadge } from '../components/ui';
+import logo from '../logo.png';
 import { AccountPanel } from '../components/AccountPanel';
 import { accountsEnabled, type Who } from '../lib/account';
 import type { SyncState } from '../lib/store';
@@ -176,6 +177,7 @@ export function Onboarding({ onDone, initial, acct }: { onDone: (s: (prev: State
       {phase === 'intro' && (
         <div className="onb-step center">
           <div className="sys-pop">
+            <img className="onb-logo" src={logo} alt="NMB" />
             <Panel label="SYSTÈME">
               <p className="sys-big">Tu as été sélectionné pour devenir <b>Joueur</b>.</p>
               <p className="muted">Le Système va déchiffrer 6 modules : ton focus, ton corps, tes objectifs, ton repos, ta classe et ton rythme. Il construira ensuite <b style={{ color: 'var(--text)' }}>ton</b> programme, qui commence petit et se renforce jour après jour.</p>

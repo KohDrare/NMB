@@ -94,6 +94,7 @@ export interface State {
   adaptSeen?: string;               // date du dernier popup
   calendars?: import('./icsimport').ImportedCal[];   // calendriers importés (Apple)
   whyChains?: WhyChain[];           // chaînes des pourquoi
+  ui?: 'pixel' | 'glass';           // style de l'interface
 }
 
 export interface WhyChain { id: string; date: string; topic: string; steps: string[]; root?: string }

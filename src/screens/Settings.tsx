@@ -143,6 +143,23 @@ export function Settings({ state, c, update, replace, acct }: {
         </label>
       </Panel>
 
+      <Panel label="STYLE DE L’INTERFACE">
+        <p className="muted small">Choisis l’apparence qui te met le plus à l’aise. Ça ne change que l’interface : tes quêtes et ta progression restent les mêmes.</p>
+        <div className="ui-styles">
+          {([
+            ['pixel', 'Pixel', 'Le Système façon Solo Leveling : néons, fenêtres de jeu, police tech.', '⚔️'],
+            ['glass', 'Liquid Glass', 'Épuré façon Apple : verre, listes claires, animations douces.', '🫧'],
+          ] as const).map(([k, name, desc, ic]) => (
+            <button key={k} className={`ui-style ${(state.ui || 'pixel') === k ? 'on' : ''} ui-${k}`} onClick={() => update(s => ({ ...s, ui: k }))}>
+              <span className="ui-prev"><i /><i /><i /></span>
+              <b>{ic} {name}</b>
+              <small>{desc}</small>
+            </button>
+          ))}
+        </div>
+        <p className="muted small" style={{ marginTop: 8 }}>D’autres styles arriveront.</p>
+      </Panel>
+
       <Panel label="THÈME">
         <div className="themes">
           {(Object.keys(THEMES) as ThemeKey[]).map(k => (

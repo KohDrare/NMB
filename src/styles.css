@@ -881,3 +881,22 @@ input[type=time], input[type=date] { color-scheme: dark; min-height: 42px; }
 .acct-or { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; color: var(--muted); font-size: 12px; }
 .acct-or::before, .acct-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .google-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #1f1f1f; font-weight: 600; border: 0; }
+
+/* ---------- Choix du style de l'interface ---------- */
+.ui-styles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.ui-style { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; text-align: left; background: rgba(255,255,255,.03); transition: transform .2s; }
+.ui-style:active { transform: scale(.97); }
+.ui-style.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.ui-style b { font-size: 14.5px; }
+.ui-style small { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.ui-prev { position: relative; height: 70px; border-radius: 8px; overflow: hidden; display: block; }
+.ui-prev i { position: absolute; left: 10%; right: 10%; height: 14px; }
+.ui-prev i:nth-child(1) { top: 10px; } .ui-prev i:nth-child(2) { top: 30px; } .ui-prev i:nth-child(3) { bottom: 8px; left: 22%; right: 22%; height: 12px; }
+.ui-pixel .ui-prev { background: linear-gradient(#05070d, #0b1220); background-image: linear-gradient(rgba(76,201,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(76,201,255,.08) 1px, transparent 1px); background-size: 10px 10px; background-color: #05070d; }
+.ui-pixel .ui-prev i { border: 1px solid #4cc9ff; background: rgba(76,201,255,.1); box-shadow: 0 0 8px rgba(76,201,255,.5); border-radius: 1px; }
+.ui-glass .ui-prev { background: radial-gradient(circle at 80% 0%, #2a7bd6, transparent 60%), radial-gradient(circle at 0% 100%, #1d8a4a, transparent 60%), #000; }
+.ui-glass .ui-prev i { border-radius: 6px; background: rgba(28,28,30,.85); }
+.ui-glass .ui-prev i:nth-child(3) { border-radius: 99px; background: linear-gradient(180deg, rgba(255,255,255,.25), rgba(255,255,255,.08)); box-shadow: inset 1px 1px 0 rgba(255,255,255,.5), 0 4px 10px rgba(0,0,0,.4); backdrop-filter: blur(6px); }
+html.glass .ui-style { border: 0; border-radius: 20px; background: var(--group2); padding: 10px; }
+html.glass .ui-style.on { box-shadow: inset 0 0 0 2px var(--accent); }
+html.glass .ui-prev { border-radius: 12px; }
