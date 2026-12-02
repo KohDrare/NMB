@@ -4,7 +4,7 @@ import { RANK_XP, STATS } from '../lib/game';
 import { GUIDES, personalTips } from '../lib/tips';
 import { LIB, WHEN } from '../lib/library';
 import { DAY_SHORT } from '../lib/dates';
-import { RankBadge } from './ui';
+import { RankBadge, Portal } from './ui';
 import { WhyCards } from './WhyCards';
 import { whyCards } from '../lib/why';
 import { useState } from 'react';
@@ -27,7 +27,7 @@ export function QuestDetail({ q, state, c, onClose, onEdit, update }: { q: Quest
   const saveWhy = () => { update?.(s => ({ ...s, quests: s.quests.map(x => x.id === base.id ? { ...x, myWhy: mine.trim() } : x) })); setEditWhy(false); };
 
   return (
-    <div className="modal-back" onClick={onClose}>
+    <Portal><div className="modal-back" onClick={onClose}>
       <div className="modal qd" onClick={e => e.stopPropagation()} style={{ ['--stat' as string]: STATS[q.stat].color }}>
         <header className="modal-head"><span>GUIDE DE QUÊTE</span><button className="icon-btn" onClick={onClose}>✕</button></header>
         <div className="qd-head">
@@ -88,6 +88,6 @@ export function QuestDetail({ q, state, c, onClose, onEdit, update }: { q: Quest
         <p className="muted small" style={{ marginTop: 10 }}>Conseils généraux de bien-être, pas un avis médical.</p>
         {onEdit && <div className="modal-actions"><button className="btn ghost" onClick={onEdit}>Modifier la quête</button></div>}
       </div>
-    </div>
+    </div></Portal>
   );
 }

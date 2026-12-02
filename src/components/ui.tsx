@@ -68,3 +68,6 @@ export function Chip({ active, onClick, children, color }: { active?: boolean; o
     </button>
   );
 }
+
+/** Affiche son contenu au niveau de l'écran (document.body) : une fenêtre ne reste jamais coincée dans un bloc. */
+export function Portal({ children }: { children: ReactNode }) { return createPortal(children, document.body); }

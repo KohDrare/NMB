@@ -5,7 +5,7 @@ import { OBJECTIVES, TIERS } from '../lib/objectives';
 import { STATS } from '../lib/game';
 import { DAY_SHORT, addDays, diffDays, todayKey } from '../lib/dates';
 import { buzz, uid } from '../lib/store';
-import { Chip, RankBadge } from './ui';
+import { Chip, RankBadge, Portal } from './ui';
 
 /* Construire son programme soi-même : on choisit les quêtes, leurs jours, leur date de départ,
    et ses objectifs avec leur date. */
@@ -75,7 +75,7 @@ export function ProgramBuilder({ state, update, onClose, onCustom }: { state: St
   const lq = draft ? LIB[draft.key] : null;
 
   return (
-    <div className="modal-back" onClick={onClose}>
+    <Portal><div className="modal-back" onClick={onClose}>
       <div className="modal builder" onClick={e => e.stopPropagation()}>
         <header className="modal-head"><span>CONSTRUIRE MON PROGRAMME</span><button className="icon-btn" onClick={onClose} aria-label="Fermer">✕</button></header>
         <p className="muted small">Tu choisis tout toi-même : les quêtes, leurs jours, quand elles commencent, et tes objectifs. Tu peux revenir ici quand tu veux (Réglages).</p>
@@ -169,6 +169,6 @@ export function ProgramBuilder({ state, update, onClose, onCustom }: { state: St
         {flash && <p className="mono builder-flash">{flash}</p>}
         <div className="modal-actions"><button className="btn primary" onClick={onClose}>Terminé</button></div>
       </div>
-    </div>
+    </div></Portal>
   );
 }

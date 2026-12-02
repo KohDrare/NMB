@@ -1,7 +1,7 @@
 import type { State } from '../lib/types';
 import type { Computed } from '../lib/game';
 import { ACHIEVEMENTS, STATS, STAT_KEYS, effective, insights } from '../lib/game';
-import { Bar, Panel, RankBadge } from '../components/ui';
+import { Bar, Panel, RankBadge, Portal } from '../components/ui';
 import { ProfileSheet } from '../components/ProfileSheet';
 import { QuestDetail } from '../components/QuestDetail';
 import type { Quest } from '../lib/types';
@@ -62,7 +62,7 @@ export function Status({ state, c, onSettings , embedded }: { embedded?: boolean
     <div className="screen">
       {!embedded && <div className="status-top"><h1 className="screen-title">Statut</h1><button className="icon-btn gear" onClick={onSettings}>⚙</button></div>}
       <button className="sheet-btn" onClick={() => setSheet(true)}><span>📋</span><div><b>Ma fiche joueur</b><small>Pourquoi ton programme est comme ça</small></div><span className="chev">›</span></button>
-      {sheet && <div className="modal-back" onClick={() => setSheet(false)}><div className="modal" onClick={e => e.stopPropagation()}><header className="modal-head"><span>FICHE JOUEUR</span><button className="icon-btn" onClick={() => setSheet(false)}>✕</button></header><ProfileSheet profile={state.profile} quests={state.quests} length={state.arc.length} /></div></div>}
+      {sheet && <Portal><div className="modal-back" onClick={() => setSheet(false)}><div className="modal" onClick={e => e.stopPropagation()}><header className="modal-head"><span>FICHE JOUEUR</span><button className="icon-btn" onClick={() => setSheet(false)}>✕</button></header><ProfileSheet profile={state.profile} quests={state.quests} length={state.arc.length} /></div></div></Portal>}
       {!embedded && <Panel label="FENÊTRE DE STATUT" className="status-win">
         <div className="sw-top">
           <div>

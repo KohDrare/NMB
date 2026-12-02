@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { QuestArt } from '../components/QuestArt';
 import { applyProposal, proposals, type Proposal } from '../lib/adapt';
 import { QuestDetail } from '../components/QuestDetail';
-import { Modal } from '../components/ui';
+import { Modal, Portal } from '../components/ui';
 import type { Quest, State } from '../lib/types';
 import type { Computed } from '../lib/game';
 import { MILESTONES, RANK_XP, STATS, byDayOrder, changesOn, evalDay, isDone, nextUnlock, questsForDay, systemMessage } from '../lib/game';
@@ -294,7 +294,7 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
       {custom && <QuestEditor quest={{}} onClose={() => setCustom(false)} onSave={q => { update(s => ({ ...s, quests: [...s.quests, { ...(q as Quest), id: uid(), createdAt: c.today + new Date().toISOString().slice(10) }] })); setCustom(false); }} />}
 
       {upP && notif === upP.q.id && (
-        <div className="sys-notif" role="dialog" aria-label="Proposition du Système">
+        <Portal><div className="sys-notif" role="dialog" aria-label="Proposition du Système">
           <div className="sn-top"><span className="sn-ic">{upP.q.icon}</span><div><small>Système</small><b>5 fois d’affilée, bravo</b></div></div>
           <p>Tu tiens « {upP.q.name} ». On passe au niveau suivant ?</p>
           <p className="sn-next">{upP.options[0].sub}</p>
@@ -302,7 +302,7 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
             <button className="btn ghost" onClick={() => { setNotif(null); choose(upP, upP.options.find(o => o.id === 'keep') || { id: 'keep', label: '' }); }}>Plus tard</button>
             <button className="btn primary" onClick={() => { setNotif(null); choose(upP, upP.options[0]); }}>Renforcer</button>
           </div>
-        </div>
+        </div></Portal>
       )}
       <Modal open={tuneOpen && props.length > 0} onClose={closeTune} title="[SYSTÈME] MISE AU POINT">
         <p className="muted small" style={{ marginBottom: 12 }}>Le Système a analysé tes derniers jours. C’est toi qui décides.</p>

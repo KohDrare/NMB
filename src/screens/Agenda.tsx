@@ -15,7 +15,7 @@ import { dayMinute } from '../lib/game';
 import { isAllDay, isMissed, nowMinute, questKind } from '../lib/focus';
 import { CATS, CAT_KEYS, fmtDur, guessCat } from '../lib/agenda';
 import { questIcon, viceBlip } from '../components/QuestArt';
-import { Chip, Modal, Panel, RankBadge } from '../components/ui';
+import { Chip, Modal, Panel, RankBadge, Portal } from '../components/ui';
 
 const MONTHS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
 const WD = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
@@ -407,7 +407,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
         const canCheck = !!q && peek.d <= c.today && peek.d >= state.arc.start;
         const st = q ? STATS[q.stat] : null;
         return (
-          <div className="pk-back" onClick={() => setPeek(null)}>
+          <Portal><div className="pk-back" onClick={() => setPeek(null)}>
             <div className="pk" style={{ ['--ic' as string]: it.color }} onClick={e => e.stopPropagation()}>
               <span className="pk-ic">{pillIcon(it)}</span>
               <div className="pk-tx">
@@ -423,7 +423,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
                 <button className="btn ghost sm" onClick={() => { setPeek(null); openDay(peek.d); }}>Voir le jour</button>
               </div>
             </div>
-          </div>
+          </div></Portal>
         );
       })()}
 
@@ -522,7 +522,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
       })()}
 
       {monthOpen && (
-        <div className="tm-back" onClick={() => setMonthOpen(false)}>
+        <Portal><div className="tm-back" onClick={() => setMonthOpen(false)}>
           <div className="tm-sheet" onClick={e => e.stopPropagation()} style={{ transform: pull ? `translateY(${Math.max(-80, pull) * (pull < 0 ? 0.35 : 1)}px)` : undefined, transition: pull ? 'none' : undefined }}
             onClickCapture={e => { if (dragged.current) { e.stopPropagation(); e.preventDefault(); dragged.current = false; } }}
             onPointerDown={e => { pullRef.current = { y: e.clientY, id: e.pointerId }; dragged.current = false; }}
@@ -550,7 +550,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
             </div>
             <p className="tw-legend"><i className="gold" /> toutes tes quêtes faites</p>
           </div>
-        </div>
+        </div></Portal>
       )}
 
       {addOpen && (

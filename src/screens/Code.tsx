@@ -3,7 +3,7 @@ import type { State } from '../lib/types';
 import type { Computed } from '../lib/game';
 import { ALGO, COMPASS, DUEL, DUEL_INSIGHT, DUEL_TIEBACK, JEDI, MASTERS, MORNING, EVENING, NEEDS, PILLARS, REFLEXES, SITH, paroleOfDay, type Master } from '../lib/code';
 import { buzz } from '../lib/store';
-import { Panel } from '../components/ui';
+import { Panel, Portal } from '../components/ui';
 import { Understand } from '../components/Understand';
 import { Compass } from '../components/Compass';
 
@@ -205,7 +205,7 @@ export function Code({ state, c, update, part }: { state: State; c: Computed; up
       </>}
 
       </>}
-      {open && <div className="modal-back" onClick={() => setOpen(null)}><div className="modal" onClick={e => e.stopPropagation()}><MasterSheet m={open} onClose={() => setOpen(null)} /></div></div>}
+      {open && <Portal><div className="modal-back" onClick={() => setOpen(null)}><div className="modal" onClick={e => e.stopPropagation()}><MasterSheet m={open} onClose={() => setOpen(null)} /></div></div></Portal>}
     </div>
   );
 }
