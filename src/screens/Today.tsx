@@ -103,12 +103,6 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
           </Ring>
         </div>
       </div>
-      <div className="arc-track">
-        <div className="arc-fill" style={{ width: `${arcPct * 100}%` }} />
-        {Object.keys(MILESTONES).map(Number).filter(n => n <= state.arc.length).map(n => (
-          <i key={n} className={`arc-ms ${c.arcDay >= n ? 'on' : ''}`} style={{ left: `${(n / state.arc.length) * 100}%` }} />
-        ))}
-      </div>
 
       {(() => {
         const ev = (state.calendars || []).flatMap(cal => cal.items.filter(i => i.date === day).map(i => ({ ...i, color: cal.color })));
@@ -155,10 +149,6 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
       </div>
 
       {/* ---- Quêtes ---- */}
-      <div className="quest-head">
-        <h3>QUÊTES DU JOUR</h3>
-        <span className="mono">+{res.xp} XP{res.perfect ? ' · PARFAIT' : ''}</span>
-      </div>
 
       {!inArc && <p className="muted center">Ce jour est avant le début de ton arc.</p>}
       {noProgram && (

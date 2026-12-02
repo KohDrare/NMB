@@ -16,7 +16,7 @@ type Tab = 'today' | 'calendrier' | 'quetes' | 'code' | 'arc' | 'profil';
 interface Float { id: number; x: number; y: number; text: string; sub?: string }
 
 const TABS: { k: Tab; label: string; icon: string }[] = [
-  { k: 'today', label: 'Aujourd’hui', icon: '⚔' },
+  { k: 'today', label: 'Day', icon: '⚔' },
   { k: 'calendrier', label: 'Calendrier', icon: '▦' },
   { k: 'quetes', label: 'Quêtes', icon: '☰' },
   { k: 'code', label: 'Rise', icon: '☯' },
