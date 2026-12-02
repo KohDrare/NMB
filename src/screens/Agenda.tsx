@@ -79,45 +79,42 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
      Pour que ce soit fluide, on ne re-dessine pas React pendant le geste :
      on change seulement une variable CSS (--z) à chaque image, et le point
      sous les doigts reste à sa place. */
-  const zoomRef = useRef((() => { try { return Math.max(0, Math.min(1, Number(localStorage.getItem('nmb.calZoom')) || 0)); } catch { return 0; } })());
+  /* zoom du mois en 4 paliers, comme Calendrier d'Apple : points → barres → titres → blocs */
+  const zoomRef = useRef((() => { try { return Math.max(0, Math.min(3, Math.round(Number(localStorage.getItem('nmb.calStage')) || 0))); } catch { return 0; } })());
   const gridRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = gridRef.current; if (!el) return;
-    el.style.setProperty('--z', String(zoomRef.current));
-    const wk = () => el.style.setProperty('--wk', `${Math.max(300, Math.round((window.visualViewport?.height || innerHeight) - 210))}px`);
-    wk(); addEventListener('resize', wk);
-    let d0 = 0, z0 = 0, raf = 0, target = zoomRef.current, midY = 0, anchor = 0;
-    const apply = () => {
-      raf = 0;
-      el.style.setProperty('--z', target.toFixed(4));
-      zoomRef.current = target;
-      const r = el.getBoundingClientRect();                 // garde le point pincé sous les doigts
-      const off = r.top + anchor * r.height - midY;
-      if (Math.abs(off) > .5) window.scrollBy(0, off);
+    const paint = (z: number) => { for (let i = 0; i < 4; i++) el.classList.toggle('zs-' + i, i === z); };
+    paint(zoomRef.current);
+    let d0 = 0, raf = 0;
+    const setStage = (z: number, y: number) => {
+      z = Math.max(0, Math.min(3, z)); if (z === zoomRef.current) return;
+      const r = el.getBoundingClientRect(); const anchor = Math.max(0, Math.min(1, (y - r.top) / r.height));
+      zoomRef.current = z; paint(z); buzz(8);
+      try { localStorage.setItem('nmb.calStage', String(z)); } catch { /* */ }
+      // garde le point pincé sous les doigts pendant que la grille change de taille
+      const t0 = performance.now();
+      const follow = () => { const rr = el.getBoundingClientRect(); const off = rr.top + anchor * rr.height - y; if (Math.abs(off) > .5) window.scrollBy(0, off); if (performance.now() - t0 < 380) raf = requestAnimationFrame(follow); };
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(follow);
     };
-    const setZ = (z: number, y: number) => {
-      const r = el.getBoundingClientRect();
-      midY = y; anchor = Math.max(0, Math.min(1, (y - r.top) / r.height));
-      target = Math.max(0, Math.min(1, z));
-      if (!raf) raf = requestAnimationFrame(apply);
-    };
-    const save = () => { try { localStorage.setItem('nmb.calZoom', String(zoomRef.current)); } catch { /* */ } };
     const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-    const ts = (e: TouchEvent) => { if (e.touches.length === 2) { d0 = dist(e.touches); z0 = zoomRef.current; el.classList.add('pinching'); e.preventDefault(); } };
+    const mid = (t: TouchList) => (t[0].clientY + t[1].clientY) / 2;
+    const ts = (e: TouchEvent) => { if (e.touches.length === 2) { d0 = dist(e.touches); e.preventDefault(); } };
     const tm = (e: TouchEvent) => {
       if (e.touches.length === 2 && d0) {
         e.preventDefault();
         const k = dist(e.touches) / d0;
-        setZ(z0 + Math.log2(k) * .35, (e.touches[0].clientY + e.touches[1].clientY) / 2);
+        if (k > 1.32) { setStage(zoomRef.current + 1, mid(e.touches)); d0 = dist(e.touches); }
+        else if (k < .76) { setStage(zoomRef.current - 1, mid(e.touches)); d0 = dist(e.touches); }
       }
     };
-    const te = (e: TouchEvent) => { if (e.touches.length < 2 && d0) { d0 = 0; el.classList.remove('pinching'); save(); } };
+    const te = (e: TouchEvent) => { if (e.touches.length < 2) d0 = 0; };
     const gs = (e: Event) => e.preventDefault();              // Safari : pas de zoom de la page
-    let wt = 0;
-    const wh = (e: WheelEvent) => { if (e.ctrlKey) { e.preventDefault(); setZ(target - e.deltaY * .005, e.clientY); clearTimeout(wt); wt = window.setTimeout(save, 300); } }; // trackpad
+    let acc = 0;
+    const wh = (e: WheelEvent) => { if (e.ctrlKey) { e.preventDefault(); acc -= e.deltaY; if (Math.abs(acc) > 60) { setStage(zoomRef.current + Math.sign(acc), e.clientY); acc = 0; } } }; // trackpad
     el.addEventListener('touchstart', ts, { passive: false }); el.addEventListener('touchmove', tm, { passive: false }); el.addEventListener('touchend', te); el.addEventListener('touchcancel', te);
     el.addEventListener('gesturestart', gs); el.addEventListener('gesturechange', gs); el.addEventListener('wheel', wh, { passive: false });
-    return () => { removeEventListener('resize', wk); cancelAnimationFrame(raf); el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); el.removeEventListener('touchcancel', te); el.removeEventListener('gesturestart', gs); el.removeEventListener('gesturechange', gs); el.removeEventListener('wheel', wh); };
+    return () => { cancelAnimationFrame(raf); el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); el.removeEventListener('touchcancel', te); el.removeEventListener('gesturestart', gs); el.removeEventListener('gesturechange', gs); el.removeEventListener('wheel', wh); };
   }, [view, part, monthOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   const [impOpen, setImpOpen] = useState(false);
 
@@ -217,7 +214,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     for (const e of eventsOn(state, d)) out.push({ key: 'e' + e.id, kind: 'event', slot: slotOfTime(e.time), time: e.time, min: e.dur || 60, icon: CATS[guessCat(e.title, e.cat)].icon, title: e.title,
       sub: [e.time, e.repeat === 'daily' ? 'tous les jours' : e.repeat === 'weekly' ? 'chaque semaine' : ''].filter(Boolean).join(', '), color: CATS[guessCat(e.title, e.cat)].color, onClick: () => setEvEdit(e) });
     for (const [i, e] of calsOn(d).entries()) out.push({ key: 'c' + i, kind: 'imp', slot: e.allDay ? 'any' : slotOfTime(e.time), time: e.time, min: e.allDay ? 0 : spanMin(e.time, e.end), icon: CATS[guessCat(e.title + ' ' + e.cal)].icon, title: e.title,
-      sub: [e.allDay ? 'toute la journée' : e.time && (e.end ? `${e.time} → ${e.end}` : e.time), e.loc, e.cal].filter(Boolean).join(', '), color: e.color, w: e.w });
+      sub: [e.allDay ? 'toute la journée' : e.time && (e.end ? `${e.time} → ${e.end}` : e.time), e.loc, e.cal].filter(Boolean).join(', '), color: guessCat(e.title + ' ' + e.cal) === 'perso' ? e.color : CATS[guessCat(e.title + ' ' + e.cal)].color, w: e.w });
     for (const o of state.objectives.filter(o => o.date === d)) out.push({ key: 'o' + o.id, kind: 'obj', slot: 'any', icon: '🎯', title: o.title,
       sub: o.done ? 'objectif atteint ✓' : 'échéance de ton objectif', color: 'var(--accent2)', state: o.done ? 'ok' : 'todo', onClick: () => setObEdit(o) });
     return out.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
@@ -423,9 +420,9 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
           <h1 className="ap-title">{MONTHS[month.m]}{month.y !== fromKey(c.today).getFullYear() ? ` ${month.y}` : ''}</h1>
           <span className="ap-pill ap-arrows"><button aria-label="Mois précédent" onClick={() => shift(-1)}>‹</button><button aria-label="Mois suivant" onClick={() => shift(1)}>›</button></span>
         </div>
-        <p className="mo-hint">Pince pour zoomer, touche un jour pour l’ouvrir.</p>
+        <p className="mo-hint">Pince pour changer d’affichage, touche un jour pour l’ouvrir.</p>
         <div className="ap-wd">{WD.map((w, i) => <span key={i}>{w}</span>)}</div>
-        <div className="ap-grid" ref={gridRef} style={{ ['--z' as string]: String(zoomRef.current) }}>
+        <div className={`ap-grid zs zs-${zoomRef.current}`} ref={gridRef}>
           {cells.map((d, i) => {
             if (!d) return <span key={i} className="ap-cell empty" />;
             const all = itemsOn(d);
@@ -439,7 +436,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
                 {st && <i className={`ap-dot ${st}`} />}
                 {qs.length > 0 && <span className="ap-qdots">{qs.map(x => <i key={x.key} className={x.state} style={{ ['--ic' as string]: x.color }} />)}</span>}
                 <span className="ap-chips">
-                  {its.map(x => <span key={x.key} className={`ap-chip k-${x.kind}`} style={{ ['--ic' as string]: x.color, ['--cl' as string]: String(Math.max(1, Math.min(4, Math.round((x.min || 60) / 45)))) }}><span>{x.title}</span>{x.time && <em>{x.time}</em>}</span>)}
+                  {its.map(x => <span key={x.key} className={`ap-chip k-${x.kind} w-${x.w || 'normal'}`} style={{ ['--ic' as string]: x.color, ['--cl' as string]: String(Math.max(1, Math.min(4, Math.round((x.min || 60) / 45)))) }}><span>{x.title}</span>{x.time && <em>{x.time}</em>}</span>)}
                   {qs.length > 0 && <span className="ap-qchips">{qs.map(x => <span key={x.key} className={`ap-qchip ${x.state || ''}`} style={{ ['--ic' as string]: x.color }}>{x.state === 'ok' ? '✓ ' : ''}{x.title}</span>)}</span>}
                 </span>
               </button>

@@ -1975,3 +1975,41 @@ html:not(.glass) .imp-wb { border-radius: 0; }
 /* pas de barre de défilement visible, nulle part */
 html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
 html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none; width: 0; height: 0; background: transparent; }
+
+/* ===== Mois en grand : 4 paliers de zoom (points → barres → titres → blocs) ===== */
+.ap-grid.zs { --z: 0; }
+.ap-grid.zs .ap-cell { transition: min-height .32s cubic-bezier(.2,.8,.2,1); overflow: hidden; }
+.ap-grid.zs .ap-chips { -webkit-mask-image: none; mask-image: none; flex: none; display: flex; gap: 3px; }
+.ap-grid.zs .ap-chip { flex: none !important; transition: all .28s cubic-bezier(.2,.8,.2,1); -webkit-mask-image: none; mask-image: none; }
+.ap-grid.zs .ap-qchips { display: none; }
+/* 1 · points */
+.ap-grid.zs-0 .ap-cell { min-height: 74px; }
+.ap-grid.zs-0 .ap-chips { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 3px; padding-top: 1px; }
+.ap-grid.zs-0 .ap-chip { width: 7px !important; height: 7px !important; min-height: 0 !important; max-height: 7px !important; padding: 0 !important; border-radius: 50% !important; background: var(--ic) !important; font-size: 0 !important; }
+.ap-grid.zs-0 .ap-chip > * { display: none; }
+/* 2 · barres */
+.ap-grid.zs-1 .ap-cell { min-height: 100px; }
+.ap-grid.zs-1 .ap-chips { flex-direction: column; padding: 2px 3px 0; gap: 4px; }
+.ap-grid.zs-1 .ap-chip { height: 6px !important; min-height: 0 !important; max-height: 6px !important; padding: 0 !important; border-radius: 4px !important; background: color-mix(in srgb, var(--ic) 80%, transparent) !important; font-size: 0 !important; }
+.ap-grid.zs-1 .ap-chip > * { display: none; }
+/* 3 · titres sur une ligne */
+.ap-grid.zs-2 .ap-cell { min-height: 124px; }
+.ap-grid.zs-2 .ap-chips { flex-direction: column; gap: 3px; }
+.ap-grid.zs-2 .ap-chip { min-height: 0 !important; max-height: 20px !important; height: 20px; padding: 0 4px !important; border-radius: 6px !important; flex-direction: row !important; align-items: center; white-space: nowrap; font-size: 11px !important; line-height: 20px; }
+.ap-grid.zs-2 .ap-chip > span { overflow: hidden; text-overflow: clip; -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); }
+.ap-grid.zs-2 .ap-chip > em { display: none; }
+/* 4 · blocs avec titre et heure */
+.ap-grid.zs-3 .ap-cell { min-height: 176px; }
+.ap-grid.zs-3 .ap-chips { flex-direction: column; gap: 4px; }
+.ap-grid.zs-3 .ap-chip { min-height: calc(30px + var(--cl, 1) * 8px) !important; max-height: 92px !important; padding: 3px 4px !important; border-radius: 7px !important; font-size: 11.5px !important; line-height: 14px; white-space: normal; display: -webkit-box !important; }
+.ap-grid.zs-3 .ap-chip { display: flex !important; flex-direction: column !important; }
+.ap-grid.zs-3 .ap-chip > span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; hyphens: auto; }
+.ap-grid.zs-3 .ap-chip > em { display: block; margin-top: 2px; }
+.ap-grid.zs-3 .ap-qchips { display: flex; }
+.ap-grid.zs-3 .ap-qdots { display: none; }
+/* les quêtes : petits ronds sous le numéro aux 3 premiers paliers */
+.ap-grid.zs:not(.zs-3) .ap-qdots { opacity: .85 !important; max-height: 20px !important; }
+.ap-grid.zs .ap-qdots i { width: 5px; height: 5px; }
+/* discret / important */
+.ap-chip.w-discret { opacity: .45; }
+.ap-grid.zs-3 .ap-chip.w-discret { min-height: 22px !important; }
