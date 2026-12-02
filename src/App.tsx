@@ -117,6 +117,7 @@ export default function App() {
   const glass = ui !== 'pixel';
   setArtUi(ui);
   useEffect(() => setUiStyle(ui), [ui]);
+  useEffect(() => { document.documentElement.dataset.vbg = state.viceBg || 'couchant'; }, [state.viceBg]);
   const stateRef = useRef(state); stateRef.current = state;
   /* notifications : renvoie les rappels au serveur quand l'état change (et à chaque retour dans l'app) */
   useEffect(() => { const t = setTimeout(() => { syncPush(state).catch(() => {}); }, 800); return () => clearTimeout(t); }, [state]);

@@ -137,7 +137,7 @@ const CAHIER = { accent: '#2346b8', accent2: '#c0392b', bg: '#1b1b1d' };
 
 export function applyTheme(t: ThemeKey, mode: 'dark' | 'light' | 'auto' = 'dark', ui?: string) {
   const th = ui === 'vice' ? { ...THEMES[t], ...VICE } : ui === 'cahier' ? { ...THEMES[t], ...CAHIER } : THEMES[t];
-  const light = mode === 'light' || (mode === 'auto' && prefersLight());
+  const light = ui !== 'vice' && (mode === 'light' || (mode === 'auto' && prefersLight()));
   const root = document.documentElement, r = root.style;
   root.classList.toggle('light', light);
   r.setProperty('--accent', ui === 'cahier' ? (light ? th.accent : '#8fb0ff') : light ? deepen(th.accent, .32) : th.accent);
