@@ -91,7 +91,7 @@ export default function App() {
     const mq = matchMedia('(prefers-color-scheme: light)'), on = () => applyTheme(state.theme, 'auto');
     mq.addEventListener('change', on); return () => mq.removeEventListener('change', on);
   }, [state.theme, state.mode]);
-  const glass = state.ui === 'glass';
+  const glass = state.ui !== 'pixel';   // Liquid Glass par défaut
   useEffect(() => setUiStyle(glass ? 'glass' : 'pixel'), [glass]);
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
 

@@ -154,7 +154,7 @@ export function Settings({ state, c, update, replace, acct, part }: {
             ['pixel', 'Pixel', 'Le Système façon Solo Leveling : néons, fenêtres de jeu, police tech.', '⚔️'],
             ['glass', 'Liquid Glass', 'Épuré façon Apple : verre, listes claires, animations douces.', '🫧'],
           ] as const).map(([k, name, desc, ic]) => (
-            <button key={k} className={`ui-style ${(state.ui || 'pixel') === k ? 'on' : ''} ui-${k}`} onClick={() => update(s => ({ ...s, ui: k }))}>
+            <button key={k} className={`ui-style ${(state.ui || 'glass') === k ? 'on' : ''} ui-${k}`} onClick={() => update(s => ({ ...s, ui: k }))}>
               <span className="ui-prev"><i /><i /><i /></span>
               <b>{ic} {name}</b>
               <small>{desc}</small>
