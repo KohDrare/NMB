@@ -7,6 +7,7 @@ import { buzz, uid } from '../lib/store';
 import { createPortal } from 'react-dom';
 import { Chip, Modal } from './ui';
 import { AttributesPanel } from '../screens/Status';
+import { QuestHeat } from './QuestHeat';
 
 /* =====================================================================
    Page Arc : l'adaptation mobile de « Spring Fucking Arc ».
@@ -202,6 +203,7 @@ export function ArcSpace({ state, c, update }: { state: State; c: Computed; upda
       </div>
 
       <div className="as-attrs"><AttributesPanel c={c} /></div>
+      <div className="as-attrs as-qh"><QuestHeat state={state} c={c} panel /></div>
 
       {/* ---- une bulle : son nom, son attribut, ton pourquoi, ce que tu as fait ---- */}
       {open && (() => {

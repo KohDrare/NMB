@@ -376,3 +376,19 @@ html.light .mm input[type=range] { background: linear-gradient(90deg, #d93a8a va
 .mm-disc { background: none !important; border-radius: 50% !important; }
 .mm-disc.spin { animation: none; }
 .mm-disc.spin .vinyl { animation: vnSpin 3.2s linear infinite; }
+
+/* Vice : stats par quête façon menu du jeu */
+html.vice {
+  & .qh-card { border-radius: 0; background: rgba(12, 4, 24, .62); border: 0; border-left: 4px solid var(--qc); box-shadow: none; }
+  & .qh-name { font-family: var(--display); text-transform: uppercase; letter-spacing: .03em; font-size: 17px; font-weight: 600; }
+  & .qh-meta { font-family: var(--display); letter-spacing: .04em; font-size: 13px; }
+  & .qh-fire { color: var(--v-gold, #ffcc4d); }
+  & .qh-today { border-radius: 0; font-family: var(--display); }
+  & .qh-today.ok { background: #fff; color: #120622; }
+  & .qh-months { font-family: var(--display); text-transform: uppercase; letter-spacing: .06em; }
+  & .qh-c { border-radius: 0; }
+  & .qh-c.now { outline-color: var(--v-pink, #ff6fb5); }
+  & .qh-bar span { border-radius: 0; }
+  & .qh-bar em, & .qh-h { font-family: var(--display); }
+}
+html.vice.light .qh-card { background: rgba(255,255,255,.6); }
