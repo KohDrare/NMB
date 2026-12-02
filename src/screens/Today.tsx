@@ -16,6 +16,8 @@ import { QuestEditor } from '../components/QuestEditor';
 import { WhyCards } from '../components/WhyCards';
 import { whyCards } from '../lib/why';
 import { uid } from '../lib/store';
+import { nowMinute, periodLabel, pickNow, questKind, systemLine } from '../lib/focus';
+import { dayMinute } from '../lib/game';
 
 const MOODS = ['😞', '😕', '😐', '🙂', '😄'];
 
@@ -79,6 +81,77 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
 
   const arcPct = Math.min(1, c.arcDay / state.arc.length);
   const sorted = byDayOrder(quests);   // dans l'ordre de la journée : du réveil au coucher
+
+  /* ---- Le tri intelligent : maintenant, ensuite, à tenir, fait ---- */
+  const [showDone, setShowDone] = useState(false);
+  const [now, setNow] = useState(nowMinute);
+  useEffect(() => { const t = setInterval(() => setNow(nowMinute()), 60000); return () => clearInterval(t); }, []);
+  const live = offset === 0;
+  const doneOf = (q: Quest) => isDone(q, log[q.id]);
+  const holds = sorted.filter(q => questKind(q) === 'hold');
+  const actions = sorted.filter(q => questKind(q) !== 'hold');
+  const todo = actions.filter(q => !doneOf(q));
+  const doneList = actions.filter(doneOf);
+  const focus = live ? pickNow(state, c, todo, now) : null;
+  const next = todo.filter(q => q.id !== focus?.q.id);
+  const evening = now >= 20 * 60;
+  const sys = live && inArc && !noProgram ? systemLine(state, c, quests.filter(q => !doneOf(q)).length, quests.length, now) : null;
+
+  const card = (q: Quest, mode: 'now' | 'compact' | 'full') => {
+    const v = log[q.id] || 0;
+    const done = isDone(q, v);
+    const st = STATS[q.stat];
+    const qs = c.questStats[q.id];
+    return (
+      <div key={q.id} className={`quest ${done ? 'done' : ''} ${mode}`} style={{ ['--stat' as string]: st.color }}>
+        <div role="button" tabIndex={0} className="quest-main" onClick={e => q.kind === 'check' ? setVal(q, done ? 0 : 1, e.currentTarget) : setVal(q, done ? 0 : q.target || 1, e.currentTarget)}>
+          <span className="q-body">
+            <span className="q-name">{q.name}</span>
+            {q.when && !done && mode !== 'compact' && <span className="q-when">⏰ {q.when}</span>}
+            <span className="q-meta">
+              {mode === 'compact' && !done && <span className="q-per">{periodLabel(dayMinute(q))}</span>}
+              <span style={{ color: st.color }}>{st.short}</span>
+              <span>+{RANK_XP[q.rank]} XP</span>
+              {qs && qs.streak > 1 && <span>🔥 {qs.streak}j</span>}
+            </span>
+            {q.kind === 'count' && (
+              <span className="q-count">
+                <Bar value={v} max={q.target || 1} color={st.color} thin />
+                <span className="mono">{v}/{q.target} {q.unit}</span>
+              </span>
+            )}
+          </span>
+          <QuestArt q={q} vice={state.ui === 'vice'} onClick={e => { e.stopPropagation(); setDetail(q); }} />
+          {q.kind === 'count' && !done && mode === 'compact'
+            ? <button className="q-plus" onClick={e => { e.stopPropagation(); setVal(q, v + 1, e.currentTarget); }}>+1</button>
+            : <span className="q-check">{done ? '✓' : ''}</span>}
+        </div>
+        {q.kind === 'count' && !done && mode !== 'compact' && (
+          <div className="q-step">
+            <button onClick={() => setVal(q, Math.max(0, v - 1))}>−</button>
+            <button onClick={e => setVal(q, v + 1, e.currentTarget)}>+1</button>
+            {(q.target || 0) >= 10 && <button onClick={e => setVal(q, v + Math.round((q.target || 10) / 4), e.currentTarget)}>+{Math.round((q.target || 10) / 4)}</button>}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const holdStrip = holds.length > 0 && (
+    <div className={`holds ${evening && live ? 'eve' : ''}`}>
+      <div className="holds-h"><b>À tenir aujourd’hui</b><small>{evening || !live ? 'Tu as tenu ? Valide' : 'Valide-les ce soir'}</small></div>
+      <div className="holds-row">
+        {holds.map(q => {
+          const done = doneOf(q);
+          return (
+            <button key={q.id} className={`hold ${done ? 'on' : ''}`} style={{ ['--stat' as string]: STATS[q.stat].color }} onClick={e => setVal(q, done ? 0 : 1, e.currentTarget)}>
+              <span className="hold-ck">{done ? '✓' : ''}</span>{q.name}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
 
   return (
     <div className="screen">
@@ -165,46 +238,33 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
         <Panel className="rest"><p className="center">🌙 Aucune quête prévue. <b>Jour de repos.</b><br /><span className="muted">La récupération fait aussi partie de l’entraînement.</span></p></Panel>
       )}
 
-      <div className="quests">
-        {sorted.map(q => {
-          const v = log[q.id] || 0;
-          const done = isDone(q, v);
-          const st = STATS[q.stat];
-          const qs = c.questStats[q.id];
-          return (
-            <div key={q.id} className={`quest ${done ? 'done' : ''}`} style={{ ['--stat' as string]: st.color }}>
-              <div role="button" tabIndex={0} className="quest-main" onClick={e => q.kind === 'check' ? setVal(q, done ? 0 : 1, e.currentTarget) : setVal(q, done ? 0 : q.target || 1, e.currentTarget)}>
-                <span className="q-body">
-                  <span className="q-name">{q.name}</span>
-                  {q.when && !done && <span className="q-when">⏰ {q.when}</span>}
-                  <span className="q-meta">
-                    <span style={{ color: st.color }}>{st.short}</span>
-                    <span>+{RANK_XP[q.rank]} XP</span>
-                    {qs && qs.streak > 1 && <span>🔥 {qs.streak}j</span>}
-                  </span>
-                  {q.kind === 'count' && (
-                    <span className="q-count">
-                      <Bar value={v} max={q.target || 1} color={st.color} thin />
-                      <span className="mono">{v}/{q.target} {q.unit}</span>
-                    </span>
-                  )}
-                </span>
-                <QuestArt q={q} vice={state.ui === 'vice'} onClick={e => { e.stopPropagation(); setDetail(q); }} />
-                <span className="q-check">{done ? '✓' : ''}</span>
-              </div>
-              {q.kind === 'count' && !done && (
-                <div className="q-step">
-                  <button onClick={() => setVal(q, Math.max(0, v - 1))}>−</button>
-                  <button onClick={e => setVal(q, v + 1, e.currentTarget)}>+1</button>
-                  {(q.target || 0) >= 10 && <button onClick={e => setVal(q, v + Math.round((q.target || 10) / 4), e.currentTarget)}>+{Math.round((q.target || 10) / 4)}</button>}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+      {sys && (
+        <div className={`sys-line ${sys.tone}`}><span>{sys.icon}</span><p>{sys.text}</p></div>
+      )}
 
-
+      {live ? (<>
+        {evening && holdStrip}
+        {focus && (
+          <div className="now-box">
+            <div className="now-h"><b>Maintenant</b><small>{focus.why}</small></div>
+            <div className="quests">{card(focus.q, 'now')}</div>
+          </div>
+        )}
+        {next.length > 0 && (<>
+          <h3 className="day-h">Ensuite</h3>
+          <div className="quests compact">{next.map(q => card(q, 'compact'))}</div>
+        </>)}
+        {!evening && holdStrip}
+        {doneList.length > 0 && (<>
+          <button className="done-fold" onClick={() => setShowDone(v => !v)}>
+            <span>✓ {doneList.length} faite{doneList.length > 1 ? 's' : ''}</span><span className="chev">{showDone ? '⌃' : '⌄'}</span>
+          </button>
+          {showDone && <div className="quests compact">{doneList.map(q => card(q, 'compact'))}</div>}
+        </>)}
+      </>) : (<>
+        <div className="quests">{actions.map(q => card(q, 'full'))}</div>
+        {holdStrip}
+      </>)}
 
       <div className="mantra-card" style={{ ['--mc' as string]: parole.m.color }} onClick={onCode}>
         <p>« {parole.text} »</p>

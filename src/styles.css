@@ -1513,3 +1513,67 @@ html.light:not(.glass) .q-ill, html.light:not(.glass) .q-check { background: col
 .rcarousel .rmaster { width: auto; min-height: 150px; }
 .rcarousel .rm-ic { margin-bottom: 10px; }
 html.vice .rmaster, html.vice .rcard, html.vice .rduel, html.vice .rhero { border-radius: 3px; }
+
+/* ===================== Day intelligent ===================== */
+.sys-line { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--panel); box-shadow: inset 3px 0 0 var(--accent); }
+.sys-line > span { font-size: 22px; flex: none; }
+.sys-line p { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.sys-line.warn { box-shadow: inset 3px 0 0 var(--warn); }
+.sys-line.good { box-shadow: inset 3px 0 0 var(--good); }
+.now-box { display: flex; flex-direction: column; gap: 8px; }
+.now-h, .holds-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 2px; }
+.now-h b, .day-h, .holds-h b { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0; }
+.now-h small, .holds-h small { font-size: 13px; color: var(--muted); text-align: right; }
+.day-h { color: var(--muted); padding: 0 2px; margin: 6px 0 -4px; }
+.quest.now .quest-main { min-height: 132px; padding-top: 18px; padding-bottom: 18px; }
+.quest.now .q-name { font-size: 22px; }
+.quest.now .q-ill { width: 92px; height: 92px; }
+.quests.compact { gap: 8px; }
+.quest.compact { min-height: 0 !important; box-shadow: 0 0 0 1px color-mix(in srgb, var(--stat) 22%, transparent) !important; }
+.quest.compact .quest-main { min-height: 68px; padding-top: 10px; padding-bottom: 10px; }
+.quest.compact .q-name { font-size: 16px; }
+.quest.compact .q-ill { width: 48px; height: 48px; }
+.quest.compact .q-count { margin-top: 0; }
+.q-per { font-weight: 700; color: var(--text); opacity: .75; }
+.q-plus { flex: none; min-width: 44px; height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--stat) 55%, transparent);
+  background: color-mix(in srgb, var(--stat) 18%, transparent); color: var(--text); font-weight: 800; font-size: 15px; cursor: pointer; }
+.q-plus:active { transform: scale(.92); }
+.holds { display: flex; flex-direction: column; gap: 8px; }
+.holds.eve { padding: 12px; border-radius: 18px; background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
+.holds-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.hold { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px 8px 8px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--stat) 45%, transparent);
+  background: color-mix(in srgb, var(--stat) 10%, var(--panel)); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: transform .15s, background .2s; }
+.hold:active { transform: scale(.95); }
+.hold-ck { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--stat) 70%, transparent); font-size: 12px; font-weight: 800; color: #fff; }
+.hold.on { background: color-mix(in srgb, var(--stat) 22%, var(--panel)); }
+.hold.on .hold-ck { background: var(--stat); border-color: var(--stat); }
+.done-fold { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--panel); color: var(--good); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+.done-fold .chev { color: var(--muted); }
+
+/* Liquid Glass */
+html.glass .sys-line, html.glass .done-fold { background: var(--group); }
+html.glass .holds.eve { background: color-mix(in srgb, var(--accent) 12%, var(--group)); }
+html.glass .hold { background: color-mix(in srgb, var(--stat) 12%, var(--group)); }
+
+/* Vice */
+html.vice .sys-line, html.vice .done-fold, html.vice .holds.eve { border-radius: 3px; background: var(--v-row); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+html.vice .now-h b, html.vice .day-h, html.vice .holds-h b { font-family: var(--display); font-weight: 600; font-size: 18px; letter-spacing: .04em; color: #fff; }
+html.light.vice .now-h b, html.light.vice .day-h, html.light.vice .holds-h b { color: var(--text); }
+html.vice .now-h small, html.vice .holds-h small, html.vice .q-per { font-family: var(--display); text-transform: uppercase; letter-spacing: .05em; }
+html.vice .hold { border-radius: 3px; background: var(--v-row); border: 0; box-shadow: inset 3px 0 0 var(--stat); font-family: var(--display); font-weight: 500; text-transform: uppercase; letter-spacing: .03em; }
+html.vice .hold-ck, html.vice .q-plus { border-radius: 3px; }
+html.vice .hold.on .hold-ck { background: var(--v-pink); border-color: var(--v-pink); }
+html.vice .q-plus { font-family: var(--display); background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.3); }
+html.vice .done-fold { font-family: var(--display); text-transform: uppercase; letter-spacing: .04em; color: var(--good); }
+html.vice .quest.now .q-name { font-size: 24px; }
+html.vice .quest.now .q-blip { width: 78px; height: 78px; }
+html.vice .quest.compact .q-blip { width: 44px; height: 44px; }
+
+/* Pixel */
+html:not(.glass) .sys-line, html:not(.glass) .done-fold { border-radius: 2px; border: 1px solid var(--line); }
+html:not(.glass) .now-h b, html:not(.glass) .day-h, html:not(.glass) .holds-h b { font-family: var(--mono); letter-spacing: .2em; font-size: 11px; }
+html:not(.glass) .hold { border-radius: 2px; font-family: var(--mono); font-size: 12px; font-weight: 500; }
+html:not(.glass) .hold-ck, html:not(.glass) .q-plus { border-radius: 2px; }
+html:not(.glass) .quest.now { box-shadow: 0 0 26px -2px color-mix(in srgb, var(--stat) 55%, transparent), inset 0 0 22px -6px color-mix(in srgb, var(--stat) 35%, transparent); }
+html:not(.glass) .quest.compact .quest-main { min-height: 64px; }
+html:not(.glass) .quest.compact .q-ill { width: 50px; height: 50px; padding: 5px; }
