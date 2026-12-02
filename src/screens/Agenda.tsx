@@ -13,7 +13,7 @@ import { questFromLib } from '../lib/program';
 import { buzz, uid } from '../lib/store';
 import { dayMinute } from '../lib/game';
 import { isAllDay, questKind } from '../lib/focus';
-import { questIcon } from '../components/QuestArt';
+import { CATS, CAT_KEYS, fmtDur, guessCat } from '../lib/agenda';
 import { Chip, Modal, Panel, RankBadge } from '../components/ui';
 
 const MONTHS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
@@ -196,20 +196,34 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     const r = evalDay(state, d);
     return r.scheduled ? (r.perfect ? 'perfect' : r.held ? 'held' : r.done ? 'partial' : d < c.today ? 'missed' : '') : '';
   };
-  /* ---- Fils de la journée : quêtes et rendez-vous dans l'ordre, sans les règles « à tenir » ---- */
-  type TItem = Item & { m: number; hold?: boolean; allDay?: boolean; prio?: boolean };
-  const threadOf = (d: string): TItem[] => itemsOn(d).filter(it => it.kind !== 'obj').map(it => {
-    const q = it.q;
-    const m = q ? dayMinute(q) : it.time ? toMin(it.time) : 660;
-    return { ...it, m, hold: !!q && questKind(q) === 'hold', allDay: !!q && isAllDay(q), prio: !!q?.libKey && (state.profile.focus || []).includes(q.libKey) };
-  }).sort((a, b) => a.m - b.m);
-  const pillH = (it: TItem) => Math.round(Math.max(34, Math.min(104, 22 + (it.min || 15) * 0.8)));
-  const pillIcon = (it: TItem) => {
-    const src = it.q ? questIcon(it.q) : undefined;
-    return src ? <img src={src} alt="" draggable={false} /> : <span>{it.icon}</span>;
+  /* ---- Emploi du temps : rendez-vous, cours, entraînements, rappels, objectifs ---- */
+  type SItem = { key: string; title: string; time?: string; end?: string; min: number; allDay: boolean; color: string; icon: string; label: string; obj?: boolean; onClick?: () => void };
+  const schedOn = (d: string): SItem[] => {
+    const out: SItem[] = [];
+    for (const e of eventsOn(state, d)) {
+      const k = guessCat(e.title, e.cat), C = CATS[k];
+      const end = e.time ? (() => { const t = toMin(e.time) + (e.dur || 60); return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; })() : undefined;
+      out.push({ key: 'e' + e.id, title: e.title, time: e.time, end, min: e.dur || 60, allDay: !e.time, color: C.color, icon: C.icon, label: C.label, onClick: () => setEvEdit(e) });
+    }
+    for (const [i, e] of calsOn(d).entries()) {
+      const k = guessCat(e.title), C = CATS[k];
+      out.push({ key: 'c' + i, title: e.title, time: e.allDay ? undefined : e.time, end: e.end, min: e.allDay ? 0 : spanMin(e.time, e.end), allDay: !!e.allDay || !e.time, color: e.color || C.color, icon: C.icon, label: e.cal });
+    }
+    for (const o of state.objectives.filter(o => o.date === d && !o.done)) out.push({ key: 'o' + o.id, title: o.title, min: 0, allDay: true, color: STATS[o.stat || 'discipline'].color, icon: '🎯', label: 'Objectif', obj: true, onClick: () => setObEdit(o) });
+    return out.sort((x, y) => Number(y.allDay) - Number(x.allDay) || (x.time || '').localeCompare(y.time || ''));
   };
-  const PH_COL = ['#64d2ff', '#30d158', '#ff9f0a', '#bf5af2', '#ffd60a'];
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
   const openDay = (d: string) => { goDay(d); setView('jour'); scrollTo(0, 0); buzz(6); };
+  const relDay = (d: string) => { const n = diffDays(c.today, d); return n === 0 ? 'Aujourd’hui' : n === 1 ? 'Demain' : cap(DAY_LONG[fromKey(d).getDay()]); };
+  /* le prochain rendez-vous à partir de maintenant */
+  const nextUp = (() => {
+    for (let i = 0; i < 14; i++) {
+      const d = addDays(c.today, i);
+      const it = schedOn(d).find(x => !x.obj && !x.allDay && (i > 0 || toMin(x.time) >= nowMin - 15)) || (i > 0 ? schedOn(d).find(x => !x.obj) : undefined);
+      if (it) return { d, it };
+    }
+    return null;
+  })();
   const weekStart = addDays(sel, -((weekday(sel) + 6) % 7));
   const week = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const selD = fromKey(sel);
@@ -236,109 +250,101 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
 
 
       {view === 'semaine' && (() => {
-        const ph = (d: string) => { const off = diffDays(state.arc.start, d); return off < 0 || d > arcEnd ? -1 : phaseOf(off, state.arc.length); };
-        const bands: { p: number; s: number; e: number }[] = [];
-        week.forEach((d, i) => { const p = ph(d); const last = bands[bands.length - 1]; if (p < 0) return; if (last && last.p === p && last.e === i) last.e = i + 1; else bands.push({ p, s: i, e: i + 1 }); });
-        const objs = state.objectives.filter(o => !o.done && o.date >= week[0] && o.date >= c.today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 2);
+        const all = week.flatMap(d => schedOn(d).filter(x => !x.obj));
+        const counts = CAT_KEYS.map(k => ({ k, n: all.filter(x => x.label === CATS[k].label).length })).filter(x => x.n);
+        const objs = state.objectives.filter(o => !o.done && o.date >= c.today && diffDays(c.today, o.date) <= 30).sort((x, y) => x.date.localeCompare(y.date)).slice(0, 3);
         return (
-          <div className="tw">
-            <h1 className="ap-title">{MONTHS[fromKey(week[3]).getMonth()]}</h1>
-            <div className="tw-grid tw-head">
-              {week.map(d => (
-                <button key={d} className={`tw-d ${d === c.today ? 'today' : ''} ${dayState(d)}`} onClick={() => openDay(d)}>
-                  <small>{WD_LETTER[weekday(d)]}</small><b>{fromKey(d).getDate()}</b>
-                </button>
-              ))}
-            </div>
-            {(bands.length > 0 || objs.length > 0) && (
-              <div className="tw-grid tw-bands">
-                {bands.map(b => <span key={'p' + b.s} className="tw-band" style={{ gridColumn: `${b.s + 1} / ${b.e + 1}`, ['--bc' as string]: PH_COL[b.p] }}>{PHASES[b.p].name}</span>)}
-                {objs.map(o => {
-                  const from = Math.max(0, week.indexOf(c.today) >= 0 ? week.indexOf(c.today) : 0);
-                  const endIdx = week.indexOf(o.date);
-                  const to = endIdx >= 0 ? endIdx + 1 : 7;
-                  return <button key={o.id} className={`tw-band obj ${endIdx < 0 ? 'open' : ''}`} onClick={() => setObEdit(o)}
-                    style={{ gridColumn: `${from + 1} / ${Math.max(from + 1, to) + (to === from ? 1 : 0)}`, ['--bc' as string]: STATS[o.stat || 'discipline'].color }}>🎯 {o.title}</button>;
-                })}
+          <div className="wk">
+            <h1 className="ap-title">{sel === c.today || week.includes(c.today) ? 'Ma semaine' : `Semaine du ${fromKey(week[0]).getDate()} ${MONTHS[fromKey(week[0]).getMonth()].toLowerCase()}`}</h1>
+            {nextUp && week.includes(c.today) && (
+              <button className="wk-next" style={{ ['--ic' as string]: nextUp.it.color }} onClick={nextUp.it.onClick || (() => openDay(nextUp.d))}>
+                <span className="wk-next-ic">{nextUp.it.icon}</span>
+                <span className="wk-next-tx"><small>Prochain</small><b>{nextUp.it.title}</b><em>{relDay(nextUp.d)}{nextUp.it.time ? `, ${nextUp.it.time}` : ''}{nextUp.it.min ? ` · ${fmtDur(nextUp.it.min)}` : ''}</em></span>
+              </button>
+            )}
+            {(counts.length > 0 || objs.length > 0) && (
+              <div className="wk-chips">
+                {counts.map(x => <span key={x.k} className="wk-chip" style={{ ['--ic' as string]: CATS[x.k].color }}>{CATS[x.k].icon} {x.n} {CATS[x.k].label.toLowerCase()}{x.n > 1 && !/s$/.test(CATS[x.k].label) ? 's' : ''}</span>)}
+                {objs.map(o => { const n = diffDays(c.today, o.date); return <button key={o.id} className="wk-chip obj" style={{ ['--ic' as string]: STATS[o.stat || 'discipline'].color }} onClick={() => setObEdit(o)}>🎯 {o.title}, {n === 0 ? 'aujourd’hui' : `J-${n}`}</button>; })}
               </div>
             )}
-            <div className="tw-grid tw-cols">
+            <div className="wk-days">
               {week.map(d => {
-                const its = threadOf(d);
-                const pills = its.filter(it => !it.hold);
-                const holds = its.filter(it => it.hold);
-                const inArcD = d >= state.arc.start && d <= arcEnd;
-                const nextKey = d === c.today ? pills.find(it => it.kind === 'quest' && it.state === 'todo' && !it.allDay)?.key : undefined;
+                const its = schedOn(d);
+                const r = d >= state.arc.start && d <= arcEnd ? evalDay(state, d) : null;
                 return (
-                  <div key={d} role="button" tabIndex={0} className={`tw-col ${d === c.today ? 'today' : ''} ${d > c.today ? 'future' : ''}`} onClick={() => openDay(d)}>
-                    {pills.map(it => (
-                      <span key={it.key} className={`tw-pill k-${it.kind} ${it.state || ''} ${it.key === nextKey ? 'next' : ''} ${it.prio ? 'prio' : ''} ${it.allDay ? 'allday' : ''}`}
-                        style={{ ['--ic' as string]: it.color, height: it.allDay ? 34 : pillH(it) }} title={it.title}>{pillIcon(it)}</span>
-                    ))}
-                    {pills.length === 0 && inArcD && <span className="tw-pill rest">💤</span>}
-                    {holds.length > 0 && <span className={`tw-hold ${holds.every(h => h.state === 'ok') ? 'ok' : ''}`}>🛡 {holds.filter(h => h.state === 'ok').length}/{holds.length}</span>}
-                  </div>
+                  <button key={d} className={`wk-day ${d === c.today ? 'today' : ''} ${d < c.today ? 'past' : ''}`} onClick={() => openDay(d)}>
+                    <span className="wk-date"><small>{DAY_LONG[fromKey(d).getDay()].slice(0, 3)}</small><b>{fromKey(d).getDate()}</b></span>
+                    <span className="wk-list">
+                      {its.length === 0 && <span className="wk-free">Libre</span>}
+                      {its.slice(0, 4).map(x => (
+                        <span key={x.key} className={`wk-ev ${x.obj ? 'is-obj' : ''}`} style={{ ['--ic' as string]: x.color }}>
+                          <i />{x.time ? <em>{x.time}</em> : x.obj ? null : <em>Journée</em>}<span>{x.obj ? '🎯 ' : ''}{x.title}</span>
+                        </span>
+                      ))}
+                      {its.length > 4 && <span className="wk-more">+{its.length - 4}</span>}
+                    </span>
+                    {r && r.scheduled > 0 && (
+                      <span className={`wk-q ${r.perfect ? 'perfect' : ''}`} style={{ ['--p' as string]: String(r.done / r.scheduled) }} title="Quêtes"><span>{r.done}</span></span>
+                    )}
+                  </button>
                 );
               })}
             </div>
-            <p className="tw-legend"><i className="ok" /> faite <i className="todo" /> à faire <i className="miss" /> ratée</p>
+            <p className="tw-legend">Le petit anneau à droite, ce sont tes quêtes du jour.</p>
           </div>
         );
       })()}
 
       {view === 'jour' && (() => {
-        const its = threadOf(sel);
-        const holds = its.filter(it => it.hold);
-        const rest = its.filter(it => !it.hold);
-        const groups = [
-          { k: 'matin', label: 'Matin', items: rest.filter(it => !it.allDay && it.m < 720) },
-          { k: 'jour', label: 'Journée', items: rest.filter(it => !it.allDay && it.m >= 720 && it.m < 1080) },
-          { k: 'soir', label: 'Soir', items: rest.filter(it => !it.allDay && it.m >= 1080) },
-          { k: 'all', label: 'Toute la journée', items: rest.filter(it => it.allDay) },
-        ].filter(g => g.items.length);
-        const canCheck = sel <= c.today && sel >= state.arc.start;
-        const r = evalDay(state, sel);
+        const its = schedOn(sel);
+        const timed = its.filter(x => !x.allDay && x.time);
+        const allDay = its.filter(x => x.allDay);
+        // la grille commence juste avant le premier rendez-vous (ou maintenant, aujourd'hui)
+        const startH = Math.max(0, Math.min(...timed.map(x => Math.floor(toMin(x.time) / 60)), sel === c.today ? Math.floor(nowMin / 60) : 24) - 1);
+        const endH = Math.min(24, Math.max(startH + 4, ...timed.map(x => Math.ceil((toMin(x.time) + x.min) / 60))) + 1);
+        const PX = 1.1;   // pixels par minute
+        const r = sel >= state.arc.start && sel <= arcEnd ? evalDay(state, sel) : null;
+        // colonnes pour les rendez-vous qui se chevauchent
+        const lanes: number[] = []; const lane = timed.map(x => { const s0 = toMin(x.time); let l = lanes.findIndex(e => e <= s0); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = s0 + x.min; return l; });
+        const nL = Math.max(1, lanes.length);
         return (
-          <div className="cv-dayview td">
-            <h1 className="ap-title">{cap(DAY_LONG[selD.getDay()])} {selD.getDate()}</h1>
+          <div className="cv-dayview dv">
+            <h1 className="ap-title">{cap(DAY_LONG[selD.getDay()])} {selD.getDate()}{sel === c.today && <small className="dv-today"> aujourd’hui</small>}</h1>
             <div className="cv-week">
               {week.map(d => (
-                <button key={d} className={`cv-wd ${d === sel ? 'sel' : ''} ${d === c.today ? 'today' : ''} ${dayState(d)}`} onClick={() => goDay(d)}>
-                  <small>{WD_LETTER[weekday(d)]}</small><b>{fromKey(d).getDate()}</b><i />
+                <button key={d} className={`cv-wd ${d === sel ? 'sel' : ''} ${d === c.today ? 'today' : ''}`} onClick={() => goDay(d)}>
+                  <small>{WD_LETTER[weekday(d)]}</small><b>{fromKey(d).getDate()}</b><i style={{ opacity: schedOn(d).length ? 1 : 0 }} />
                 </button>
               ))}
             </div>
-            {r.scheduled > 0 && <div className="td-prog"><span><b>{r.done}</b> / {r.scheduled} quêtes</span><span className="soc-bar big"><i style={{ width: `${(r.done / r.scheduled) * 100}%` }} /></span></div>}
-            {holds.length > 0 && (
-              <div className="td-holds">
-                <small>🛡 À tenir</small>
-                {holds.map(it => (
-                  <button key={it.key} className={`td-hold ${it.state || ''}`} style={{ ['--ic' as string]: it.color }} onClick={() => canCheck && it.q && toggleQuest(it.q, sel)}>
-                    {it.state === 'ok' ? '✓ ' : ''}{it.title}
-                  </button>
-                ))}
+            {allDay.length > 0 && (
+              <div className="dv-all">
+                {allDay.map(x => <button key={x.key} className="dv-allev" style={{ ['--ic' as string]: x.color }} onClick={x.onClick}>{x.icon} {x.title}</button>)}
               </div>
             )}
-            {groups.length === 0 && holds.length === 0 && <p className="ap-empty">💤 Rien de prévu. Jour de repos.</p>}
-            {groups.map(g => (
-              <section key={g.k} className="td-sec">
-                <h3 className="ap-slot-h">{g.label}</h3>
-                <div className="td-thread">
-                  {g.items.map(it => (
-                    <div key={it.key} className={`td-row ${it.state || ''} ${it.prio ? 'prio' : ''}`} style={{ ['--ic' as string]: it.color }}>
-                      <span className={`tw-pill k-${it.kind} ${it.state || ''}`} style={{ height: Math.max(44, pillH(it) * .8) }}>{pillIcon(it)}</span>
-                      <div role="button" tabIndex={0} className="td-card" onClick={it.onClick}>
-                        <b>{it.title}</b>
-                        <small>{[it.time, it.sub && it.kind !== 'quest' ? '' : it.sub, it.prio ? '★ ta racine' : ''].filter(Boolean).join(' · ')}</small>
-                      </div>
-                      {it.kind === 'quest' && it.q && (canCheck
-                        ? <button className={`cv-ck ${it.state}`} aria-label={it.state === 'ok' ? 'Décocher' : 'Valider'} onClick={() => toggleQuest(it.q!, sel)}>{it.state === 'ok' ? '✓' : ''}</button>
-                        : <span className="cv-ck future" />)}
-                    </div>
-                  ))}
-                </div>
-              </section>
-            ))}
+            {timed.length === 0 && allDay.length === 0 && <p className="ap-empty">Journée libre. Touche ＋ pour ajouter un cours, un entraînement ou un rappel.</p>}
+            {timed.length > 0 && (
+              <div className="dv-grid" style={{ height: (endH - startH) * 60 * PX }}>
+                {Array.from({ length: endH - startH + 1 }, (_, i) => (
+                  <span key={i} className="dv-h" style={{ top: i * 60 * PX }}><em>{String(startH + i).padStart(2, '0')}:00</em></span>
+                ))}
+                {sel === c.today && nowMin >= startH * 60 && nowMin <= endH * 60 && <span className="dv-now" style={{ top: (nowMin - startH * 60) * PX }} />}
+                {timed.map((x, i) => {
+                  const top = (toMin(x.time) - startH * 60) * PX, h = Math.max(30, x.min * PX - 3);
+                  return (
+                    <button key={x.key} className={`dv-ev ${h < 50 ? 'short' : ''}`} onClick={x.onClick}
+                      style={{ ['--ic' as string]: x.color, top, height: h, left: `calc(52px + (100% - 52px) * ${lane[i] / nL})`, width: `calc((100% - 52px) / ${nL} - 4px)` }}>
+                      <b>{x.icon} {x.title}</b><small>{x.time}{x.end ? ` – ${x.end}` : ''} · {x.label}</small>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {r && r.scheduled > 0 && (
+              <div className="dv-quests"><span className={`wk-q ${r.perfect ? 'perfect' : ''}`} style={{ ['--p' as string]: String(r.done / r.scheduled) }}><span>{r.done}</span></span>
+                <span><b>Quêtes du jour : {r.done} / {r.scheduled}</b><small>Elles se gèrent dans Day.</small></span></div>
+            )}
           </div>
         );
       })()}
@@ -355,17 +361,17 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
             <div className="tm-grid">
               {cells.map((d, i) => {
                 if (!d) return <span key={i} />;
-                const its = threadOf(d).filter(it => it.kind === 'quest');
+                const its = schedOn(d);
                 const st = dayState(d);
                 return (
                   <button key={i} className={`tm-cell ${d === c.today ? 'today' : ''} ${st}`} onClick={() => { setMonthOpen(false); openDay(d); }}>
                     <b>{fromKey(d).getDate()}</b>
-                    <span className="tm-dots">{its.slice(0, 6).map(it => <i key={it.key} className={it.state} style={{ ['--ic' as string]: it.color }} />)}</span>
+                    <span className="tm-dots">{its.slice(0, 6).map(it => <i key={it.key} className="ok" style={{ ['--ic' as string]: it.color }} />)}</span>
                   </button>
                 );
               })}
             </div>
-            <p className="tw-legend"><i className="gold" /> journée parfaite</p>
+            <p className="tw-legend"><i className="gold" /> toutes tes quêtes faites</p>
           </div>
         </div>
       )}
@@ -373,7 +379,8 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
       {addOpen && (
         <Modal open onClose={() => setAddOpen(false)} title="AJOUTER">
           <div className="ap-add">
-            <button className="btn ghost" onClick={() => { setAddOpen(false); setEvEdit({ title: '', date: sel, time: '18:00', repeat: 'none' }); }}>🔔 Un rendez-vous ou un rappel</button>
+            <button className="btn ghost" onClick={() => { setAddOpen(false); setEvEdit({ title: '', date: sel, time: '09:00', dur: 60, repeat: 'none', cat: 'cours' }); }}>🎓 Un cours, un entraînement, le boulot…</button>
+            <button className="btn ghost" onClick={() => { setAddOpen(false); setEvEdit({ title: '', date: sel, time: '18:00', dur: 15, repeat: 'none', cat: 'rappel' }); }}>🔔 Un rappel</button>
             <button className="btn ghost" onClick={() => { setAddOpen(false); setObEdit({ title: '', date: sel, stat: 'discipline' }); }}>🎯 Un objectif</button>
             <button className="btn ghost" onClick={() => { setAddOpen(false); setImpOpen(true); }}> Importer mon calendrier Apple</button>
           </div>
@@ -446,7 +453,10 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
 
       {evEdit && (
         <Modal open onClose={() => setEvEdit(null)} title={evEdit.id ? 'MODIFIER' : 'NOUVEAU RAPPEL / ÉVÉNEMENT'}>
-          <label className="field"><span>Titre</span><input value={evEdit.title || ''} onChange={e => setEvEdit({ ...evEdit, title: e.target.value })} placeholder="ex : Entraînement basket, Exam maths…" autoFocus /></label>
+          <div className="field"><span>Type</span>
+            <div className="chips">{CAT_KEYS.map(k => <Chip key={k} active={guessCat(evEdit.title || '', evEdit.cat) === k} onClick={() => setEvEdit({ ...evEdit, cat: k })}>{CATS[k].icon} {CATS[k].label}</Chip>)}</div>
+          </div>
+          <label className="field"><span>Titre</span><input value={evEdit.title || ''} onChange={e => setEvEdit({ ...evEdit, title: e.target.value })} placeholder="ex : Cours de maths, Entraînement, Payer le loyer…" autoFocus /></label>
           <div className="row2">
             <label className="field mini"><span>Date</span><input type="date" value={evEdit.date} onChange={e => setEvEdit({ ...evEdit, date: e.target.value })} /></label>
             <label className="field mini"><span>Heure</span><input type="time" value={evEdit.time || ''} onChange={e => setEvEdit({ ...evEdit, time: e.target.value || undefined })} /></label>
