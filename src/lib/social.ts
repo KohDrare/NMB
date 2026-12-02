@@ -15,6 +15,10 @@ export type Card = {
   stats: Record<StatKey, number>;
   today: { done: number; total: number; quests?: CardQuest[] };
   why?: string; day: string;
+  xp?: [number, number];        // XP dans le niveau / XP pour le niveau suivant
+  top?: StatKey;                // attribut le plus fort
+  ach?: string[];               // succès débloqués
+  map?: string;                 // carte de l'arc, un caractère par jour : P parfait, H tenu, p partiel, m manqué, r repos, . à venir
 };
 export type Player = { user_id: string; handle: string; name: string; avatar: string; level: number; card?: Card; updated_at?: string };
 export type Request = { id: number; incoming: boolean; user_id: string; handle: string; name: string; avatar: string; level: number };
@@ -36,6 +40,12 @@ export function buildCard(state: State, c: Computed): Card {
     today: { done: quests.filter(q => q.d).length, total: quests.length, quests: sh.shareQuests === false ? undefined : quests },
     why: sh.shareWhy ? state.profile.why || undefined : undefined,
     day: c.today,
+    xp: [c.into, c.need], top: c.topStat,
+    ach: ACHIEVEMENTS.filter(a => a.test(state, c)).map(a => a.id),
+    map: Array.from({ length: state.arc.length }, (_, i) => {
+      const r = c.days[i]; if (!r || r.day > c.today) return '.';
+      return r.scheduled === 0 ? 'r' : r.perfect ? 'P' : r.held ? 'H' : r.done > 0 ? 'p' : r.day === c.today ? '.' : 'm';
+    }).join(''),
   };
 }
 

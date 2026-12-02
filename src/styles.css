@@ -2176,3 +2176,4 @@ html:not(.glass) .me-badge span { border-radius: 2px; }
   -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
 .me-ach::after { content: ''; flex: none; width: 18px; }
 .me-badge { width: 86px; }
+.soc-both { margin: 0; } .me .soc-quests { margin-top: -4px; }
