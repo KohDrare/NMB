@@ -248,7 +248,6 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
       )}
 
       {live ? (<>
-        {holdStrip}
         {focus && (
           <div className="now-box">
             <div className="now-h"><b>Maintenant</b><small>{focus.why}</small></div>
@@ -261,6 +260,7 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
         </>)}
         {allDay.length > 0 && <h3 className="day-h">Toute la journée</h3>}
         {allDay.length > 0 && <div className="quests compact">{allDay.map(q => card(q, 'compact'))}</div>}
+        {holdStrip}
         {(doneList.length > 0 || missed.length > 0) && (<>
           <button className="done-fold" onClick={() => setShowDone(v => !v)}>
             <span>{doneList.length > 0 && `✓ ${doneList.length} faite${doneList.length > 1 ? 's' : ''}`}{doneList.length > 0 && missed.length > 0 && '  ·  '}{missed.length > 0 && <em>✗ {missed.length} ratée{missed.length > 1 ? 's' : ''}</em>}</span>
