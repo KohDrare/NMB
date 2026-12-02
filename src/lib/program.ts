@@ -60,6 +60,21 @@ export interface ProgramPreview {
   dailyMinutes: number;
 }
 
+/* Les 9 habitudes de base : présentes dans tout programme, à la fin de l'arc au plus tard. */
+export const BASE = ['eau', 'reveil', 'ecran', 'meditation', 'journal', 'lecture', 'course', 'seance', 'etudier'];
+const KICKOFF = ['eau', 'reveil', 'ecran', 'meditation'];
+const BASE_WHY: Record<string, string> = {
+  eau: 'Une des 9 bases : ton énergie commence par l’eau.',
+  reveil: 'Une des 9 bases : gagner la première bataille de la journée.',
+  ecran: 'Une des 9 bases : reprendre ton attention aux réseaux.',
+  meditation: 'Une des 9 bases : calmer l’esprit, quelques minutes par jour.',
+  journal: 'Une des 9 bases : poser ta journée par écrit.',
+  lecture: 'Une des 9 bases : quelques pages, puis de plus en plus.',
+  course: 'Une des 9 bases : courir dehors, prendre l’air et se vider la tête.',
+  seance: 'Une des 9 bases : renforcer ton corps.',
+  etudier: 'Une des 9 bases : apprendre quelque chose chaque semaine.',
+};
+
 export function generateProgram(p: Profile, length: number, startDate: string): ProgramPreview {
   const finalCount = Math.max(4, Math.round(PROGRAM_RULES.final[p.intensity] * lenFactor(length)));
   let startCount = Math.min(finalCount, PROGRAM_RULES.start[p.intensity]);
@@ -84,54 +99,38 @@ export function generateProgram(p: Profile, length: number, startDate: string): 
     return true;
   };
 
-  // A. Les quêtes qui répondent directement à tes réponses (mauvaises habitudes, mental, sommeil, corps…)
-  const focusCap = Math.ceil(finalCount * 0.65);
-  for (const k of p.focus || []) {
-    if (picked.length >= focusCap) break;
-    const q = LIBRARY.find(x => x.key === k); if (q) tryPick(q, reasons[k] || 'Elle répond directement à tes réponses.');
-  }
-  // B. Équilibre : au moins une quête par grand domaine de vie
-  const cats: Cat[] = ['energie', 'corps', 'esprit', 'discipline', 'lien', 'reve'];
-  for (const c of cats) {
-    if (picked.some(x => CAT_OF[x.q.key] === c)) continue;
-    const best = ranked.find(r => CAT_OF[r.q.key] === c && !picked.some(x => x.q === r.q) && !(p.level === 0 && RANK_I(r.q.levels[0].rank) >= 4));
-    if (best) tryPick(best.q, `Pour équilibrer ton programme : rien ne travaillait encore ${CAT_LABEL[c]}.`);
-  }
-  // C. Compléter avec ce qui colle le mieux à tes objectifs
+  // 0. La racine (mauvaise habitude choisie) passe avant tout.
+  const roots = (p.focus || []).filter(k => BREAK.includes(k) && LIB[k]);
+  const force = (q: LibQuest, why: string) => {
+    if (picked.some(x => x.q === q)) return;
+    picked.push({ q, why }); perStat[q.stat] = (perStat[q.stat] || 0) + 1; minutes += cost(q);
+  };
+  for (const k of roots) force(LIB[k], reasons[k] || 'C’est ta racine : la traiter libère tout le reste.');
+  // 1. Les 9 habitudes de base sont toujours dans le programme : à la fin de l'arc, tu les as toutes.
+  for (const k of BASE) if (LIB[k]) force(LIB[k], reasons[k] || BASE_WHY[k]);
+  const target = Math.max(finalCount, picked.length);
+
+  // A. Les quêtes qui répondent directement à tes réponses (sommeil, mental, études…)
+  const tryExtra = (q: LibQuest, why: string, maxStat = 3) => {
+    if (picked.length >= target || picked.some(x => x.q === q)) return false;
+    if ((perStat[q.stat] || 0) >= maxStat) return false;
+    if (q.minutes > 0 && minutes + cost(q) > budget) return false;
+    force(q, why); return true;
+  };
+  for (const k of p.focus || []) { const q = LIB[k]; if (q) tryExtra(q, reasons[k] || 'Elle répond directement à tes réponses.', 4); }
+  // B. Compléter avec ce qui colle le mieux à tes objectifs
   for (const r of ranked) {
-    if (picked.length >= finalCount) break;
+    if (picked.length >= target) break;
     const g = r.q.goals.find(x => p.goals.includes(x));
-    tryPick(r.q, g ? `Elle colle à ton objectif « ${GOAL_TXT[g]} ».` : 'Elle complète ton programme.', 3);
+    tryExtra(r.q, g ? `Elle colle à ton objectif « ${GOAL_TXT[g]} ».` : 'Elle complète ton programme.', 3);
   }
-  // D. Si le temps manque, on complète avec des quêtes très courtes (≤ 5 min) : elles ne coûtent presque rien
-  for (const r of ranked) {
-    if (picked.length >= finalCount) break;
-    if (r.q.minutes > 5 || picked.some(x => x.q === r.q) || (perStat[r.q.stat] || 0) >= 4) continue;
-    if (p.level === 0 && RANK_I(r.q.levels[0].rank) >= 4) continue;
-    picked.push({ q: r.q, why: 'Courte et facile à caser : elle complète ton programme sans te prendre de temps.' });
-    perStat[r.q.stat] = (perStat[r.q.stat] || 0) + 1; minutes += cost(r.q);
-  }
+  void tryPick;
 
-  // Ordre de déblocage : priorités du questionnaire d'abord, piliers (sommeil, eau…) tôt, quêtes longues/dures plus tard
-  const keystone = ['coucher', 'reveil', 'eau', 'meditation', 'marche', 'preparer'];
-  const fIdx = (k: string) => { const i = (p.focus || []).indexOf(k); return i < 0 ? 30 : i; };
-  const orderKey = (q: LibQuest) => fIdx(q.key) * 3 + q.minutes / 6 + RANK_I(q.levels[0].rank) * 1.5 - (keystone.includes(q.key) ? 6 : 0);
-  picked.sort((a, b) => orderKey(a.q) - orderKey(b.q));
-  // Départ équilibré : au plus 1 quête physique dans les quêtes du jour 1 (le corps a besoin de repos, et il faut 3 quêtes faisables chaque jour)
-  for (let i = 0; i < Math.min(startCount, picked.length); i++) {
-    const physBefore = picked.slice(0, i).filter(x => x.q.physical).length;
-    if (picked[i].q.physical && physBefore >= 1) {
-      const j = picked.findIndex((x, k) => k > i && !x.q.physical);
-      if (j > 0) { const [x] = picked.splice(j, 1); picked.splice(i, 0, x); }
-    }
-  }
-
-  // Il faut au moins 3 quêtes non physiques au départ pour garantir 3 quêtes par jour (le sport demande des jours de repos)
-  while (picked.slice(0, startCount).filter(x => !x.q.physical).length < 3 && startCount < picked.length) {
-    const j = picked.findIndex((x, k) => k >= startCount && !x.q.physical);
-    if (j < 0) break;
-    const [x] = picked.splice(j, 1); picked.splice(startCount, 0, x); startCount++;
-  }
+  // Ordre : la racine, puis les bases dans l'ordre (les plus faciles d'abord, le sport plus tard), puis le reste.
+  const rank = (k: string) => { const r = roots.indexOf(k); if (r >= 0) return r - 10; const b = BASE.indexOf(k); return b >= 0 ? b : 20; };
+  picked.sort((x, y) => rank(x.q.key) - rank(y.q.key));
+  // Départ : les 2-3 premiers jours on est motivé → on démarre avec la racine + 4 habitudes faciles.
+  startCount = Math.min(picked.length, roots.length + KICKOFF.length);
 
   // Calendrier de déblocage
   const window = Math.round(length * PROGRAM_RULES.unlockWindow[p.intensity]);
@@ -157,7 +156,12 @@ export function generateProgram(p: Profile, length: number, startDate: string): 
       chosen = pickDays(lq, L.freq, chosen, load, p);
       stages.push({ from, name: L.name, days: [...chosen].sort(), rank: L.rank, target: L.target, level: lvl });
     };
-    push(from0);
+    if (i < startCount && length >= 14) {
+      // élan du début : les 3 premiers jours, tout tous les jours ; ensuite le rythme normal, mieux réparti
+      const L = lq.levels[lvl];
+      stages.push({ from: 0, name: L.name, days: [0, 1, 2, 3, 4, 5, 6].filter(d => !(lq.physical && p.restDay === d)), rank: L.rank, target: L.target, level: lvl });
+      push(3);
+    } else push(from0);
     for (const b of starts) {
       if (b <= from0 || b - lastChange < PROGRAM_RULES.minDaysBeforeLevelUp) continue;
       eligible++;

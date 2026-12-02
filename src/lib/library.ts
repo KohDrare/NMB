@@ -30,7 +30,7 @@ export const LIBRARY: LibQuest[] = [
   { key: 'pompes', icon: '💪', stat: 'force', pillar: 'goku', kind: 'count', unit: 'reps', minutes: 6, slot: 'matin', physical: true, goals: ['corps'], weak: ['motivation'],
     levels: [{ name: 'Pompes', rank: 'E', target: 10, freq: 3 }, { name: 'Pompes', rank: 'D', target: 20, freq: 3 }, { name: 'Pompes', rank: 'C', target: 35, freq: 4 }, { name: 'Pompes', rank: 'B', target: 50, freq: 4 }, { name: 'Pompes', rank: 'A', target: 80, freq: 5 }] },
   { key: 'course', icon: '🏃', stat: 'force', pillar: 'goku', kind: 'count', unit: 'km', minutes: 35, slot: 'any', physical: true, goals: ['corps'], weak: ['stress'],
-    levels: [{ name: 'Courir', rank: 'D', target: 2, freq: 2 }, { name: 'Courir', rank: 'C', target: 3, freq: 2 }, { name: 'Courir', rank: 'B', target: 5, freq: 3 }, { name: 'Courir', rank: 'A', target: 7, freq: 3 }] },
+    levels: [{ name: 'Courir dehors', rank: 'D', target: 2, freq: 2 }, { name: 'Courir dehors', rank: 'C', target: 3, freq: 2 }, { name: 'Courir dehors', rank: 'B', target: 5, freq: 3 }, { name: 'Courir dehors', rank: 'A', target: 7, freq: 3 }] },
   { key: 'seance', icon: '🏋️', stat: 'force', pillar: 'goku', kind: 'check', minutes: 50, slot: 'any', physical: true, goals: ['corps'], weak: ['motivation'],
     levels: [{ name: 'Séance de sport 30 min', rank: 'C', freq: 2 }, { name: 'Séance de sport 45 min', rank: 'B', freq: 3 }, { name: 'Séance de sport 1h', rank: 'A', freq: 4 }] },
   { key: 'mobilite', icon: '🤸', stat: 'vitalite', pillar: 'goku', kind: 'check', minutes: 8, slot: 'soir', goals: ['corps', 'sommeil'], weak: [],
@@ -44,7 +44,7 @@ export const LIBRARY: LibQuest[] = [
   { key: 'deepwork', icon: '🎯', stat: 'focus', pillar: 'goku', kind: 'check', minutes: 50, slot: 'journee', goals: ['etudes', 'discipline'], weak: ['procrastination', 'telephone'],
     levels: [{ name: 'Travail profond 25 min', rank: 'D', freq: 4 }, { name: 'Travail profond 50 min', rank: 'C', freq: 5 }, { name: 'Travail profond 90 min', rank: 'B', freq: 5 }, { name: 'Travail profond 2h', rank: 'A', freq: 5 }] },
   { key: 'etudier', icon: '📝', stat: 'focus', pillar: 'goku', kind: 'check', minutes: 40, slot: 'soir', goals: ['etudes'], weak: ['procrastination'],
-    levels: [{ name: 'Réviser 20 min', rank: 'D', freq: 4 }, { name: 'Réviser 40 min', rank: 'C', freq: 5 }, { name: 'Réviser 1h', rank: 'B', freq: 5 }] },
+    levels: [{ name: 'Étudier / apprendre 20 min', rank: 'D', freq: 4 }, { name: 'Étudier / apprendre 40 min', rank: 'C', freq: 5 }, { name: 'Étudier / apprendre 1h', rank: 'B', freq: 5 }] },
 
   // ---- Discipline du quotidien ----
   { key: 'ecran', icon: '📵', stat: 'discipline', pillar: 'presence', kind: 'check', minutes: 0, slot: 'any', goals: ['discipline', 'esprit'], weak: ['telephone', 'procrastination'],

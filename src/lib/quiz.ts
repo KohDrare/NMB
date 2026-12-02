@@ -58,7 +58,7 @@ export const QUESTIONS: Question[] = [
     { v: 'solitude', label: 'Solitude et isolement' }, { v: 'colere', label: 'Colère et surcharge' }] },
   { id: 'since', module: 'objectifs', type: 'single', title: 'Depuis combien de temps tu fais face à ça ?', show: a => has(a, 'areas', 'mental'), opts: [
     { v: '0', label: 'Quelques semaines' }, { v: '1', label: 'Quelques mois' }, { v: '2', label: 'Environ un an' }, { v: '3', label: 'Plusieurs années' }, { v: '4', label: 'Aussi loin que je me souvienne' }] },
-  { id: 'habit', module: 'objectifs', type: 'multi', max: 2, title: 'Quelle mauvaise habitude te nuit le plus ?', sub: 'Jusqu’à 2.', opts: [
+  { id: 'habit', module: 'objectifs', type: 'multi', max: 2, title: 'Ta racine : quelle mauvaise habitude te pèse le plus ?', sub: 'Une racine pèse sur tout le reste (sommeil, énergie, motivation). Ton programme commence par elle. Jusqu’à 2.', opts: [
     { v: 'telephone', label: 'Téléphone et réseaux sociaux', icon: '📱' }, { v: 'porno', label: 'Pornographie', icon: '🚫' },
     { v: 'tabac', label: 'Tabac ou vapotage', icon: '🚭' }, { v: 'jeux', label: 'Jeux vidéo', icon: '🎮' }, { v: 'malbouffe', label: 'Malbouffe', icon: '🍔' },
     { v: 'alcool', label: 'Alcool', icon: '🍺' }, { v: 'drogue', label: 'Cannabis ou autre drogue', icon: '🌿' }, { v: 'procrastination', label: 'Procrastination', icon: '⏳' }, { v: 'aucune', label: 'Rien de particulier', icon: '✓' }] },
