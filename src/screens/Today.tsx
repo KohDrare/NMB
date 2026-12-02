@@ -31,9 +31,17 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
   const [builder, setBuilder] = useState(false);
   const [custom, setCustom] = useState(false);
   const noProgram = state.quests.filter(q => !q.archived).length === 0;
+  const downs = props.filter(p => p.kind === 'down').length;
   useEffect(() => {
-    if (props.length && state.adaptSeen !== c.today) { const t = setTimeout(() => setTuneOpen(true), 900); return () => clearTimeout(t); }
-  }, [props.length, state.adaptSeen, c.today]);
+    if (downs && state.adaptSeen !== c.today) { const t = setTimeout(() => setTuneOpen(true), 900); return () => clearTimeout(t); }
+  }, [downs, state.adaptSeen, c.today]);
+  /* 5 fois réussie d'affilée → le Système propose de renforcer la quête, en notification */
+  const upP = offset === 0 ? props.find(p => p.kind === 'up' && p.options[0]?.id === 'level') : undefined;
+  const [notif, setNotif] = useState<string | null>(null);
+  useEffect(() => {
+    if (!upP) { setNotif(null); return; }
+    const t = setTimeout(() => setNotif(upP.q.id), 1200); return () => clearTimeout(t);
+  }, [upP?.q.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const closeTune = () => { setTuneOpen(false); update(s => ({ ...s, adaptSeen: c.today })); };
   const choose = (p: Proposal, o: Proposal['options'][number]) => { buzz([10, 30, 10]); update(s => applyProposal({ ...s, adaptSeen: c.today }, p, o, c.today)); };
   const day = addDays(c.today, -offset);
@@ -221,6 +229,17 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
       {builder && !custom && <ProgramBuilder state={state} update={update} onClose={() => setBuilder(false)} onCustom={() => setCustom(true)} />}
       {custom && <QuestEditor quest={{}} onClose={() => setCustom(false)} onSave={q => { update(s => ({ ...s, quests: [...s.quests, { ...(q as Quest), id: uid(), createdAt: c.today + new Date().toISOString().slice(10) }] })); setCustom(false); }} />}
 
+      {upP && notif === upP.q.id && (
+        <div className="sys-notif" role="dialog" aria-label="Proposition du Système">
+          <div className="sn-top"><span className="sn-ic">{upP.q.icon}</span><div><small>Système</small><b>5 fois d’affilée, bravo</b></div></div>
+          <p>Tu tiens « {upP.q.name} ». On passe au niveau suivant ?</p>
+          <p className="sn-next">{upP.options[0].sub}</p>
+          <div className="sn-actions">
+            <button className="btn ghost" onClick={() => { setNotif(null); choose(upP, upP.options.find(o => o.id === 'keep') || { id: 'keep', label: '' }); }}>Plus tard</button>
+            <button className="btn primary" onClick={() => { setNotif(null); choose(upP, upP.options[0]); }}>Renforcer</button>
+          </div>
+        </div>
+      )}
       <Modal open={tuneOpen && props.length > 0} onClose={closeTune} title="[SYSTÈME] MISE AU POINT">
         <p className="muted small" style={{ marginBottom: 12 }}>Le Système a analysé tes derniers jours. C’est toi qui décides.</p>
         {props.map(p => (

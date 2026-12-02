@@ -15,7 +15,7 @@ export interface Proposal {
   options: { id: 'level' | 'related' | 'ease' | 'keep'; label: string; sub?: string; key?: string }[];
 }
 
-const UP_STREAK = 4, DOWN_STREAK = 3, COOLDOWN = 5;
+const UP_STREAK = 5, DOWN_STREAK = 3, COOLDOWN = 5;
 
 function history(state: State, q: Quest, today: string, n: number): boolean[] {
   const out: boolean[] = [];
@@ -48,7 +48,7 @@ export function proposals(state: State, c: Computed): Proposal[] {
       const opts: Proposal['options'] = [];
       if (lib && st && st.level < lib.levels.length - 1) {
         const L = lib.levels[st.level + 1];
-        opts.push({ id: 'level', label: 'Renforcer maintenant', sub: `${fmt(L.name, L.target, lib.unit)} · ${L.freq}×/sem · rang ${L.rank}` });
+        opts.push({ id: 'level', label: 'Renforcer maintenant', sub: `${fmt(L.name, L.target, lib.unit)}, ${L.freq}×/sem, rang ${L.rank}` });
       } else if (q0.kind === 'count' && q0.target) {
         opts.push({ id: 'level', label: 'Renforcer maintenant', sub: `${fmt(q.name, Math.ceil((q.target || 1) * 1.25), q.unit)}` });
       }
@@ -62,7 +62,7 @@ export function proposals(state: State, c: Computed): Proposal[] {
       const opts: Proposal['options'] = [];
       if (lib && st && st.level > 0) {
         const L = lib.levels[st.level - 1];
-        opts.push({ id: 'ease', label: 'Alléger', sub: `Revenir à : ${fmt(L.name, L.target, lib.unit)} · ${L.freq}×/sem` });
+        opts.push({ id: 'ease', label: 'Alléger', sub: `Revenir à : ${fmt(L.name, L.target, lib.unit)}, ${L.freq}×/sem` });
       } else if (q.days.length > 2) {
         opts.push({ id: 'ease', label: 'Alléger', sub: `${Math.max(2, Math.round(q.days.length * 0.6))}×/sem au lieu de ${q.days.length}` });
       } else if (q0.kind === 'count' && (q.target || 0) > 1) {

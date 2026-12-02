@@ -172,7 +172,7 @@ export default function App() {
 
       {perfect && (
         <div className="perfect-fx">
-          <div className="pf-box"><small>[ SYSTÈME ]</small><b>QUÊTE JOURNALIÈRE TERMINÉE</b><span>Bonus +20 % d’XP</span></div>
+          <div className="pf-box"><small>[ SYSTÈME ]</small><b>Quête journalière terminée</b><span>Bonus +20 % d’XP</span></div>
         </div>
       )}
 
