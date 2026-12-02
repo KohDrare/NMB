@@ -63,7 +63,7 @@ export function RiseHub({ state, c, update }: { state: State; c: Computed; updat
     return (
       <button className={`rcard ${wide ? 'wide' : ''}`} style={{ ['--ic' as string]: r.color }} onClick={() => open(k)}>
         <span className="rc-ic">{r.icon}</span>
-        <span className="rc-txt"><b>{r.title}</b><small>{r.sub}</small></span>
+        <span className="rc-txt"><b>{r.title}</b></span>
       </button>
     );
   };
@@ -75,20 +75,19 @@ export function RiseHub({ state, c, update }: { state: State; c: Computed; updat
       {/* Le plus important en premier, en grand */}
       <button className="rhero" onClick={() => open('aide')}>
         <span className="rh-ic">🆘</span>
-        <span className="rh-txt"><small>QUAND ÇA COINCE</small><b>J’ai besoin d’aide maintenant</b><span>Peur, échec, pas envie, colère… un réflexe tout de suite.</span></span>
+        <span className="rh-txt"><small>QUAND ÇA COINCE</small><b>J’ai besoin d’aide maintenant</b></span>
         <span className="rh-go">›</span>
       </button>
 
       <div className="parole-day daily" style={{ ['--mc' as string]: daily.m.color }}>
         <small className="mono">CITATION DU JOUR · {daily.m.name.toUpperCase()}</small>
         <p>« {daily.text} »</p>
-        <span className="mono pd-more">Elle change chaque jour à minuit</span>
       </div>
 
       <button className="parole-day" style={{ ['--mc' as string]: parole.m.color }} onClick={() => { setParole(p => randomParole(c.today, p.text)); buzz(8); }}>
         <small className="mono">UNE PAROLE POUR TOI · {parole.m.name.toUpperCase()}</small>
         <p>« {parole.text} »</p>
-        <span className="mono pd-more">↻ Touche pour une autre</span>
+        <span className="mono pd-more">↻</span>
       </button>
 
       <h2 className="rsec">Mon pourquoi</h2>

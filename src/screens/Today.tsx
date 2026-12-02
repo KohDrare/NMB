@@ -109,10 +109,6 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
           <i key={n} className={`arc-ms ${c.arcDay >= n ? 'on' : ''}`} style={{ left: `${(n / state.arc.length) * 100}%` }} />
         ))}
       </div>
-      <div className="arc-next">
-        <span className="phase-pill">Phase {phase + 1} · {PHASES[phase].name}</span>
-        {nextMs && nextMs <= state.arc.length && <span>Palier <b>{MILESTONES[nextMs].title}</b> dans {nextMs - c.arcDay} j</span>}
-      </div>
 
       {(() => {
         const ev = (state.calendars || []).flatMap(cal => cal.items.filter(i => i.date === day).map(i => ({ ...i, color: cal.color })));
@@ -157,7 +153,6 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
           );
         })}
       </div>
-      {offset > 0 && <p className="muted small center">Tu complètes {prettyDate(day)}. Sois honnête, c’est ton arc.</p>}
 
       {/* ---- Quêtes ---- */}
       <div className="quest-head">
@@ -221,24 +216,11 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
         })}
       </div>
 
-      {offset === 0 && nu !== null && (
-        <div className="teaser"><span>🔒</span><p>Une nouvelle quête se débloque dans <b>{nu} jour{nu > 1 ? 's' : ''}</b>. Le Système attend de voir si tu tiens.</p></div>
-      )}
 
-      {offset === 0 && quests.length > 0 && (() => {
-        const q = quests[c.arcDay % quests.length];
-        return (
-          <div className="why-today">
-            <small className="mono">💭 RAPPEL · POURQUOI TU LE FAIS</small>
-            <WhyCards key={q.id} cards={whyCards(q.libKey, q.myWhy)} color={STATS[q.stat].color} label={`${q.icon} ${q.name}`} />
-          </div>
-        );
-      })()}
 
       <div className="mantra-card" style={{ ['--mc' as string]: parole.m.color }} onClick={onCode}>
         <small className="mono">CITATION DU JOUR · {parole.m.name.toUpperCase()}</small>
         <p>« {parole.text} »</p>
-        <span className="mc-more">Plus de paroles dans Rise ›</span>
       </div>
 
       {/* ---- Journal ---- */}

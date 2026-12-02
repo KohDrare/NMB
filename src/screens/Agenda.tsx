@@ -47,7 +47,8 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
   const fileRef = useRef<HTMLInputElement>(null);
   const [guide, setGuide] = useState<Quest | null>(null);
   const [msg, setMsg] = useState('');
-  const [view, setView] = useState<'jour' | 'semaine' | 'mois'>('jour');
+  const [view, setView] = useState<'jour' | 'mois'>('mois');
+  const [addOpen, setAddOpen] = useState(false);
   const [impOpen, setImpOpen] = useState(false);
 
   const arcEnd = addDays(state.arc.start, state.arc.length - 1);
@@ -144,129 +145,77 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
       {!part && <h1 className="screen-title">Agenda</h1>}
       {part !== 'objectifs' && <>
 
-      {/* ---- En-tête : le jour choisi + choix de la vue ---- */}
-      <div className="cv-head">
-        <div>
-          <button className="cv-month" onClick={() => setView(view === 'mois' ? 'jour' : 'mois')}>{MONTHS[selD.getMonth()]} {selD.getFullYear()} <span>›</span></button>
-          <h1 className="cv-day">{view === 'jour' ? cap(DAY_LONG[selD.getDay()]) : view === 'semaine' ? 'Semaine' : 'Mois'}</h1>
-        </div>
-        {sel !== c.today && <button className="btn ghost cv-today" onClick={() => goDay(c.today)}>Aujourd’hui</button>}
-      </div>
-      <div className="seg three cv-seg">
-        {(['jour', 'semaine', 'mois'] as const).map(v => <button key={v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{cap(v)}</button>)}
+      {/* ---- Barre du haut, façon Calendrier d'Apple ---- */}
+      <div className="ap-bar">
+        {view === 'jour'
+          ? <button className="ap-pill" onClick={() => { setView('mois'); scrollTo(0, 0); }}>‹ {MONTHS[selD.getMonth()]}</button>
+          : <span className="ap-pill ap-arrows"><button aria-label="Mois précédent" onClick={() => shift(-1)}>‹</button><button aria-label="Mois suivant" onClick={() => shift(1)}>›</button></span>}
+        <span className="ap-pill ap-actions">
+          {(sel !== c.today || month.y !== fromKey(c.today).getFullYear() || month.m !== fromKey(c.today).getMonth()) && <button className="ap-txt" onClick={() => goDay(c.today)}>Aujourd’hui</button>}
+          <button aria-label="Ajouter" onClick={() => setAddOpen(true)}>＋</button>
+        </span>
       </div>
 
-      {view !== 'mois' && (
-        <div className="cv-week">
-          <button className="cv-arrow" aria-label="Semaine précédente" onClick={() => goDay(addDays(sel, -7))}>‹</button>
-          {week.map(d => (
-            <button key={d} className={`cv-wd ${d === sel ? 'sel' : ''} ${d === c.today ? 'today' : ''} ${dayState(d)}`} onClick={() => { goDay(d); if (view === 'semaine') document.getElementById('wk-' + d)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}>
-              <small>{WD_LETTER[weekday(d)]}</small><b>{fromKey(d).getDate()}</b><i />
-            </button>
-          ))}
-          <button className="cv-arrow" aria-label="Semaine suivante" onClick={() => goDay(addDays(sel, 7))}>›</button>
+      {view === 'mois' && <>
+        <h1 className="ap-title">{MONTHS[month.m]}{month.y !== fromKey(c.today).getFullYear() ? ` ${month.y}` : ''}</h1>
+        <div className="ap-wd">{WD.map((w, i) => <span key={i}>{w}</span>)}</div>
+        <div className="ap-grid">
+          {cells.map((d, i) => {
+            if (!d) return <span key={i} className="ap-cell empty" />;
+            const its = itemsOn(d).filter(x => x.kind !== 'quest');
+            const st = dayState(d);
+            const wk = weekday(d) === 0 || weekday(d) === 6;
+            return (
+              <button key={i} className={`ap-cell ${wk ? 'we' : ''} ${d === c.today ? 'today' : ''} ${d === sel ? 'sel' : ''}`} onClick={() => { setSel(d); setView('jour'); scrollTo(0, 0); }}>
+                <span className="ap-n">{fromKey(d).getDate()}</span>
+                {st && <i className={`ap-dot ${st}`} />}
+                {its.slice(0, 2).map(x => <span key={x.key} className="ap-chip" style={{ ['--ic' as string]: x.color }}>{x.title}</span>)}
+                {its.length > 2 && <span className="ap-more">+{its.length - 2}</span>}
+              </button>
+            );
+          })}
         </div>
-      )}
+      </>}
 
       {view === 'jour' && (() => {
         const items = itemsOn(sel);
+        const used = SLOTS.filter(sl => items.some(i => i.slot === sl.k));
         return (
           <div className="cv-dayview">
-            <div className="cv-meta">
-              {inArc ? <span className="pill-s">Jour {selOff + 1} · {PHASES[phaseOf(selOff, state.arc.length)].name}</span> : <span className="pill-s">En dehors de ton arc</span>}
-              {inArc && sel <= c.today && selR.scheduled > 0 && <span className="pill-s">{selR.done}/{selR.scheduled} quêtes · +{selR.xp} XP</span>}
-              {inArc && MILESTONES[selOff + 1] && <span className="pill-s">★ Palier</span>}
+            <h1 className="ap-title">{cap(DAY_LONG[selD.getDay()])} {selD.getDate()}</h1>
+            <div className="cv-week">
+              {week.map(d => (
+                <button key={d} className={`cv-wd ${d === sel ? 'sel' : ''} ${d === c.today ? 'today' : ''} ${dayState(d)}`} onClick={() => goDay(d)}>
+                  <small>{WD_LETTER[weekday(d)]}</small><b>{fromKey(d).getDate()}</b><i />
+                </button>
+              ))}
             </div>
-            {inArc && starts.includes(selOff) && selOff > 0 && <p className="phase-note">Début de la phase <b>{PHASES[phaseOf(selOff, state.arc.length)].name}</b> — {PHASES[phaseOf(selOff, state.arc.length)].text}</p>}
-            {ch.unlocked.map(q => <p key={q.id} className="phase-note">🔓 Déblocage : <b>{q.icon} {q.name}</b></p>)}
-            {ch.upgraded.map(u => <p key={u.q.id} className="phase-note">⬆ Renforcée : {u.q.icon} {u.from} → <b>{u.to}</b></p>)}
-            {SLOTS.map(sl => {
-              const its = items.filter(i => i.slot === sl.k);
-              return (
-                <section key={sl.k} className={`cv-slot s-${sl.k}`}>
-                  <div className="cv-slot-h">
-                    <span className="cv-slot-pill"><span>{sl.icon}</span>{sl.label} ({its.length})</span>
-                    <button className="cv-plus" aria-label={`Ajouter : ${sl.label}`} onClick={() => setEvEdit({ title: '', date: sel, time: sl.time, repeat: 'none' })}>＋</button>
-                  </div>
-                  {its.length === 0 ? (
-                    <button className="cv-empty" onClick={() => setEvEdit({ title: '', date: sel, time: sl.time, repeat: 'none' })}>Rien de prévu<span>＋</span></button>
-                  ) : its.map(it => (
-                    <button key={it.key} className={`cv-item k-${it.kind} ${it.state || ''}`} style={{ ['--ic' as string]: it.color }} onClick={it.onClick} disabled={!it.onClick}>
-                      <span className="cv-ic">{it.icon}</span>
-                      <span className="cv-tx"><b>{it.title}</b>{it.sub && <small>{it.sub}</small>}</span>
-                      {it.kind === 'quest' && <span className={`cv-ck ${it.state}`}>{it.state === 'ok' ? '✓' : it.state === 'miss' ? '✕' : ''}</span>}
-                    </button>
-                  ))}
-                </section>
-              );
-            })}
-            {state.journal[sel]?.note && <blockquote className="jq">« {state.journal[sel].note} »</blockquote>}
-            <button className="btn ghost cv-addobj" onClick={() => setObEdit({ title: '', date: sel, stat: 'discipline' })}>🎯 Fixer un objectif pour ce jour</button>
+            {used.length === 0 && <p className="ap-empty">Rien de prévu.</p>}
+            {used.map(sl => (
+              <section key={sl.k} className={`cv-slot s-${sl.k}`}>
+                <h3 className="ap-slot-h">{sl.label}</h3>
+                {items.filter(i => i.slot === sl.k).map(it => (
+                  <button key={it.key} className={`cv-item k-${it.kind} ${it.state || ''}`} style={{ ['--ic' as string]: it.color }} onClick={it.onClick} disabled={!it.onClick}>
+                    <span className="cv-ic">{it.icon}</span>
+                    <span className="cv-tx"><b>{it.title}</b>{it.kind !== 'quest' && it.time && <small>{it.time}</small>}</span>
+                    {it.kind === 'quest' && <span className={`cv-ck ${it.state}`}>{it.state === 'ok' ? '✓' : it.state === 'miss' ? '✕' : ''}</span>}
+                  </button>
+                ))}
+              </section>
+            ))}
           </div>
         );
       })()}
 
-      {view === 'semaine' && (
-        <div className="cv-weekview">
-          {week.map(d => {
-            const its = itemsOn(d);
-            const qs = its.filter(i => i.kind === 'quest'), other = its.filter(i => i.kind !== 'quest');
-            const done = qs.filter(i => i.state === 'ok').length;
-            return (
-              <button key={d} id={'wk-' + d} className={`cv-wrow ${d === c.today ? 'today' : ''} ${d === sel ? 'sel' : ''}`} onClick={() => { goDay(d); setView('jour'); scrollTo(0, 0); }}>
-                <span className="cv-wdate"><small>{DAY_LONG[weekday(d)].slice(0, 3)}.</small><b>{fromKey(d).getDate()}</b></span>
-                <span className="cv-wbody">
-                  {qs.length > 0 ? (
-                    <span className="cv-wq"><span className="bar"><i style={{ width: `${(done / qs.length) * 100}%` }} /></span>{d <= c.today ? `${done}/${qs.length} quêtes` : `${qs.length} quêtes`}</span>
-                  ) : <span className="cv-wq muted">Repos</span>}
-                  {other.slice(0, 3).map(o => <span key={o.key} className="cv-wev" style={{ ['--ic' as string]: o.color }}>{o.time ? <em>{o.time}</em> : null}{o.icon} {o.title}</span>)}
-                  {other.length > 3 && <span className="cv-wev muted">+{other.length - 3} autres</span>}
-                </span>
-                <span className="chev">›</span>
-              </button>
-            );
-          })}
-        </div>
+      {addOpen && (
+        <Modal open onClose={() => setAddOpen(false)} title="AJOUTER">
+          <div className="ap-add">
+            <button className="btn ghost" onClick={() => { setAddOpen(false); setEvEdit({ title: '', date: sel, time: '18:00', repeat: 'none' }); }}>🔔 Un rendez-vous ou un rappel</button>
+            <button className="btn ghost" onClick={() => { setAddOpen(false); setObEdit({ title: '', date: sel, stat: 'discipline' }); }}>🎯 Un objectif</button>
+            <button className="btn ghost" onClick={() => { setAddOpen(false); setImpOpen(true); }}> Importer mon calendrier Apple</button>
+          </div>
+        </Modal>
       )}
-
-      {view === 'mois' && <>
-      <Panel>
-        <div className="cal-head">
-          <button className="icon-btn" onClick={() => shift(-1)}>‹</button>
-          <b>{MONTHS[month.m]} {month.y}</b>
-          <button className="icon-btn" onClick={() => shift(1)}>›</button>
-        </div>
-        <div className="cal-grid">
-          {WD.map((w, i) => <span key={i} className="cal-wd">{w}</span>)}
-          {cells.map((d, i) => {
-            if (!d) return <span key={i} />;
-            const off = diffDays(state.arc.start, d);
-            const arc = off >= 0 && d <= arcEnd;
-            const qs = arc ? questsForDay(state, d) : [];
-            const r = arc && d <= c.today ? evalDay(state, d) : null;
-            const st = r && r.scheduled ? (r.perfect ? 'perfect' : r.held ? 'held' : r.done ? 'partial' : d < c.today ? 'missed' : '') : '';
-            const hasEv = eventsOn(state, d).length > 0;
-            const calc = calsOn(d);
-            const hasOb = state.objectives.some(o => o.date === d && !o.done);
-            const ms = arc && MILESTONES[off + 1];
-            const phaseStart = arc && starts.includes(off) && off > 0;
-            return (
-              <button key={i} className={`cal-d ${arc ? 'arc' : ''} ${st} ${d === c.today ? 'today' : ''} ${d === sel ? 'sel' : ''} ${phaseStart ? 'phs' : ''}`} onClick={() => { setSel(d); setView('jour'); scrollTo(0, 0); }}>
-                <span className="cd-n">{fromKey(d).getDate()}</span>
-                {arc && <span className="cd-load">{qs.slice(0, 6).map((_, j) => <i key={j} />)}</span>}
-                {calc.length > 0 && <span className="cd-cal" style={{ background: calc[0].color }} />}
-                <span className="cd-marks">{ms ? <em>★</em> : null}{hasOb ? <em className="ob">◆</em> : null}{hasEv ? <em className="ev">●</em> : null}</span>
-              </button>
-            );
-          })}
-        </div>
-        <div className="legend">
-          <span><i className="dotl" />Quêtes prévues</span><span>★ Palier</span><span style={{ color: 'var(--accent2)' }}>◆ Objectif</span><span style={{ color: 'var(--warn)' }}>● Rappel</span>{(state.calendars || []).map(cal => <span key={cal.id}><i className="dotl" style={{ background: cal.color, borderRadius: 1 }} />{cal.name}</span>)}<span>┃ Nouvelle phase</span>
-        </div>
-      </Panel>
-
-      <p className="muted small center">Touche un jour pour voir son déroulement.</p>
-      </>}
 
       </>}
       {part !== 'calendrier' && <>
@@ -307,9 +256,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
       </>}
       {part !== 'objectifs' && <>
       {/* ---- Import Calendrier Apple ---- */}
-      {!impOpen && part === 'calendrier' ? (
-        <button className="cv-imp" onClick={() => setImpOpen(true)}><span></span><span><b>Mon calendrier Apple</b><small>{(state.calendars || []).length ? `${(state.calendars || []).length} calendrier(s) importé(s)` : 'Importer ton boulot, tes cours…'}</small></span><span className="chev">›</span></button>
-      ) : <Panel label="MON CALENDRIER APPLE">
+      {(part !== 'calendrier' || impOpen) && <Modal open onClose={() => setImpOpen(false)} title="CALENDRIER APPLE"><div>
         <p className="muted small">Importe ton calendrier (boulot, cours, entraînements) pour voir tes journées chargées directement dans NMB, à côté de tes quêtes.</p>
         {(state.calendars || []).map(cal => (
           <div key={cal.id} className="imp-cal" style={{ borderLeftColor: cal.color }}>
@@ -331,7 +278,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
           </ol>
         )}
         <p className="muted small" style={{ marginTop: 8 }}>L’app Calendrier de l’iPhone ne sait pas exporter : passe par le Mac. Le fichier reste sur ton appareil.</p>
-      </Panel>}
+      </div></Modal>}
       </>}
 
       {evEdit && (
