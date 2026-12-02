@@ -312,3 +312,22 @@ html.light.vice .vw-music { background: rgba(43, 11, 60, .9); }
 .mu-ic { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 3px; background: rgba(255,255,255,.1); font-size: 18px; }
 .mu-row.on .mu-ic { background: var(--v-pink, #ff6fb5); color: #fff; }
 .mu-pick .lg-txt b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* Calendrier en Vice : les missions avec les mêmes tuiles que Day */
+.pill-blip { display: block; width: 30px; height: 30px; background-color: color-mix(in srgb, var(--ic) 88%, #fff);
+  background-size: contain; background-repeat: no-repeat; background-position: center; background-blend-mode: multiply;
+  -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
+html.vice .tw-pill.k-quest { background: transparent; box-shadow: none; border-radius: 4px; }
+html.vice .tw-pill.k-quest .pill-blip { width: 100%; height: 100%; max-width: 40px; max-height: 40px; }
+html.vice .tw-pill.k-quest:not(.ok) .pill-blip { filter: saturate(.55) brightness(.8); }
+html.vice .tw-pill.k-quest.ok .pill-blip { filter: none; }
+html.vice .tw-pill.k-quest.miss .pill-blip { filter: grayscale(1) brightness(.55); opacity: .5; }
+html.vice .tw-col.future .tw-pill.k-quest .pill-blip { opacity: .7; }
+html.vice .tw-pill.k-quest.next { box-shadow: 0 0 0 3px #fff, 0 0 18px var(--ic); }
+html.vice .tw-pill.k-quest.ok::before { content: '✓'; position: absolute; right: -3px; bottom: -3px; z-index: 2; width: 14px; height: 14px; display: grid; place-items: center;
+  border-radius: 2px; background: var(--v-pink); color: #fff; font-size: 9px; font-weight: 800; }
+html.vice .pk-ic .pill-blip { width: 52px; height: 52px; }
+html.vice .pk-ic:has(.pill-blip) { background: transparent; }
+html.vice .dv-mrow .tw-pill { background: transparent; box-shadow: none; }
+html.vice .dv-mrow .pill-blip { width: 44px; height: 44px; }
+html.vice .dv-mrow .tw-pill:not(.ok) .pill-blip { filter: saturate(.55) brightness(.8); }

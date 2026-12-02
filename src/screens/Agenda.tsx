@@ -14,7 +14,7 @@ import { buzz, uid } from '../lib/store';
 import { dayMinute } from '../lib/game';
 import { isAllDay, questKind } from '../lib/focus';
 import { CATS, CAT_KEYS, fmtDur, guessCat } from '../lib/agenda';
-import { questIcon } from '../components/QuestArt';
+import { questIcon, viceBlip } from '../components/QuestArt';
 import { Chip, Modal, Panel, RankBadge } from '../components/ui';
 
 const MONTHS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
@@ -229,6 +229,9 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
   }).sort((a, b) => a.m - b.m);
   const pillH = (it: TItem) => Math.round(Math.max(34, Math.min(130, 22 + (it.min || 15) * (it.q ? 0.8 : 0.35))));
   const pillIcon = (it: TItem) => {
+    // en Vice : la même tuile que sur Day, remplie de la couleur de l'attribut
+    const blip = it.q && state.ui === 'vice' ? viceBlip(it.q) : undefined;
+    if (blip) return <span className="pill-blip" style={{ WebkitMaskImage: `url(${blip})`, maskImage: `url(${blip})`, backgroundImage: `url(${blip})` }} />;
     const src = it.q ? questIcon(it.q) : undefined;
     return src ? <img src={src} alt="" draggable={false} /> : <span>{it.icon}</span>;
   };

@@ -49,6 +49,9 @@ const VICE_ICONS = import.meta.glob('../quest-icons-vice/*.webp', { eager: true,
 
 const VICE_SET = new Set(Object.values(VICE_ICONS));
 
+/** Icône Vice (tuile de carte du jeu) d'une quête, si elle existe. */
+export function viceBlip(q: Quest): string | undefined { const u = questIcon(q, true); return u && VICE_SET.has(u) ? u : undefined; }
+
 export function questIcon(q: Quest, vice = false): string | undefined {
   const k = q.libKey && ICONS[`../quest-icons/${q.libKey}.webp`] ? q.libKey : (() => { const g = guess(q); return g === BY_STAT[q.stat] && !q.libKey ? STAT_KEY[q.stat] : BY_SCENE_KEY[g]; })();
   return (vice && VICE_ICONS[`../quest-icons-vice/${k}.webp`]) || ICONS[`../quest-icons/${k}.webp`];
