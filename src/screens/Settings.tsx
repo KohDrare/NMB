@@ -46,7 +46,7 @@ export function Settings({ state, c, update, replace, acct, part }: {
   const save = (q: Partial<Quest>) => {
     const off = diffDays(state.arc.start, todayKey());
     if (q.id && q.stages?.length) {
-      const st = { from: Math.max(0, off), name: q.name!, days: q.days!, rank: q.rank!, target: q.target, level: q.stages[q.stages.length - 1].level };
+      const st = { from: Math.max(0, off), name: q.name!, days: q.days!, rank: q.rank!, target: q.target, level: q.stages[q.stages.length - 1].level, custom: true };
       const kept = q.stages.filter(x => x.from < st.from);
       update(s => ({ ...s, quests: s.quests.map(x => x.id === q.id ? { ...x, ...q, stages: [...kept, st] } as Quest : x) }));
       setEditing(null); return;

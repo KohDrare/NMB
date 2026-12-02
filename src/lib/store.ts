@@ -49,7 +49,8 @@ export function migrate(s: any): State {
   st.quests = (st.quests || []).map(q => {
     const lib = q.libKey ? LIB[q.libKey] : undefined;
     if (!lib || !q.stages?.length) return q;
-    const stages = q.stages.map(x => { const L = lib.levels[Math.min(x.level, lib.levels.length - 1)]; return { ...x, name: L.name, rank: L.rank, target: L.target }; });
+    const stages = q.stages.map(x => { if (x.custom) return x; const L = lib.levels[Math.min(x.level, lib.levels.length - 1)]; return { ...x, name: L.name, rank: L.rank, target: L.target }; });
+    if (q.stages.some(x => x.custom)) return { ...q, stages, unit: q.unit || lib.unit, when: q.when || WHEN[lib.key] };   // renommée par le joueur : on garde son nom
     return { ...q, stages, name: stages[0].name, rank: stages[0].rank, target: stages[0].target, unit: lib.unit, when: q.when || WHEN[lib.key] };
   });
   return st;

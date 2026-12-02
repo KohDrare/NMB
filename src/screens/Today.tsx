@@ -121,13 +121,6 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
           ))}
         </Panel>
       )}
-      {ch.upgraded.length > 0 && (
-        <Panel label="QUÊTE RENFORCÉE" className="unlock up">
-          {ch.upgraded.map(u => (
-            <div key={u.q.id} className="ul-row"><span className="ul-ic">{u.q.icon}</span><div><small className="muted strike">{u.from}</small><b>→ {u.to}</b></div></div>
-          ))}
-        </Panel>
-      )}
 
       {props.length > 0 && offset === 0 && (
         <button className="tune-banner" onClick={() => setTuneOpen(true)}>

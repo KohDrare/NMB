@@ -13,6 +13,7 @@ export interface Stage {
   rank: Rank;
   target?: number;
   level: number;
+  custom?: boolean;     // modifiée à la main par le joueur : on ne la recale plus sur la bibliothèque
 }
 
 export interface Quest {
