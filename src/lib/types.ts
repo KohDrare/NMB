@@ -94,7 +94,8 @@ export interface State {
   adaptSeen?: string;               // date du dernier popup
   calendars?: import('./icsimport').ImportedCal[];   // calendriers importés (Apple)
   whyChains?: WhyChain[];           // chaînes des pourquoi
-  ui?: 'pixel' | 'glass';           // style de l'interface
+  ui?: 'pixel' | 'glass';
+  mode?: 'dark' | 'light' | 'auto';  // mode nuit / jour           // style de l'interface
   space?: ArcSpace;                 // page Arc (ex Spring Fucking Arc)
 }
 

@@ -85,7 +85,12 @@ export default function App() {
   const [toasts, setToasts] = useState<Achievement[]>([]);
   const c = useMemo(() => compute(state), [state]);
 
-  useEffect(() => applyTheme(state.theme), [state.theme]);
+  useEffect(() => {
+    applyTheme(state.theme, state.mode || 'dark');
+    if (state.mode !== 'auto') return;
+    const mq = matchMedia('(prefers-color-scheme: light)'), on = () => applyTheme(state.theme, 'auto');
+    mq.addEventListener('change', on); return () => mq.removeEventListener('change', on);
+  }, [state.theme, state.mode]);
   const glass = state.ui === 'glass';
   useEffect(() => setUiStyle(glass ? 'glass' : 'pixel'), [glass]);
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);

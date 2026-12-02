@@ -125,14 +125,22 @@ export const THEMES: Record<ThemeKey, { name: string; accent: string; accent2: s
   sang:    { name: 'Monarque',accent: '#ff3d5a', accent2: '#ffd166', glow: 'rgba(255,61,90,.45)', bg: '#0b0406' },
 };
 
-export function applyTheme(t: ThemeKey) {
+/* mélange simple vers le noir, pour garder les couleurs lisibles sur fond clair */
+const deepen = (hex: string, a: number) => { const h = hex.replace('#', ''); const c = [0, 2, 4].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * (1 - a))); return '#' + c.map(v => v.toString(16).padStart(2, '0')).join(''); };
+const prefersLight = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: light)').matches;
+
+export function applyTheme(t: ThemeKey, mode: 'dark' | 'light' | 'auto' = 'dark') {
   const th = THEMES[t];
-  const r = document.documentElement.style;
-  r.setProperty('--accent', th.accent);
-  r.setProperty('--accent2', th.accent2);
+  const light = mode === 'light' || (mode === 'auto' && prefersLight());
+  const root = document.documentElement, r = root.style;
+  root.classList.toggle('light', light);
+  r.setProperty('--accent', light ? deepen(th.accent, .32) : th.accent);
+  r.setProperty('--accent2', light ? deepen(th.accent2, .25) : th.accent2);
   r.setProperty('--glow', 'transparent');   // pas de halos décoratifs
-  r.setProperty('--bg', th.bg);
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', th.bg);
+  const bg = light ? '#f2f2f7' : th.bg;
+  r.setProperty('--bg', bg);
+  r.setProperty('color-scheme', light ? 'light' : 'dark');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', bg);
 }
 
 export const buzz = (ms: number | number[] = 12) => { try { navigator.vibrate?.(ms); } catch { /* */ } };

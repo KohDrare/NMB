@@ -1279,3 +1279,50 @@ html.glass .rcard { border: 0; }
 /* pas de cartes dans les cartes */
 .insight, html.glass .insight { background: none !important; padding-left: 0; padding-right: 0; }
 .toast small, html.glass .toast small { font-family: var(--body); letter-spacing: 0; text-transform: none; font-size: 12px; }
+
+/* =====================================================================
+   MODE JOUR (clair) : mêmes pages, couleurs inversées façon iOS
+   ===================================================================== */
+html.light {
+  --panel: rgba(255, 255, 255, .9);
+  --line: rgba(15, 30, 60, .12);
+  --text: #0d1320; --muted: #5d6679;
+  --good: #1fa85a; --warn: #d97a00; --bad: #e0303f;
+}
+html.light.glass {
+  --text: #000; --muted: rgba(60, 60, 67, .62); --tertiary: rgba(60, 60, 67, .3);
+  --sep: rgba(60, 60, 67, .22); --fill: rgba(120, 120, 128, .16); --fill2: rgba(120, 120, 128, .1);
+  --group: rgba(255, 255, 255, .86); --group2: #ffffff; --line: rgba(0, 0, 0, .07); --panel: var(--group);
+  --good: #28a745; --warn: #e08600; --bad: #e5352b;
+  --lg-bg: linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.52) 60%, rgba(255,255,255,.64));
+  --lg-edge: inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.95), inset -1px -1px 0 -.5px rgba(255,255,255,.6), inset 0 0 0 .5px rgba(0,0,0,.06);
+  --lg-shadow: 0 6px 18px rgba(0,0,0,.08), 0 18px 48px rgba(0,0,0,.08);
+}
+html.light input[type=time], html.light input[type=date] { color-scheme: light; }
+html.light .bg-fx { opacity: .55; }
+html.light .modal { background: #f7f7fa; }
+html.light.glass .modal { background: rgba(250,250,252,.96); }
+/* textes clairs codés en dur → foncés */
+html.light .ap-chip { color: color-mix(in srgb, var(--ic) 62%, #000); background: color-mix(in srgb, var(--ic) 18%, #fff); }
+html.light .ap-qchip { color: color-mix(in srgb, var(--ic) 55%, #000); background: color-mix(in srgb, var(--ic) 20%, #fff); }
+html.light .ap-cell.today .ap-n { color: #fff; }
+html.light .cv-wd.sel { background: #fff; }
+html.light .q-name { text-shadow: none; }
+html.light .quest .q-check { background: rgba(255,255,255,.7); border-color: rgba(0,0,0,.25); }
+html.light .quest .q-art { opacity: .7; }
+html.light .quest { box-shadow: 0 0 0 1px color-mix(in srgb, var(--stat) 30%, transparent), 0 8px 24px -10px color-mix(in srgb, var(--stat) 45%, transparent); }
+html.light.glass .quests .quest.quest { box-shadow: 0 0 0 1px color-mix(in srgb, var(--stat) 26%, transparent), 0 10px 26px -12px color-mix(in srgb, var(--stat) 50%, transparent), 0 1px 3px rgba(0,0,0,.06); }
+html.light .mood { filter: none; }
+html.light .tb-ind, html.light.glass .tb-ind { background: rgba(0,0,0,.07); }
+html.light .rcard { background: color-mix(in srgb, var(--ic) 22%, #fff) !important; color: #000; }
+html.light .rcard .rc-txt b { color: color-mix(in srgb, var(--ic) 40%, #000); }
+html.light .cv-ck { border-color: rgba(0,0,0,.25); }
+html.light .ap-pill { color: var(--text); }
+html.light.glass body { background: #f2f2f7; }
+html.light.glass .bg-fx { background: radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%), #f2f2f7; opacity: 1; }
+html.light.glass .bg-fx::before, html.light.glass .bg-fx::after { opacity: .25; }
+html.light .toast { background: rgba(255,255,255,.96); color: var(--text); border-color: var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+html.light .journal textarea, html.light .field input, html.light .field textarea { background: rgba(255,255,255,.9); color: var(--text); border-color: var(--line); }
+html.light.glass .journal textarea, html.light.glass .field input, html.light.glass .field textarea { background: var(--fill); }
+html.light .tabbar { background: rgba(255,255,255,.92); border-top-color: var(--line); }
+html.light.glass .tabbar { background: none; }

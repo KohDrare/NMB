@@ -161,7 +161,13 @@ export function Settings({ state, c, update, replace, acct, part }: {
             </button>
           ))}
         </div>
-        <p className="muted small" style={{ marginTop: 8 }}>D’autres styles arriveront.</p>
+        <div className="field" style={{ marginTop: 14 }}><span>Mode</span>
+          <div className="seg three">
+            {([['dark', '🌙 Nuit'], ['light', '☀️ Jour'], ['auto', 'Auto']] as const).map(([k, l]) =>
+              <button key={k} className={(state.mode || 'dark') === k ? 'on' : ''} onClick={() => update(s => ({ ...s, mode: k }))}>{l}</button>)}
+          </div>
+        </div>
+        <p className="muted small" style={{ marginTop: 6 }}>Auto suit le réglage de ton téléphone.</p>
       </Panel>
 
       <Panel label="THÈME">
