@@ -104,3 +104,19 @@ export async function syncPush(state: State) {
   last = sig;
 }
 export const resetPushSig = () => { last = ''; };
+
+/** Minuteurs : une notification unique à la fin (même app fermée), si les notifications sont activées. */
+export async function scheduleOnce(tag: string, at: number, title: string) {
+  try {
+    if (!loadPrefs().on || !pushSupported() || Notification.permission !== 'granted') return;
+    const sub = await currentSub(false); if (!sub) return;
+    await post({ action: 'once', sub: sub.toJSON(), tag, at: new Date(at).toISOString(), title });
+  } catch { /* pas grave : l'app sonne quand même si elle est ouverte */ }
+}
+export async function cancelOnce(tag: string) {
+  try {
+    if (!pushSupported() || Notification.permission !== 'granted') return;
+    const sub = await currentSub(false); if (!sub) return;
+    await post({ action: 'cancel', sub: sub.toJSON(), tag });
+  } catch { /* */ }
+}

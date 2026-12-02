@@ -11,15 +11,22 @@ import { Panel } from '../components/ui';
 import type { Who } from '../lib/account';
 import type { SyncState } from '../lib/store';
 import { Settings } from './Settings';
+import { Breath, Pomodoro, Starter, UrgeSurf } from '../components/Tools';
 import { Agenda } from './Agenda';
 
 /* Rise : une page d'accueil claire, puis on entre dans une rubrique (comme Réglages sur iPhone). */
-type Sub = RisePart | 'mesquetes' | 'objectifs' | 'goals' | 'revision' | 'chain' | 'mode' | 'map' | 'addiction';
+type Sub = RisePart | 'mesquetes' | 'objectifs' | 'goals' | 'revision' | 'chain' | 'mode' | 'map' | 'addiction' | 'pomodoro' | 'urge' | 'breath' | 'starter';
 interface Row { k: Sub; icon: string; color: string; title: string; sub: string }
 const GROUPS: { title: string; rows: Row[] }[] = [
   { title: 'Mon programme', rows: [
     { k: 'mesquetes', icon: '⚔️', color: '#0a84ff', title: 'Mes quêtes', sub: 'Ajoute, modifie ou retire tes quêtes' },
     { k: 'objectifs', icon: '🎯', color: '#ff9f0a', title: 'Objectifs', sub: 'Ce que tu vises, avec une date' },
+  ] },
+  { title: 'Outils', rows: [
+    { k: 'pomodoro', icon: '⏱️', color: '#ff453a', title: 'Pomodoro', sub: 'Des sessions de focus avec des pauses' },
+    { k: 'urge', icon: '🌊', color: '#64d2ff', title: 'Surfer l’envie', sub: 'Laisser passer une envie de fumer, de scroller…' },
+    { k: 'breath', icon: '🫁', color: '#30d158', title: 'Respiration', sub: 'Se calmer en 1 minute' },
+    { k: 'starter', icon: '🚀', color: '#ff9f0a', title: 'Juste 2 minutes', sub: 'Démarrer quand tu n’as pas envie, douche froide…' },
   ] },
   { title: 'Quand ça coince', rows: [
     { k: 'aide', icon: '🆘', color: '#ff453a', title: 'J’ai besoin d’aide maintenant', sub: 'Peur, échec, colère, pas de motivation… un réflexe tout de suite' },
@@ -64,6 +71,10 @@ export function RiseHub(p: { state: State; c: Computed; update: (fn: (s: State) 
         {sub === 'mode' && <ModeEmploi />}
         {sub === 'map' && <HabitMap />}
         {sub === 'addiction' && <Addiction />}
+        {sub === 'pomodoro' && <Pomodoro state={state} c={c} update={update} />}
+        {sub === 'urge' && <UrgeSurf c={c} />}
+        {sub === 'breath' && <Breath />}
+        {sub === 'starter' && <Starter c={c} />}
       </div>
     );
   }
@@ -94,6 +105,11 @@ export function RiseHub(p: { state: State; c: Computed; update: (fn: (s: State) 
         <span className="rh-txt"><b>J’ai besoin d’aide maintenant</b></span>
         <span className="rh-go">›</span>
       </button>
+
+      <h2 className="rsec">Outils</h2>
+      <div className="rgrid">
+        <Tile k="pomodoro" /><Tile k="urge" /><Tile k="breath" /><Tile k="starter" />
+      </div>
 
       <div className="parole-day daily" style={{ ['--mc' as string]: daily.m.color }}>
         <small className="q-kind">Citation du jour</small>
