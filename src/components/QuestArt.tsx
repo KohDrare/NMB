@@ -1,5 +1,10 @@
 import type React from 'react';
 import type { Quest, StatKey } from '../lib/types';
+import { sketchUrl } from '../lib/sketchIcons';
+
+/* style d'interface courant (réglé par App à chaque rendu) : le thème Cahier remplace les icônes par des dessins au crayon */
+let UI = '';
+export const setArtUi = (u: string) => { UI = u; };
 
 /* =====================================================================
    Petites illustrations façon manga pour les cartes de quêtes :
@@ -54,6 +59,7 @@ export function viceBlip(q: Quest): string | undefined { const u = questIcon(q, 
 
 export function questIcon(q: Quest, vice = false): string | undefined {
   const k = q.libKey && ICONS[`../quest-icons/${q.libKey}.webp`] ? q.libKey : (() => { const g = guess(q); return g === BY_STAT[q.stat] && !q.libKey ? STAT_KEY[q.stat] : BY_SCENE_KEY[g]; })();
+  if (UI === 'cahier') { const sk = sketchUrl(k); if (sk) return sk; }
   return (vice && VICE_ICONS[`../quest-icons-vice/${k}.webp`]) || ICONS[`../quest-icons/${k}.webp`];
 }
 

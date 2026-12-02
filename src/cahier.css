@@ -228,3 +228,8 @@ html.glass.cahier {
   /* Stats : les mois au crayon */
   & .qh-months { color: var(--pencil) !important; font-family: var(--hand) !important; font-size: 12px; }
 }
+
+/* icônes dessinées : pas d'effet 3D ni de filtre, juste le trait */
+html.glass.cahier img[src^="data:image/svg+xml"] { filter: none !important; mix-blend-mode: multiply; }
+html.glass.cahier:not(.light) img[src^="data:image/svg+xml"] { filter: invert(.9) !important; mix-blend-mode: screen; }
+html.glass.cahier .q-ill { background: none !important; box-shadow: none !important; border: 0 !important; }

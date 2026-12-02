@@ -13,6 +13,7 @@ import { Calendrier } from './screens/Calendrier';
 import { RiseHub } from './screens/RiseHub';
 import { Profile } from './screens/Profile';
 import { ArcSpace } from './components/ArcSpace';
+import { setArtUi } from './components/QuestArt';
 import { RankBadge } from './components/ui';
 
 type Tab = 'today' | 'calendrier' | 'code' | 'arc' | 'profil';
@@ -113,6 +114,7 @@ export default function App() {
   }, [state, c, uid, handle]);
   const ui = state.ui || 'glass';        // Liquid Glass par défaut
   const glass = ui !== 'pixel';
+  setArtUi(ui);
   useEffect(() => setUiStyle(ui), [ui]);
   // musique de fond : seulement en style Vice
   useEffect(() => { setMusic(ui === 'vice' && !!state.music?.on, state.music?.track); }, [ui, state.music?.on, state.music?.track]);
