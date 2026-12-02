@@ -47,6 +47,8 @@ const STAT_KEY: Record<StatKey, string> = { force: 'seance', vitalite: 'eau', fo
 /* mêmes icônes en version néon coucher de soleil, pour le style Vice */
 const VICE_ICONS = import.meta.glob('../quest-icons-vice/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
+const VICE_SET = new Set(Object.values(VICE_ICONS));
+
 export function questIcon(q: Quest, vice = false): string | undefined {
   const k = q.libKey && ICONS[`../quest-icons/${q.libKey}.webp`] ? q.libKey : (() => { const g = guess(q); return g === BY_STAT[q.stat] && !q.libKey ? STAT_KEY[q.stat] : BY_SCENE_KEY[g]; })();
   return (vice && VICE_ICONS[`../quest-icons-vice/${k}.webp`]) || ICONS[`../quest-icons/${k}.webp`];
@@ -55,6 +57,11 @@ export function questIcon(q: Quest, vice = false): string | undefined {
 export function QuestArt({ q, onClick, vice }: { q: Quest; onClick?: (e: React.MouseEvent) => void; vice?: boolean }) {
   const src = questIcon(q, vice);
   if (!src) return null;
+  // Vice : tuile façon icône de carte de jeu, remplie de la couleur de l'attribut
+  if (vice && VICE_SET.has(src)) return (
+    <button className="q-ill q-blip" onClick={onClick} aria-label="Guide de la quête"
+      style={{ WebkitMaskImage: `url(${src})`, maskImage: `url(${src})`, backgroundImage: `url(${src})` }} />
+  );
   return (
     <button className="q-ill" onClick={onClick} aria-label="Guide de la quête">
       <img src={src} alt="" draggable={false} />

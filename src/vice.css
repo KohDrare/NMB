@@ -96,6 +96,11 @@ html.glass.vice {
   & .q-ill { width: 70px; height: 70px; }
   & .q-ill img { filter: none; }
   & .quest.done .q-ill img { filter: grayscale(.7); opacity: .45; }
+  /* icônes façon carte du jeu : bordure et picto sombres, fond = couleur de l'attribut */
+  & .q-blip { width: 62px; height: 62px; background-color: color-mix(in srgb, var(--stat) 88%, #fff);
+    background-size: contain; background-repeat: no-repeat; background-position: center; background-blend-mode: multiply;
+    -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
+  & .quest.done .q-blip { filter: grayscale(.9) brightness(.8); opacity: .5; }
 
   /* ---------- HUD (haut de Day) ---------- */
   & .pill { background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0 2px;
