@@ -11,6 +11,9 @@ import { OBJECTIVES, OBJ, TIERS, influence } from '../lib/objectives';
 import { LIB } from '../lib/library';
 import { questFromLib } from '../lib/program';
 import { buzz, uid } from '../lib/store';
+import { dayMinute } from '../lib/game';
+import { isAllDay, questKind } from '../lib/focus';
+import { questIcon } from '../components/QuestArt';
 import { Chip, Modal, Panel, RankBadge } from '../components/ui';
 
 const MONTHS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
@@ -51,7 +54,8 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
   const fileRef = useRef<HTMLInputElement>(null);
   const [guide, setGuide] = useState<Quest | null>(null);
   const [msg, setMsg] = useState('');
-  const [view, setView] = useState<'jour' | 'mois'>('mois');
+  const [view, setView] = useState<'semaine' | 'jour' | 'mois'>('semaine');
+  const [monthOpen, setMonthOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   /* Zoom du mois au pincement (0 = compact, 1 = détaillé).
      Pour que ce soit fluide, on ne re-dessine pas React pendant le geste :
@@ -192,6 +196,20 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     const r = evalDay(state, d);
     return r.scheduled ? (r.perfect ? 'perfect' : r.held ? 'held' : r.done ? 'partial' : d < c.today ? 'missed' : '') : '';
   };
+  /* ---- Fils de la journée : quêtes et rendez-vous dans l'ordre, sans les règles « à tenir » ---- */
+  type TItem = Item & { m: number; hold?: boolean; allDay?: boolean; prio?: boolean };
+  const threadOf = (d: string): TItem[] => itemsOn(d).filter(it => it.kind !== 'obj').map(it => {
+    const q = it.q;
+    const m = q ? dayMinute(q) : it.time ? toMin(it.time) : 660;
+    return { ...it, m, hold: !!q && questKind(q) === 'hold', allDay: !!q && isAllDay(q), prio: !!q?.libKey && (state.profile.focus || []).includes(q.libKey) };
+  }).sort((a, b) => a.m - b.m);
+  const pillH = (it: TItem) => Math.round(Math.max(34, Math.min(104, 22 + (it.min || 15) * 0.8)));
+  const pillIcon = (it: TItem) => {
+    const src = it.q ? questIcon(it.q) : undefined;
+    return src ? <img src={src} alt="" draggable={false} /> : <span>{it.icon}</span>;
+  };
+  const PH_COL = ['#64d2ff', '#30d158', '#ff9f0a', '#bf5af2', '#ffd60a'];
+  const openDay = (d: string) => { goDay(d); setView('jour'); scrollTo(0, 0); buzz(6); };
   const weekStart = addDays(sel, -((weekday(sel) + 6) % 7));
   const week = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const selD = fromKey(sel);
@@ -207,45 +225,81 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
       {/* ---- Barre du haut, façon Calendrier d'Apple ---- */}
       <div className="ap-bar">
         {view === 'jour'
-          ? <button className="ap-pill" onClick={() => { setView('mois'); scrollTo(0, 0); }}>‹ {MONTHS[selD.getMonth()]}</button>
-          : <span className="ap-pill ap-arrows"><button aria-label="Mois précédent" onClick={() => shift(-1)}>‹</button><button aria-label="Mois suivant" onClick={() => shift(1)}>›</button></span>}
+          ? <button className="ap-pill" onClick={() => { setView('semaine'); scrollTo(0, 0); }}>‹ Semaine</button>
+          : <span className="ap-pill ap-arrows"><button aria-label="Semaine précédente" onClick={() => goDay(addDays(sel, -7))}>‹</button><button aria-label="Semaine suivante" onClick={() => goDay(addDays(sel, 7))}>›</button></span>}
         <span className="ap-pill ap-actions">
-          {(sel !== c.today || month.y !== fromKey(c.today).getFullYear() || month.m !== fromKey(c.today).getMonth()) && <button className="ap-txt" onClick={() => goDay(c.today)}>Aujourd’hui</button>}
+          {sel !== c.today && <button className="ap-txt" onClick={() => goDay(c.today)}>Aujourd’hui</button>}
+          <button aria-label="Mois" onClick={() => setMonthOpen(true)}>▦</button>
           <button aria-label="Ajouter" onClick={() => setAddOpen(true)}>＋</button>
         </span>
       </div>
 
-      {view === 'mois' && <>
-        <h1 className="ap-title">{MONTHS[month.m]}{month.y !== fromKey(c.today).getFullYear() ? ` ${month.y}` : ''}</h1>
-        <div className="ap-wd">{WD.map((w, i) => <span key={i}>{w}</span>)}</div>
-        <div className="ap-grid" ref={gridRef} style={{ ['--z' as string]: String(zoomRef.current) }}>
-          {cells.map((d, i) => {
-            if (!d) return <span key={i} className="ap-cell empty" />;
-            const all = itemsOn(d);
-            const its = all.filter(x => x.kind !== 'quest');
-            const qs = all.filter(x => x.kind === 'quest');
-            const st = dayState(d);
-            const wk = weekday(d) === 0 || weekday(d) === 6;
-            return (
-              <button key={i} className={`ap-cell ${wk ? 'we' : ''} ${d === c.today ? 'today' : ''} ${d === sel ? 'sel' : ''}`} onClick={() => { setSel(d); setView('jour'); scrollTo(0, 0); }}>
-                <span className="ap-n">{fromKey(d).getDate()}</span>
-                {st && <i className={`ap-dot ${st}`} />}
-                {qs.length > 0 && <span className="ap-qdots">{qs.map(x => <i key={x.key} className={x.state} style={{ ['--ic' as string]: x.color }} />)}</span>}
-                <span className="ap-chips">
-                  {its.map(x => <span key={x.key} className={`ap-chip k-${x.kind}`} style={{ ['--ic' as string]: x.color, ['--cl' as string]: String(Math.max(1, Math.min(4, Math.round((x.min || 60) / 45)))) }}><span>{x.title}</span>{x.time && <em>{x.time}</em>}</span>)}
-                  {qs.length > 0 && <span className="ap-qchips">{qs.map(x => <span key={x.key} className={`ap-qchip ${x.state || ''}`} style={{ ['--ic' as string]: x.color }}>{x.state === 'ok' ? '✓ ' : ''}{x.title}</span>)}</span>}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </>}
+
+      {view === 'semaine' && (() => {
+        const ph = (d: string) => { const off = diffDays(state.arc.start, d); return off < 0 || d > arcEnd ? -1 : phaseOf(off, state.arc.length); };
+        const bands: { p: number; s: number; e: number }[] = [];
+        week.forEach((d, i) => { const p = ph(d); const last = bands[bands.length - 1]; if (p < 0) return; if (last && last.p === p && last.e === i) last.e = i + 1; else bands.push({ p, s: i, e: i + 1 }); });
+        const objs = state.objectives.filter(o => !o.done && o.date >= week[0] && o.date >= c.today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 2);
+        return (
+          <div className="tw">
+            <h1 className="ap-title">{MONTHS[fromKey(week[3]).getMonth()]}</h1>
+            <div className="tw-grid tw-head">
+              {week.map(d => (
+                <button key={d} className={`tw-d ${d === c.today ? 'today' : ''} ${dayState(d)}`} onClick={() => openDay(d)}>
+                  <small>{WD_LETTER[weekday(d)]}</small><b>{fromKey(d).getDate()}</b>
+                </button>
+              ))}
+            </div>
+            {(bands.length > 0 || objs.length > 0) && (
+              <div className="tw-grid tw-bands">
+                {bands.map(b => <span key={'p' + b.s} className="tw-band" style={{ gridColumn: `${b.s + 1} / ${b.e + 1}`, ['--bc' as string]: PH_COL[b.p] }}>{PHASES[b.p].name}</span>)}
+                {objs.map(o => {
+                  const from = Math.max(0, week.indexOf(c.today) >= 0 ? week.indexOf(c.today) : 0);
+                  const endIdx = week.indexOf(o.date);
+                  const to = endIdx >= 0 ? endIdx + 1 : 7;
+                  return <button key={o.id} className={`tw-band obj ${endIdx < 0 ? 'open' : ''}`} onClick={() => setObEdit(o)}
+                    style={{ gridColumn: `${from + 1} / ${Math.max(from + 1, to) + (to === from ? 1 : 0)}`, ['--bc' as string]: STATS[o.stat || 'discipline'].color }}>🎯 {o.title}</button>;
+                })}
+              </div>
+            )}
+            <div className="tw-grid tw-cols">
+              {week.map(d => {
+                const its = threadOf(d);
+                const pills = its.filter(it => !it.hold);
+                const holds = its.filter(it => it.hold);
+                const inArcD = d >= state.arc.start && d <= arcEnd;
+                const nextKey = d === c.today ? pills.find(it => it.kind === 'quest' && it.state === 'todo' && !it.allDay)?.key : undefined;
+                return (
+                  <div key={d} role="button" tabIndex={0} className={`tw-col ${d === c.today ? 'today' : ''} ${d > c.today ? 'future' : ''}`} onClick={() => openDay(d)}>
+                    {pills.map(it => (
+                      <span key={it.key} className={`tw-pill k-${it.kind} ${it.state || ''} ${it.key === nextKey ? 'next' : ''} ${it.prio ? 'prio' : ''} ${it.allDay ? 'allday' : ''}`}
+                        style={{ ['--ic' as string]: it.color, height: it.allDay ? 34 : pillH(it) }} title={it.title}>{pillIcon(it)}</span>
+                    ))}
+                    {pills.length === 0 && inArcD && <span className="tw-pill rest">💤</span>}
+                    {holds.length > 0 && <span className={`tw-hold ${holds.every(h => h.state === 'ok') ? 'ok' : ''}`}>🛡 {holds.filter(h => h.state === 'ok').length}/{holds.length}</span>}
+                  </div>
+                );
+              })}
+            </div>
+            <p className="tw-legend"><i className="ok" /> faite <i className="todo" /> à faire <i className="miss" /> ratée</p>
+          </div>
+        );
+      })()}
 
       {view === 'jour' && (() => {
-        const items = itemsOn(sel);
-        const used = SLOTS.filter(sl => items.some(i => i.slot === sl.k));
+        const its = threadOf(sel);
+        const holds = its.filter(it => it.hold);
+        const rest = its.filter(it => !it.hold);
+        const groups = [
+          { k: 'matin', label: 'Matin', items: rest.filter(it => !it.allDay && it.m < 720) },
+          { k: 'jour', label: 'Journée', items: rest.filter(it => !it.allDay && it.m >= 720 && it.m < 1080) },
+          { k: 'soir', label: 'Soir', items: rest.filter(it => !it.allDay && it.m >= 1080) },
+          { k: 'all', label: 'Toute la journée', items: rest.filter(it => it.allDay) },
+        ].filter(g => g.items.length);
+        const canCheck = sel <= c.today && sel >= state.arc.start;
+        const r = evalDay(state, sel);
         return (
-          <div className="cv-dayview">
+          <div className="cv-dayview td">
             <h1 className="ap-title">{cap(DAY_LONG[selD.getDay()])} {selD.getDate()}</h1>
             <div className="cv-week">
               {week.map(d => (
@@ -254,24 +308,67 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
                 </button>
               ))}
             </div>
-            {used.length === 0 && <p className="ap-empty">Rien de prévu.</p>}
-            {used.map(sl => (
-              <section key={sl.k} className={`cv-slot s-${sl.k}`}>
-                <h3 className="ap-slot-h">{sl.label}</h3>
-                {items.filter(i => i.slot === sl.k).map(it => (
-                  <div role="button" tabIndex={0} key={it.key} className={`cv-item k-${it.kind} ${it.state || ''} ${it.onClick ? '' : 'static'}`} style={{ ['--ic' as string]: it.color, minHeight: blockH(it.min) }} onClick={it.onClick}>
-                    <span className="cv-ic">{it.icon}</span>
-                    <span className="cv-tx"><b>{it.title}</b><small>{[it.time, it.min ? (it.min >= 60 ? `${Math.floor(it.min / 60)} h${it.min % 60 ? ` ${it.min % 60}` : ''}` : `${it.min} min`) : ''].filter(Boolean).join(', ')}</small></span>
-                    {it.kind === 'quest' && it.q && (sel <= c.today
-                      ? <button className={`cv-ck ${it.state}`} aria-label={it.state === 'ok' ? 'Décocher' : 'Valider'} onClick={e => { e.stopPropagation(); toggleQuest(it.q!, sel); }}>{it.state === 'ok' ? '✓' : ''}</button>
-                      : <span className="cv-ck future" />)}
-                  </div>
+            {r.scheduled > 0 && <div className="td-prog"><span><b>{r.done}</b> / {r.scheduled} quêtes</span><span className="soc-bar big"><i style={{ width: `${(r.done / r.scheduled) * 100}%` }} /></span></div>}
+            {holds.length > 0 && (
+              <div className="td-holds">
+                <small>🛡 À tenir</small>
+                {holds.map(it => (
+                  <button key={it.key} className={`td-hold ${it.state || ''}`} style={{ ['--ic' as string]: it.color }} onClick={() => canCheck && it.q && toggleQuest(it.q, sel)}>
+                    {it.state === 'ok' ? '✓ ' : ''}{it.title}
+                  </button>
                 ))}
+              </div>
+            )}
+            {groups.length === 0 && holds.length === 0 && <p className="ap-empty">💤 Rien de prévu. Jour de repos.</p>}
+            {groups.map(g => (
+              <section key={g.k} className="td-sec">
+                <h3 className="ap-slot-h">{g.label}</h3>
+                <div className="td-thread">
+                  {g.items.map(it => (
+                    <div key={it.key} className={`td-row ${it.state || ''} ${it.prio ? 'prio' : ''}`} style={{ ['--ic' as string]: it.color }}>
+                      <span className={`tw-pill k-${it.kind} ${it.state || ''}`} style={{ height: Math.max(44, pillH(it) * .8) }}>{pillIcon(it)}</span>
+                      <div role="button" tabIndex={0} className="td-card" onClick={it.onClick}>
+                        <b>{it.title}</b>
+                        <small>{[it.time, it.sub && it.kind !== 'quest' ? '' : it.sub, it.prio ? '★ ta racine' : ''].filter(Boolean).join(' · ')}</small>
+                      </div>
+                      {it.kind === 'quest' && it.q && (canCheck
+                        ? <button className={`cv-ck ${it.state}`} aria-label={it.state === 'ok' ? 'Décocher' : 'Valider'} onClick={() => toggleQuest(it.q!, sel)}>{it.state === 'ok' ? '✓' : ''}</button>
+                        : <span className="cv-ck future" />)}
+                    </div>
+                  ))}
+                </div>
               </section>
             ))}
           </div>
         );
       })()}
+
+      {monthOpen && (
+        <div className="tm-back" onClick={() => setMonthOpen(false)}>
+          <div className="tm-sheet" onClick={e => e.stopPropagation()}>
+            <span className="tm-grab" />
+            <div className="tm-top">
+              <b>{MONTHS[month.m]} <em>{month.y}</em></b>
+              <span><button aria-label="Mois précédent" onClick={() => shift(-1)}>‹</button><button aria-label="Mois suivant" onClick={() => shift(1)}>›</button></span>
+            </div>
+            <div className="tm-wd">{WD.map((w, i) => <span key={i}>{w}</span>)}</div>
+            <div className="tm-grid">
+              {cells.map((d, i) => {
+                if (!d) return <span key={i} />;
+                const its = threadOf(d).filter(it => it.kind === 'quest');
+                const st = dayState(d);
+                return (
+                  <button key={i} className={`tm-cell ${d === c.today ? 'today' : ''} ${st}`} onClick={() => { setMonthOpen(false); openDay(d); }}>
+                    <b>{fromKey(d).getDate()}</b>
+                    <span className="tm-dots">{its.slice(0, 6).map(it => <i key={it.key} className={it.state} style={{ ['--ic' as string]: it.color }} />)}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="tw-legend"><i className="gold" /> journée parfaite</p>
+          </div>
+        </div>
+      )}
 
       {addOpen && (
         <Modal open onClose={() => setAddOpen(false)} title="AJOUTER">
