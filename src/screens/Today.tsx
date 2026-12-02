@@ -6,7 +6,7 @@ import type { Quest, State } from '../lib/types';
 import type { Computed } from '../lib/game';
 import { MILESTONES, RANK_XP, STATS, changesOn, evalDay, isDone, nextUnlock, questsForDay, systemMessage } from '../lib/game';
 import { PHASES, phaseOf } from '../lib/program';
-import { paroleOfDay } from '../lib/code';
+import { citationOfDate } from '../lib/code';
 import { addDays, prettyDate } from '../lib/dates';
 import { buzz } from '../lib/store';
 import { Bar, Panel, RankBadge, Ring } from '../components/ui';
@@ -40,13 +40,12 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
   const quests = questsForDay(state, day);
   const log = state.log[day] || {};
   const res = evalDay(state, day);
-  const msg = systemMessage(state, c);
   const nextMs = Object.keys(MILESTONES).map(Number).find(n => n > c.arcDay);
   const journal = state.journal[day] || {};
   const ch = changesOn(state, day);
   const nu = nextUnlock(state, day);
   const phase = phaseOf(Math.max(0, c.arcDay - 1), state.arc.length);
-  const parole = paroleOfDay(c.arcDay * 7 + 3);
+  const parole = citationOfDate(c.today);
 
   const setVal = (q: Quest, v: number, el?: HTMLElement) => {
     const before = isDone(q, log[q.id]);
@@ -87,7 +86,6 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
           <div className="pill"><span className="flame">🔥</span><b>{c.streak}</b></div>
           <div className="pill lvl"><small>NIV.</small><b>{c.level}</b></div>
           <RankBadge rank={c.rank} />
-          <button className="icon-btn gear" onClick={onSettings} aria-label="Réglages">⚙</button>
         </div>
       </div>
 
@@ -124,11 +122,6 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
           </div>
         ) : null;
       })()}
-
-      {/* ---- Message système ---- */}
-      <Panel label={msg.title} className={`sys sys-${msg.tone}`}>
-        <p className="sys-text">{msg.text}</p>
-      </Panel>
 
       {ch.unlocked.length > 0 && (
         <Panel label="NOUVELLE QUÊTE DÉBLOQUÉE" className="unlock">
@@ -241,8 +234,9 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
       })()}
 
       <div className="mantra-card" style={{ ['--mc' as string]: parole.m.color }} onClick={onCode}>
-        <small className="mono">PAROLE DU JOUR · {parole.m.name.toUpperCase()}</small>
+        <small className="mono">CITATION DU JOUR · {parole.m.name.toUpperCase()}</small>
         <p>« {parole.text} »</p>
+        <span className="mc-more">Plus de paroles dans Rise ›</span>
       </div>
 
       {/* ---- Journal ---- */}

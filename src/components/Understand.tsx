@@ -37,7 +37,7 @@ function cascade(sel: string): { edges: Edge[]; down: Set<string>; up: Set<strin
   return { edges, down, up, chains };
 }
 
-function HabitMap() {
+export function HabitMap() {
   const [sel, setSel] = useState<string>('nophone');
   const box = useRef<HTMLDivElement>(null);
   const [lines, setLines] = useState<{ x1: number; y1: number; x2: number; y2: number; kind: 'out' | 'in'; level: 1 | 2 }[]>([]);
@@ -117,7 +117,7 @@ const SELF_TEST = [
   'Je le cache ou je minimise quand on m’en parle.',
 ];
 
-function Addiction() {
+export function Addiction() {
   const [checks, setChecks] = useState<number[]>([]);
   const n = checks.length;
   const verdict = n <= 2 ? { t: 'Plutôt sous contrôle. Reste attentif aux moments où ça déborde.', c: 'var(--good)' }

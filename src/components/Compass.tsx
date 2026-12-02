@@ -9,7 +9,7 @@ import { WhyCards } from './WhyCards';
 
 /* « Boussole » : se rappeler pourquoi on fait les choses, et des techniques pour avancer. */
 
-function GreatGoals({ state }: { state: State }) {
+export function GreatGoals({ state }: { state: State }) {
   const [open, setOpen] = useState<string | null>(null);
   const active = state.quests.filter(q => !q.archived);
   return (
@@ -37,7 +37,7 @@ function GreatGoals({ state }: { state: State }) {
   );
 }
 
-function Revision({ state }: { state: State }) {
+export function Revision({ state }: { state: State }) {
   const [seed, setSeed] = useState(0);
   const cards = useMemo(() => {
     const all: (WhyCard & { color: string })[] = [];
@@ -54,7 +54,7 @@ function Revision({ state }: { state: State }) {
   );
 }
 
-function ModeEmploi() {
+export function ModeEmploi() {
   const [open, setOpen] = useState<number>(1);
   return (
     <div className="mode">
@@ -77,7 +77,7 @@ function ModeEmploi() {
   );
 }
 
-function WhyChainTool({ state, update }: { state: State; update: (fn: (s: State) => State) => void }) {
+export function WhyChainTool({ state, update }: { state: State; update: (fn: (s: State) => State) => void }) {
   const [topic, setTopic] = useState('');
   const [steps, setSteps] = useState<string[]>([]);
   const [cur, setCur] = useState('');

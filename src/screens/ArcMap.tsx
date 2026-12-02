@@ -6,7 +6,7 @@ import { MILESTONES, RANK_XP, evalDay, isDone, questsForDay } from '../lib/game'
 import { addDays, prettyDate } from '../lib/dates';
 import { Modal, Panel } from '../components/ui';
 
-export function ArcMap({ state, c }: { state: State; c: Computed }) {
+export function ArcMap({ state, c , embedded }: { embedded?: boolean;  state: State; c: Computed }) {
   const [sel, setSel] = useState<string | null>(null);
   const [guide, setGuide] = useState<Quest | null>(null);
   const L = state.arc.length;
@@ -34,8 +34,8 @@ export function ArcMap({ state, c }: { state: State; c: Computed }) {
 
   return (
     <div className="screen">
-      <h1 className="screen-title">{state.arc.name} <em>· {L} jours</em></h1>
-      <p className="muted">Commencé le {prettyDate(state.arc.start)}</p>
+      {!embedded && <h1 className="screen-title">{state.arc.name} <em>· {L} jours</em></h1>}
+      <p className="muted">{embedded ? `${state.arc.name} · ${L} jours · c` : 'C'}ommencé le {prettyDate(state.arc.start)}</p>
 
       <div className="kpis">
         <div className="kpi"><b>{held}</b><small>jours tenus</small></div>

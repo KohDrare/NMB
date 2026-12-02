@@ -95,6 +95,17 @@ export interface State {
   calendars?: import('./icsimport').ImportedCal[];   // calendriers importés (Apple)
   whyChains?: WhyChain[];           // chaînes des pourquoi
   ui?: 'pixel' | 'glass';           // style de l'interface
+  space?: ArcSpace;                 // page Arc (ex Spring Fucking Arc)
 }
 
 export interface WhyChain { id: string; date: string; topic: string; steps: string[]; root?: string }
+
+/* Page Arc : une période de ta vie, ses domaines en bulles, le temps qui passe. */
+export interface ArcBubble { id: string; label: string; notes: string; importance: 'low' | 'mid' | 'high' }
+export interface ArcSpace {
+  title: string; above: string; below: string;
+  start: string; end: string;               // dates AAAA-MM-JJ (fin exclue, comme sur le site)
+  palette: string;                          // 'app' ou mauve, bleu, rose, vert, rouge, orange, or
+  bubbles: ArcBubble[];
+  view?: 'bulles' | 'temps'; gran?: 'jour' | 'semaine' | 'mois';
+}

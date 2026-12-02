@@ -19,7 +19,8 @@ const daysLabel = (d: number[]) => d.length === 7 ? 'Tous les jours'
   : [1, 2, 3, 4, 5].every(x => d.includes(x)) && d.length === 5 ? 'En semaine'
   : [1, 2, 3, 4, 5, 6, 0].filter(x => d.includes(x)).map(x => DAY_SHORT[x]).join(' · ');
 
-export function Settings({ state, c, update, replace, acct }: {
+export function Settings({ state, c, update, replace, acct, part }: {
+  part?: 'quetes' | 'profil';
   state: State; c: Computed; acct: { user: Who; sync: SyncState };
   update: (fn: (s: State) => State) => void;
   replace: (s: State) => void;
@@ -87,8 +88,9 @@ export function Settings({ state, c, update, replace, acct }: {
 
   return (
     <div className="screen">
-      <h1 className="screen-title">Réglages</h1>
-      <AccountPanel user={acct.user} sync={acct.sync} />
+      {!part && <h1 className="screen-title">Réglages</h1>}
+      {part !== 'quetes' && <AccountPanel user={acct.user} sync={acct.sync} />}
+      {part !== 'profil' && <>
 
       <Panel label="QUÊTES" right={<span className="mono small">{active.length}</span>}>
         <div className="qlist">
@@ -122,13 +124,15 @@ export function Settings({ state, c, update, replace, acct }: {
       </Panel>
 
       <Panel label="MON PROGRAMME">
-        <p className="muted small">Phase {phaseOf(Math.max(0, off), state.arc.length) + 1} · {PHASES[phaseOf(Math.max(0, off), state.arc.length)].name}. Intensité : {state.profile.intensity}. Le détail est dans Statut → Ma fiche joueur.</p>
+        <p className="muted small">Phase {phaseOf(Math.max(0, off), state.arc.length) + 1} · {PHASES[phaseOf(Math.max(0, off), state.arc.length)].name}. Intensité : {state.profile.intensity}. Le détail est dans Moi → Ma fiche joueur.</p>
         <div className="row-btns" style={{ marginTop: 10 }}>
           <button className="btn ghost" onClick={() => setBuilder(true)}>🛠️ Construire moi-même</button>
           <button className="btn ghost" onClick={() => setRedo(true)}>Refaire le questionnaire</button>
         </div>
       </Panel>
 
+      </>}
+      {part !== 'quetes' && <>
       <Panel label="PROFIL">
         <label className="field"><span>Nom</span>
           <input value={state.profile.name} onChange={e => update(s => ({ ...s, profile: { ...s.profile, name: e.target.value } }))} maxLength={20} />
@@ -199,7 +203,8 @@ export function Settings({ state, c, update, replace, acct }: {
         {info && <p className="mono" style={{ marginTop: 10, color: 'var(--accent)' }}>{info}</p>}
       </Panel>
 
-      <p className="muted small center foot">NMB v0.2 · fait maison</p>
+      </>}
+      {part !== 'quetes' && <p className="muted small center foot">NMB v0.2 · fait maison</p>}
 
       {builder && !editing && <ProgramBuilder state={state} update={update} onClose={() => setBuilder(false)} onCustom={() => setEditing({})} />}
       {editing && <QuestEditor quest={editing} onClose={() => setEditing(null)} onSave={save} onArchive={editing.id ? () => archive(editing.id!) : undefined} />}

@@ -31,7 +31,7 @@ function Radar({ values }: { values: Record<string, number> }) {
   );
 }
 
-export function Status({ state, c, onSettings }: { state: State; c: Computed; onSettings: () => void }) {
+export function Status({ state, c, onSettings , embedded }: { embedded?: boolean;  state: State; c: Computed; onSettings: () => void }) {
   const ins = insights(state, c);
   const unlocked = new Set(ACHIEVEMENTS.filter(a => a.test(state, c)).map(a => a.id));
   const active = state.quests.filter(q => !q.archived && (!q.stages || q.stages[0].from <= c.arcDay - 1));
@@ -41,10 +41,10 @@ export function Status({ state, c, onSettings }: { state: State; c: Computed; on
 
   return (
     <div className="screen">
-      <div className="status-top"><h1 className="screen-title">Statut</h1><button className="icon-btn gear" onClick={onSettings}>⚙</button></div>
+      {!embedded && <div className="status-top"><h1 className="screen-title">Statut</h1><button className="icon-btn gear" onClick={onSettings}>⚙</button></div>}
       <button className="sheet-btn" onClick={() => setSheet(true)}><span>📋</span><div><b>Ma fiche joueur</b><small>Pourquoi ton programme est comme ça</small></div><span className="chev">›</span></button>
       {sheet && <div className="modal-back" onClick={() => setSheet(false)}><div className="modal" onClick={e => e.stopPropagation()}><header className="modal-head"><span>FICHE JOUEUR</span><button className="icon-btn" onClick={() => setSheet(false)}>✕</button></header><ProfileSheet profile={state.profile} quests={state.quests} length={state.arc.length} /></div></div>}
-      <Panel label="FENÊTRE DE STATUT" className="status-win">
+      {!embedded && <Panel label="FENÊTRE DE STATUT" className="status-win">
         <div className="sw-top">
           <div>
             <div className="sw-k">NOM</div>
@@ -66,7 +66,7 @@ export function Status({ state, c, onSettings }: { state: State; c: Computed; on
           <div className="sw-xp-t mono"><span>{c.into} / {c.need} XP</span><span>Total {c.totalXp}</span></div>
         </div>
         {state.profile.why && <blockquote className="why">« {state.profile.why} »</blockquote>}
-      </Panel>
+      </Panel>}
 
       <Panel label="ATTRIBUTS">
         <Radar values={c.stats} />

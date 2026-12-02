@@ -339,3 +339,24 @@ export function paroleOfDay(seed: number): { text: string; m: Master } {
   const all = MASTERS.flatMap(m => m.paroles.map(text => ({ text, m })));
   return all[((seed % all.length) + all.length) % all.length];
 }
+
+const ALL_PAROLES = () => MASTERS.flatMap(m => m.paroles.map(text => ({ text, m })));
+function hashStr(s: string) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+/* Citation du jour : la même toute la journée, elle change à minuit. */
+export function citationOfDate(dayKey: string): { text: string; m: Master } {
+  const all = ALL_PAROLES();
+  return all[hashStr('nmb' + dayKey) % all.length];
+}
+
+/* Une parole au hasard, différente de la citation du jour et de la dernière montrée. */
+export function randomParole(dayKey: string, avoid?: string): { text: string; m: Master } {
+  const all = ALL_PAROLES();
+  const day = citationOfDate(dayKey).text;
+  let last = '';
+  try { last = sessionStorage.getItem('nmb.lastParole') || ''; } catch { /* */ }
+  const pool = all.filter(p => p.text !== day && p.text !== last && p.text !== avoid);
+  const pick = pool[Math.floor(Math.random() * pool.length)] || all[0];
+  try { sessionStorage.setItem('nmb.lastParole', pick.text); } catch { /* */ }
+  return pick;
+}

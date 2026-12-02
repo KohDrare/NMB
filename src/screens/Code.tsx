@@ -44,7 +44,9 @@ function MasterSheet({ m, onClose }: { m: Master; onClose: () => void }) {
   );
 }
 
-export function Code({ state, c, update }: { state: State; c: Computed; update: (fn: (s: State) => State) => void }) {
+export type RisePart = 'aide' | 'maitres' | 'duel' | 'quotidien';
+export function Code({ state, c, update, part }: { state: State; c: Computed; update: (fn: (s: State) => State) => void; part?: RisePart }) {
+  const show = (k: RisePart) => !part || part === k;
   const [q, setQ] = useState('');
   const [need, setNeed] = useState<string | null>(null);
   const [open, setOpen] = useState<Master | null>(null);
@@ -69,15 +71,16 @@ export function Code({ state, c, update }: { state: State; c: Computed; update: 
 
   return (
     <div className="screen code-screen">
-      <h1 className="screen-title"><em>RISE</em></h1>
-      <div className="seg three">
+      {!part && <h1 className="screen-title"><em>RISE</em></h1>}
+      {!part && <div className="seg three">
         <button className={view === 'maitres' ? 'on' : ''} onClick={() => setView('maitres')}>☯ Maîtres</button>
         <button className={view === 'boussole' ? 'on' : ''} onClick={() => setView('boussole')}>🧭 Boussole</button>
         <button className={view === 'comprendre' ? 'on' : ''} onClick={() => setView('comprendre')}>🧠 Comprendre</button>
-      </div>
-      {view === 'comprendre' ? <Understand /> : view === 'boussole' ? <Compass state={state} update={update} /> : <>
-      <p className="code-intro">Un manuel mental. Tu ne deviens pas Luffy, Goku ou Onizuka : <b>tu deviens toi</b>. Ils sont là comme des maîtres, quand tu as besoin d’inspiration ou que tu ne sais pas comment réagir. Ici, pas de quêtes, pas de points.</p>
+      </div>}
+      {!part && view === 'comprendre' ? <Understand /> : !part && view === 'boussole' ? <Compass state={state} update={update} /> : <>
+      {(!part || part === 'maitres') && <p className="code-intro">Un manuel mental. Tu ne deviens pas Luffy, Goku ou Onizuka : <b>tu deviens toi</b>. Ils sont là comme des maîtres, quand tu as besoin d’inspiration ou que tu ne sais pas comment réagir. Ici, pas de quêtes, pas de points.</p>}
 
+      {!part && <>
       {/* ---- Parole du jour ---- */}
       <button className="parole-day" style={{ ['--mc' as string]: parole.m.color }} onClick={() => { setPIdx(x => x + 5); buzz(8); }}>
         <small className="mono">PAROLE DU JOUR · {parole.m.name.toUpperCase()}</small>
@@ -85,6 +88,8 @@ export function Code({ state, c, update }: { state: State; c: Computed; update: 
         <span className="mono pd-more">↻ une autre</span>
       </button>
 
+      </>}
+      {show('aide') && <>
       {/* ---- J'ai besoin de… ---- */}
       <Panel label="QU’EST-CE QUI SE PASSE ?">
         <div className="needs">
@@ -111,6 +116,8 @@ export function Code({ state, c, update }: { state: State; c: Computed; update: 
         )}
       </Panel>
 
+      </>}
+      {show('maitres') && <>
       {/* ---- Les maîtres ---- */}
       <h2 className="code-h">Les maîtres</h2>
       <div className="masters">
@@ -127,6 +134,8 @@ export function Code({ state, c, update }: { state: State; c: Computed; update: 
         <span className="breath" /> <b>VISION D’ENFANT + VOLONTÉ DE GUERRIER + CŒUR SINCÈRE</b>
       </div>
 
+      </>}
+      {show('duel') && <>
       {/* ---- Jedi vs Sith ---- */}
       <h2 className="code-h"><span style={{ color: '#5c9dff' }}>Jedi</span> <em>⚔</em> <span style={{ color: '#ff2d46' }}>Sith</span></h2>
       <p className="muted">Deux manières d’utiliser exactement la même puissance. Ce qui sépare la lumière des ténèbres, ce n’est pas la force : c’est le rapport à l’émotion, à l’attachement, au pouvoir et à la peur.</p>
@@ -156,6 +165,8 @@ export function Code({ state, c, update }: { state: State; c: Computed; update: 
       </div>
       <div className="tieback"><b>Tu reconnais ce combat ?</b><p>{DUEL_TIEBACK}</p></div>
 
+      </>}
+      {show('quotidien') && <>
       {/* ---- Rituel, boussole, algorithme ---- */}
       <h2 className="code-h">Pour tous les jours</h2>
       <details className="fold">
@@ -191,6 +202,7 @@ export function Code({ state, c, update }: { state: State; c: Computed; update: 
         <summary>📚 Tous les réflexes ({REFLEXES.length})</summary>
         <div className="rx-list">{REFLEXES.map(r => <ReflexCard key={r.code} r={r} />)}</div>
       </details>
+      </>}
 
       </>}
       {open && <div className="modal-back" onClick={() => setOpen(null)}><div className="modal" onClick={e => e.stopPropagation()}><MasterSheet m={open} onClose={() => setOpen(null)} /></div></div>}

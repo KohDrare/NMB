@@ -358,3 +358,40 @@ html.glass {
 
 /* hors Liquid Glass, ces éléments n'existent pas */
 html:not(.glass) .scroll-edge, html:not(.glass) .nav-compact, html:not(.glass) .onb-logo { display: none; }
+
+/* ---------- Nouvelle organisation (test) ---------- */
+html.glass {
+  & .page-sub { font-size: 15px; letter-spacing: -.01em; }
+  & .back-btn { font-size: 17px; font-weight: 500; }
+  & .lg-title { font-family: var(--body); font-size: 13px; letter-spacing: .01em; font-weight: 600; padding-left: 4px; margin-top: 10px; }
+  & .lg-rows { border: 0; border-radius: 22px; background: var(--group); }
+  & .lg-row { padding: 11px 14px; gap: 14px; }
+  & .lg-row + .lg-row { border-top: 0; box-shadow: inset 62px .5px 0 -61.5px transparent; position: relative; }
+  & .lg-row + .lg-row::before { content: ''; position: absolute; top: 0; left: 62px; right: 0; height: .5px; background: var(--sep); }
+  & .lg-ic { width: 34px; height: 34px; border: 0; border-radius: 9px; font-size: 18px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--ic) 70%, #fff 5%), color-mix(in srgb, var(--ic) 55%, #000)); box-shadow: inset 0 .5px 0 rgba(255,255,255,.35); }
+  & .lg-txt b { font-size: 17px; font-weight: 500; letter-spacing: -.02em; }
+  & .lg-txt small { font-size: 13px; }
+  & .lg-row .chev { color: var(--tertiary); font-size: 22px; }
+  & .tour { background: linear-gradient(140deg, color-mix(in srgb, var(--accent) 22%, #1c1c1e), #1c1c1e 70%); }
+  & .tour-steps b { color: var(--text); }
+}
+html.glass {
+  & .screen .screen { padding: 0; animation: none; min-height: 0; }
+  & .qlist { display: flex; flex-direction: column; gap: 0; border-radius: 18px; overflow: hidden; background: var(--group2); }
+  & .qrow { border: 0; border-radius: 0; background: none; padding: 11px 12px; gap: 12px; position: relative; }
+  & .qrow + .qrow::before { content: ''; position: absolute; top: 0; left: 62px; right: 0; height: .5px; background: var(--sep); }
+  & .qrow .q-icon { width: 38px; height: 38px; font-size: 20px; border-radius: 10px; background: var(--fill); }
+  & .qrow .q-name { font-size: 16px; }
+  & .qrow .q-meta { gap: 8px; }
+  & .qrow .chev { color: var(--tertiary); }
+}
+
+/* Calendrier en Liquid Glass */
+html.glass .cv-wd.sel, html.glass .cv-item, html.glass .cv-wrow, html.glass .cv-imp { background: var(--group); border-color: transparent; }
+html.glass .cv-item.k-event, html.glass .cv-item.k-imp { border-left: 3px solid var(--ic); }
+html.glass .cv-wrow.today { box-shadow: inset 0 0 0 1.5px var(--accent); }
+html.glass .cv-plus, html.glass .pill-s { background: var(--fill); border-color: transparent; }
+html.glass .cv-month, html.glass .cv-slot-pill { font-family: var(--body); }
+html.glass .cv-day { font-family: var(--body); font-weight: 700; }
+html.glass .cv-empty { border-color: var(--sep); }

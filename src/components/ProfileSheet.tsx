@@ -109,7 +109,7 @@ export function ProfileSheet({ profile, quests, length }: { profile: Profile; qu
           <li><b>Quand et où</b> : décider à l’avance du moment et du lieu multiplie par 2 à 3 les chances de tenir. C’est pour ça que chaque quête a un moment conseillé (⏰).</li>
         </ul>
       </section>
-      {!hasAnswers && <p className="muted small">Refais le questionnaire (⚙ → Refaire le questionnaire) pour voir le détail de tes réponses.</p>}
+      {!hasAnswers && <p className="muted small">Refais le questionnaire (onglet Quêtes → Refaire le questionnaire) pour voir le détail de tes réponses.</p>}
       <p className="muted small" style={{ display: 'none' }}>{QUESTIONS.length}</p>
       {guide && <QuestDetail q={guide} state={{ quests, profile }} onClose={() => setGuide(null)} />}
     </div>
