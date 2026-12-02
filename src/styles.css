@@ -2045,3 +2045,24 @@ html.glass .qs-top b { min-width: 0; overflow: hidden; text-overflow: ellipsis; 
 html.glass .qs-top .mono { flex: none; }
 html.glass .qs-body { min-width: 0; gap: 6px; }
 html.glass .qstats { gap: 8px; }
+
+/* Réglages · notifications */
+.nt-rows { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.nt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--fill2, transparent); color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.nt-row span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nt-row small { color: var(--muted); font-size: 12px; }
+.nt-sw { flex: none; width: 44px; height: 26px; border-radius: 99px; background: var(--fill, rgba(255,255,255,.15)); position: relative; transition: background .2s; }
+.nt-sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s cubic-bezier(.3,1.4,.6,1); box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.nt-row.on .nt-sw { background: var(--good, #30d158); }
+.nt-row.on .nt-sw::after { transform: translateX(18px); }
+.nt-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 4px 6px; }
+.nt-time { padding: 0 4px 6px; max-width: 160px; }
+html.vice .nt-row { border-radius: 0; border: 0; background: var(--v-row); }
+html.vice .nt-sw, html.vice .nt-sw::after { border-radius: 2px; }
+html.vice .nt-row.on .nt-sw { background: var(--v-pink); }
+html:not(.glass) .nt-row { border-radius: 2px; }
+html.cahier .nt-row { border: 2px solid var(--ink) !important; border-radius: var(--sk) !important; background: transparent !important; }
+html.cahier .nt-sw { background: transparent; border: 2px solid var(--ink); }
+html.cahier .nt-sw::after { background: var(--ink); top: 1px; left: 1px; box-shadow: none; }
+html.cahier .nt-row.on .nt-sw { background: transparent; border-color: var(--blue); }
+html.cahier .nt-row.on .nt-sw::after { background: var(--blue); }

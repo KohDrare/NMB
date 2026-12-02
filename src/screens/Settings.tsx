@@ -11,6 +11,7 @@ import { QuestDetail } from '../components/QuestDetail';
 import { ProgramBuilder } from '../components/ProgramBuilder';
 import { AccountPanel } from '../components/AccountPanel';
 import { MusicPanel } from '../components/MusicPanel';
+import { NotifPanel } from '../components/NotifPanel';
 import type { Who } from '../lib/account';
 import type { SyncState } from '../lib/store';
 
@@ -172,6 +173,8 @@ export function Settings({ state, c, update, replace, acct, part }: {
         </div>
         <p className="muted small" style={{ marginTop: 6 }}>Auto suit le réglage de ton téléphone.</p>
       </Panel>
+
+      <NotifPanel state={state} />
 
       {state.ui === 'vice' && <MusicPanel state={state} update={update} />}
 
