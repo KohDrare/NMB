@@ -118,17 +118,34 @@ function tryPlay() {
   });
 }
 
-/** Lance (ou arrête) la musique. `first` = id du morceau choisi pour commencer. */
+/* Où on en était : morceau + moment, gardés pour reprendre au même endroit (même après avoir fermé l'app). */
+const POS = 'nmb.musicPos';
+const savePos = () => { const a = players.length ? A() : null; if (a && queue[idx]) try { localStorage.setItem(POS, JSON.stringify({ id: queue[idx].id, t: a.currentTime })); } catch { /* */ } };
+const readPos = (): { id: string; t: number } | null => { try { return JSON.parse(localStorage.getItem(POS) || 'null'); } catch { return null; } };
+setInterval(() => { if (wanted) savePos(); }, 5000);
+addEventListener('pagehide', savePos);
+let lastFirst: string | undefined;
+
+/** Lance (ou arrête) la musique. `first` = morceau choisi dans les réglages. */
 export async function setMusic(on: boolean, first?: string) {
   wanted = on;
-  if (!on) { clearInterval(fading); fading = 0; players.forEach(p => p.pause()); emit(); return; }
+  if (!on) { clearInterval(fading); fading = 0; savePos(); players.forEach(p => p.pause()); emit(); return; }
+  const picked = first !== lastFirst && !!first;          // un nouveau morceau vient d'être choisi
+  lastFirst = first;
   const old = queue[idx]?.id;
   queue = await listTracks();
   if (!queue.length) { emit(); return; }
-  const want = first && queue.some(t => t.id === first) ? first : old;
-  const i = Math.max(0, queue.findIndex(t => t.id === want));
-  if (!A().src || queue[i].id !== old) { idx = i; setSrc(cur, i); }
-  else idx = queue.findIndex(t => t.id === old);
+  if (picked && queue.some(t => t.id === first)) {
+    idx = queue.findIndex(t => t.id === first); setSrc(cur, idx);
+  } else if (A().src && old && queue.some(t => t.id === old)) {
+    idx = queue.findIndex(t => t.id === old);              // on reprend là où on avait coupé
+  } else {
+    const pos = readPos();                                  // première lecture : reprendre la dernière position connue
+    const i = pos ? queue.findIndex(t => t.id === pos.id) : -1;
+    idx = i >= 0 ? i : Math.max(0, queue.findIndex(t => t.id === first));
+    setSrc(cur, idx);
+    if (i >= 0 && pos!.t > 1) { const a = A(); const go = () => { a.currentTime = pos!.t; a.removeEventListener('loadedmetadata', go); }; a.addEventListener('loadedmetadata', go); }
+  }
   tryPlay(); emit();
 }
 /** Recharge la liste (après un ajout) et lance si la musique est voulue. */
