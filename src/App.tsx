@@ -2,6 +2,7 @@ import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore, applyTheme, buzz } from './lib/store';
 import { publish } from './lib/social';
+import { PageWheel } from './components/PageWheel';
 import { setUiStyle, tabbarExpand } from './glassfx';
 import { ACHIEVEMENTS, compute, hunterRank, type Achievement } from './lib/game';
 import { Onboarding } from './screens/Onboarding';
@@ -24,6 +25,9 @@ const TABS: { k: Tab; label: string; icon: string }[] = [
   { k: 'arc', label: 'Arc', icon: '◈' },
   { k: 'profil', label: 'Moi', icon: '◉' },
 ];
+
+/* sous-titres de la roue des pages (style Vice) */
+const WHEEL_SUB: Record<Tab, string> = { today: 'Missions du jour', calendrier: 'Agenda', quetes: 'Programme', code: 'Maîtres et guides', arc: 'Ton arc', profil: 'Profil et potes' };
 
 /* Icônes au trait façon SF Symbols */
 const IC: Record<string, React.ReactElement> = {
@@ -160,7 +164,10 @@ export default function App() {
 
       <div className="scroll-edge" />
       <div className="nav-compact"><span className="nav-compact-in">{TABS.find(t => t.k === tab)?.label || 'Réglages'}</span></div>
-      {glass ? (
+      {ui === 'vice' ? (
+        <PageWheel current={tab} onGo={k => go(k as Tab)}
+          items={TABS.map(t => ({ k: t.k, label: t.label, sub: WHEEL_SUB[t.k], icon: IC[t.k] }))} />
+      ) : glass ? (
         <nav className="tabbar">
           <div className="tabbar-pill" ref={pillRef} onPointerDown={scrubStart} onPointerMove={scrubMove} onPointerUp={scrubEnd} onPointerCancel={scrubCancel}>
             {TABS.findIndex(t => t.k === tab) >= 0 && <span className={`tb-ind ${jelly ? 'moving' : ''} ${scrub ? 'scrub' : ''}`} style={{ width: `calc((100% - 8px) / ${TABS.length})`, transform: scrub ? `translateX(${scrub.x}px) scale(1.14, 1.1)` : `translateX(${TABS.findIndex(t => t.k === tab) * 100}%)` }} />}
