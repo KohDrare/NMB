@@ -1861,3 +1861,13 @@ html:not(.glass) .pk, html:not(.glass) .dv-missions { border-radius: 3px; }
 .tw-flag { position: absolute; top: -2px; right: 2px; font-size: 12px; font-style: normal; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
 html.vice .wk-phase { font-family: var(--display); text-transform: uppercase; letter-spacing: .06em; font-weight: 500; }
 html:not(.glass) .wk-phase { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; }
+
+/* Tiroir du mois : poignée qu'on tire vers le haut */
+.tm-grab { border: 0; padding: 0; cursor: grab; height: 5px; width: 44px; position: relative; }
+.tm-grab::after { content: ''; position: absolute; inset: -14px -30px; }
+.tm-sheet .tm-top { touch-action: none; cursor: grab; }
+.tm-sheet { touch-action: pan-y; }
+.mo-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mo-top .ap-title { margin-bottom: 0; }
+.mo-hint { margin: 0 2px 8px; font-size: 13px; color: var(--muted); }
+html.vice .mo-hint { font-family: var(--display); text-transform: uppercase; letter-spacing: .05em; }

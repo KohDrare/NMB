@@ -58,6 +58,10 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
   const [view, setView] = useState<'semaine' | 'jour' | 'mois'>('semaine');
   const [monthOpen, setMonthOpen] = useState(false);
   const [peek, setPeek] = useState<{ d: string; key: string } | null>(null);
+  /* tiroir du mois : le tirer vers le haut ouvre le mois en grand (avec le zoom), vers le bas le ferme */
+  const [pull, setPull] = useState(0);
+  const pullRef = useRef<{ y: number; id: number } | null>(null);
+  const bigMonth = () => { setMonthOpen(false); setPull(0); setView('mois'); scrollTo(0, 0); buzz([8, 30, 8]); };
   const [wmode, setWmode] = useState<'carte' | 'liste'>(() => { try { return localStorage.getItem('nmb.weekView') === 'liste' ? 'liste' : 'carte'; } catch { return 'carte'; } });
   const pickMode = (m: 'carte' | 'liste') => { setWmode(m); try { localStorage.setItem('nmb.weekView', m); } catch { /* */ } buzz(6); };
   const [addOpen, setAddOpen] = useState(false);
@@ -104,7 +108,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     el.addEventListener('touchstart', ts, { passive: false }); el.addEventListener('touchmove', tm, { passive: false }); el.addEventListener('touchend', te); el.addEventListener('touchcancel', te);
     el.addEventListener('gesturestart', gs); el.addEventListener('gesturechange', gs); el.addEventListener('wheel', wh, { passive: false });
     return () => { removeEventListener('resize', wk); cancelAnimationFrame(raf); el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); el.removeEventListener('touchcancel', te); el.removeEventListener('gesturestart', gs); el.removeEventListener('gesturechange', gs); el.removeEventListener('wheel', wh); };
-  }, [view, part]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [view, part, monthOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   const [impOpen, setImpOpen] = useState(false);
 
   const arcEnd = addDays(state.arc.start, state.arc.length - 1);
@@ -175,8 +179,8 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
         sub: `${STATS[q.stat].short}, +${RANK_XP[q.rank]} XP`, color: STATS[q.stat].color,
         state: ok ? 'ok' : d < c.today ? 'miss' : 'todo', onClick: () => setGuide(q) });
     }
-    for (const e of eventsOn(state, d)) out.push({ key: 'e' + e.id, kind: 'event', slot: slotOfTime(e.time), time: e.time, min: e.dur || 60, icon: '🔔', title: e.title,
-      sub: [e.time, e.repeat === 'daily' ? 'tous les jours' : e.repeat === 'weekly' ? 'chaque semaine' : ''].filter(Boolean).join(', '), color: 'var(--warn)', onClick: () => setEvEdit(e) });
+    for (const e of eventsOn(state, d)) out.push({ key: 'e' + e.id, kind: 'event', slot: slotOfTime(e.time), time: e.time, min: e.dur || 60, icon: CATS[guessCat(e.title, e.cat)].icon, title: e.title,
+      sub: [e.time, e.repeat === 'daily' ? 'tous les jours' : e.repeat === 'weekly' ? 'chaque semaine' : ''].filter(Boolean).join(', '), color: CATS[guessCat(e.title, e.cat)].color, onClick: () => setEvEdit(e) });
     for (const [i, e] of calsOn(d).entries()) out.push({ key: 'c' + i, kind: 'imp', slot: e.allDay ? 'any' : slotOfTime(e.time), time: e.time, min: e.allDay ? 0 : spanMin(e.time, e.end), icon: '📅', title: e.title,
       sub: [e.allDay ? 'toute la journée' : e.time && (e.end ? `${e.time} → ${e.end}` : e.time), e.cal].filter(Boolean).join(', '), color: e.color });
     for (const o of state.objectives.filter(o => o.date === d)) out.push({ key: 'o' + o.id, kind: 'obj', slot: 'any', icon: '🎯', title: o.title,
@@ -264,7 +268,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
 
       {/* ---- Barre du haut, façon Calendrier d'Apple ---- */}
       <div className="ap-bar">
-        {view === 'jour'
+        {view !== 'semaine'
           ? <button className="ap-pill" onClick={() => { setView('semaine'); scrollTo(0, 0); }}>‹ Semaine</button>
           : <span className="ap-pill ap-arrows"><button aria-label="Semaine précédente" onClick={() => goDay(addDays(sel, -7))}>‹</button><button aria-label="Semaine suivante" onClick={() => goDay(addDays(sel, 7))}>›</button></span>}
         <span className="ap-pill ap-actions">
@@ -378,6 +382,37 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
         );
       })()}
 
+      {view === 'mois' && <>
+        <div className="mo-top">
+          <h1 className="ap-title">{MONTHS[month.m]}{month.y !== fromKey(c.today).getFullYear() ? ` ${month.y}` : ''}</h1>
+          <span className="ap-pill ap-arrows"><button aria-label="Mois précédent" onClick={() => shift(-1)}>‹</button><button aria-label="Mois suivant" onClick={() => shift(1)}>›</button></span>
+        </div>
+        <p className="mo-hint">Pince pour zoomer, touche un jour pour l’ouvrir.</p>
+        <div className="ap-wd">{WD.map((w, i) => <span key={i}>{w}</span>)}</div>
+        <div className="ap-grid" ref={gridRef} style={{ ['--z' as string]: String(zoomRef.current) }}>
+          {cells.map((d, i) => {
+            if (!d) return <span key={i} className="ap-cell empty" />;
+            const all = itemsOn(d);
+            const its = all.filter(x => x.kind !== 'quest');
+            const qs = all.filter(x => x.kind === 'quest');
+            const st = dayState(d);
+            const wk = weekday(d) === 0 || weekday(d) === 6;
+            return (
+              <button key={i} className={`ap-cell ${wk ? 'we' : ''} ${d === c.today ? 'today' : ''} ${d === sel ? 'sel' : ''}`} onClick={() => { setSel(d); setView('jour'); scrollTo(0, 0); }}>
+                <span className="ap-n">{fromKey(d).getDate()}</span>
+                {st && <i className={`ap-dot ${st}`} />}
+                {qs.length > 0 && <span className="ap-qdots">{qs.map(x => <i key={x.key} className={x.state} style={{ ['--ic' as string]: x.color }} />)}</span>}
+                <span className="ap-chips">
+                  {its.map(x => <span key={x.key} className={`ap-chip k-${x.kind}`} style={{ ['--ic' as string]: x.color, ['--cl' as string]: String(Math.max(1, Math.min(4, Math.round((x.min || 60) / 45)))) }}><span>{x.title}</span>{x.time && <em>{x.time}</em>}</span>)}
+                  {qs.length > 0 && <span className="ap-qchips">{qs.map(x => <span key={x.key} className={`ap-qchip ${x.state || ''}`} style={{ ['--ic' as string]: x.color }}>{x.state === 'ok' ? '✓ ' : ''}{x.title}</span>)}</span>}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </>}
+
+
       {view === 'jour' && (() => {
         const its = schedOn(sel);
         const timed = its.filter(x => !x.allDay && x.time);
@@ -443,8 +478,12 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
 
       {monthOpen && (
         <div className="tm-back" onClick={() => setMonthOpen(false)}>
-          <div className="tm-sheet" onClick={e => e.stopPropagation()}>
-            <span className="tm-grab" />
+          <div className="tm-sheet" onClick={e => e.stopPropagation()} style={{ transform: pull ? `translateY(${Math.max(-80, pull) * (pull < 0 ? 0.35 : 1)}px)` : undefined, transition: pull ? 'none' : undefined }}
+            onPointerDown={e => { const t = e.target as HTMLElement; if (!t.closest('.tm-grab, .tm-top') || t.closest('button')) return; pullRef.current = { y: e.clientY, id: e.pointerId }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
+            onPointerMove={e => { if (pullRef.current) setPull(e.clientY - pullRef.current.y); }}
+            onPointerUp={() => { const d = pull; pullRef.current = null; if (d < -40) bigMonth(); else if (d > 90) { setMonthOpen(false); setPull(0); } else setPull(0); }}
+            onPointerCancel={() => { pullRef.current = null; setPull(0); }}>
+            <button className="tm-grab" aria-label="Agrandir le mois" onClick={bigMonth} />
             <div className="tm-top">
               <b>{MONTHS[month.m]} <em>{month.y}</em></b>
               <span><button aria-label="Mois précédent" onClick={() => shift(-1)}>‹</button><button aria-label="Mois suivant" onClick={() => shift(1)}>›</button></span>
