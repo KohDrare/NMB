@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ArcBubble, ArcSpace as Space, State } from '../lib/types';
+import type { ArcBubble, ArcSpace as Space, State, StatKey } from '../lib/types';
 import type { Computed } from '../lib/game';
+import { RANK_XP, STATS, STAT_KEYS, isDone, questsForDay } from '../lib/game';
 import { addDays, diffDays, fromKey, toKey } from '../lib/dates';
 import { buzz, uid } from '../lib/store';
-import { GREAT_GOALS } from '../lib/why';
 import { createPortal } from 'react-dom';
-import { Modal } from './ui';
+import { Chip, Modal } from './ui';
 
 /* =====================================================================
    Page Arc : l'adaptation mobile de « Spring Fucking Arc ».
@@ -41,13 +41,14 @@ function appPalette(): Pal {
 }
 const paletteOf = (k: string): Pal => ARC_PALETTES[k] || appPalette();
 
-/* ---- valeurs par défaut : calées sur ton arc NMB ---- */
+/* ---- valeurs par défaut : 5 bulles reliées à tes attributs, dates calées sur ton arc NMB ---- */
+const DEFAULT_STATS: StatKey[] = ['force', 'vitalite', 'focus', 'discipline', 'sagesse'];
+const defaultBubbles = (): ArcBubble[] => DEFAULT_STATS.map(k => ({ id: uid(), label: '', notes: '', importance: 'mid' as const, stat: k }));
 export function defaultSpace(state: State): Space {
   return {
     title: 'Mon fucking ARC', above: '', below: '',
     start: state.arc.start, end: addDays(state.arc.start, state.arc.length),
-    palette: 'app', view: 'bulles', gran: 'jour',
-    bubbles: Array.from({ length: 8 }, () => ({ id: uid(), label: '', notes: '', importance: 'mid' as const })),
+    palette: 'app', bubbles: defaultBubbles(),
   };
 }
 
@@ -80,9 +81,9 @@ function readOldSite(): Partial<Space> | null {
 function Title({ text }: { text: string }) {
   const w = text.trim().split(/\s+/).filter(Boolean);
   if (!w.length) return null;
-  if (w.length === 1) return <h2 className="as-title">{w[0]}</h2>;
-  if (w.length === 2) return <h2 className="as-title">{w[0]} <em>{w[1]}</em></h2>;
-  return <h2 className="as-title">{w[0]} <em>{w.slice(1, -1).join(' ')}</em> <b>{w[w.length - 1].toUpperCase()}</b></h2>;
+  if (w.length === 1) return <h1 className="as-title">{w[0]}</h1>;
+  if (w.length === 2) return <h1 className="as-title">{w[0]} <em>{w[1]}</em></h1>;
+  return <h1 className="as-title">{w[0]} <em>{w.slice(1, -1).join(' ')}</em> <b>{w[w.length - 1].toUpperCase()}</b></h1>;
 }
 
 const MONTHS_S = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
@@ -91,7 +92,20 @@ const DAYS_S = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
 const fmt = (k: string) => { const d = fromKey(k); return `${DAYS_S[d.getDay()]} ${d.getDate()} ${MONTHS_S[d.getMonth()]} ${d.getFullYear()}`; };
 const IMP_SCALE = { low: 0.8, mid: 1, high: 1.22 } as const;
 
-export function ArcSpace({ state, c, update }: { state: State; c: Computed; update: (fn: (s: State) => State) => void }) {
+/** XP gagnée par attribut et quêtes tenues, sur la période de l'arc (jusqu'à aujourd'hui). */
+function arcGains(state: State, start: string, end: string, today: string) {
+  const xp = {} as Record<StatKey, number>, done = {} as Record<StatKey, number>;
+  for (const k of STAT_KEYS) { xp[k] = 0; done[k] = 0; }
+  const from = start > state.arc.start ? start : state.arc.start;
+  const last = addDays(end, -1) < today ? addDays(end, -1) : today;
+  for (let d = from; d <= last; d = addDays(d, 1)) {
+    const log = state.log[d]; if (!log) continue;
+    for (const q of questsForDay(state, d)) if (isDone(q, log[q.id])) { xp[q.stat] += RANK_XP[q.rank]; done[q.stat]++; }
+  }
+  return { xp, done };
+}
+
+export function ArcSpace({ state, update }: { state: State; c: Computed; update: (fn: (s: State) => State) => void }) {
   const fallback = useMemo(() => defaultSpace(state), [state.arc.start, state.arc.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const sp: Space = state.space || fallback;
   const set = (patch: Partial<Space>) => update(s => ({ ...s, space: { ...(s.space || fallback), ...patch } }));
@@ -111,12 +125,20 @@ export function ArcSpace({ state, c, update }: { state: State; c: Computed; upda
   const left = total - done;
   const started = today >= sp.start;
 
-  const [open, setOpen] = useState<ArcBubble | null>(null);
+  /* ce que tu as fait pendant l'arc → taille des bulles */
+  const gains = useMemo(() => arcGains(state, sp.start, sp.end, today), [state.log, state.quests, sp.start, sp.end, today]); // eslint-disable-line react-hooks/exhaustive-deps
+  const maxXp = Math.max(1, ...sp.bubbles.map(b => (b.stat ? gains.xp[b.stat] : 0)));
+  const view: BView[] = sp.bubbles.map((b, i) => {
+    const xp = b.stat ? gains.xp[b.stat] : 0;
+    const grow = b.stat ? 0.72 + 0.58 * Math.sqrt(xp / maxXp) : IMP_SCALE[b.importance];
+    const cols = [pal.highlight, pal.main, pal.light, pal.mainSoft];
+    return { id: b.id, label: b.label.trim() || (b.stat ? STATS[b.stat].label : ''), sub: b.stat ? `${STATS[b.stat].icon} +${xp} XP` : '', grow, color: b.stat ? STATS[b.stat].color : cols[i % 4] };
+  });
+
+  const [open, setOpen] = useState<string | null>(null);
   const [settings, setSettings] = useState(false);
-  const [tip, setTip] = useState('');
   const [confirmDel, setConfirmDel] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
-  const view = sp.view || 'bulles', gran = sp.gran || 'jour';
 
   const saveBubble = (b: ArcBubble) => update(s => {
     const cur = s.space || fallback;
@@ -129,116 +151,88 @@ export function ArcSpace({ state, c, update }: { state: State; c: Computed; upda
     const s = fromKey(sp.start), e = fromKey(sp.end);
     const d = new Date(s.getFullYear(), s.getMonth() + 1, 1, 12);
     while (d < e) { const k = toKey(d); out.push({ at: diffDays(sp.start, k) / total * 100, label: MONTHS_L[d.getMonth()] }); d.setMonth(d.getMonth() + 1); }
-    return out.length > 4 ? out.filter((_, i) => i % Math.ceil(out.length / 4) === 0) : out;
+    return out;
   }, [sp.start, sp.end, total]);
 
-  /* cellules du mode « Temps » */
-  const cells = useMemo(() => {
-    const out: { st: 'past' | 'now' | 'future'; tip: string }[] = [];
-    if (gran === 'jour') {
-      for (let i = 0; i < total; i++) { const k = addDays(sp.start, i); out.push({ st: k < today ? 'past' : k === today ? 'now' : 'future', tip: fmt(k) }); }
-    } else if (gran === 'semaine') {
-      for (let i = 0, w = 1; i < total; i += 7, w++) {
-        const a = addDays(sp.start, i), b = addDays(sp.start, Math.min(i + 7, total) - 1), end = addDays(sp.start, Math.min(i + 7, total));
-        const da = fromKey(a), db = fromKey(b);
-        out.push({ st: today >= end ? 'past' : today >= a ? 'now' : 'future', tip: `Semaine ${w} · ${da.getDate()} ${MONTHS_S[da.getMonth()]} → ${db.getDate()} ${MONTHS_S[db.getMonth()]}` });
-      }
-    } else {
-      const s = fromKey(sp.start), d = new Date(s.getFullYear(), s.getMonth(), 1, 12);
-      while (toKey(d) < sp.end) {
-        const ms = toKey(d), nx = new Date(d.getFullYear(), d.getMonth() + 1, 1, 12), me = toKey(nx);
-        const a = ms < sp.start ? sp.start : ms, b = me > sp.end ? sp.end : me;
-        if (b > a) out.push({ st: today >= b ? 'past' : today >= a ? 'now' : 'future', tip: `${MONTHS_L[d.getMonth()]} ${d.getFullYear()}` });
-        d.setMonth(d.getMonth() + 1);
-      }
-    }
-    return out;
-  }, [gran, sp.start, sp.end, total, today]);
-  const unit = gran === 'jour' ? 'jours' : gran === 'semaine' ? 'semaines' : 'mois';
-  const nPast = cells.filter(x => x.st === 'past').length, nFut = cells.filter(x => x.st === 'future').length;
-  const cols = gran === 'jour' ? 7 : gran === 'semaine' ? (cells.length <= 8 ? cells.length : 6) : (cells.length <= 4 ? cells.length : 4);
-
+  const why = state.profile.why?.trim();
   const styleVars = { ['--as-bg0' as string]: pal.bg0, ['--as-bg1' as string]: pal.bg1, ['--as-bg2' as string]: pal.bg2, ['--as-main' as string]: pal.main, ['--as-light' as string]: pal.light, ['--as-hi' as string]: pal.highlight };
 
   return (
     <div className="as" style={styleVars}>
-      <Stars pal={pal} />
-
-      {old && (
-        <div className="as-import">
-          <span>On a retrouvé ton <b>Spring Fucking Arc</b> sur cet appareil.</span>
-          <button className="btn primary" onClick={() => { set({ ...defaultSpace(state), ...old }); buzz(12); }}>Reprendre mes bulles et mes dates</button>
-        </div>
-      )}
+      <div className="as-sky" aria-hidden><Stars pal={pal} /></div>
 
       <div className="as-top">
         <span className="as-brand">◈ Mon arc</span>
         <span className="as-clock">DAY <b>{String(started ? dayN : 0).padStart(3, '0')}</b> · {String(now.getHours()).padStart(2, '0')}:{String(now.getMinutes()).padStart(2, '0')}:{String(now.getSeconds()).padStart(2, '0')}</span>
       </div>
 
+      {old && (
+        <div className="as-import">
+          <span>On a retrouvé ton <b>Spring Fucking Arc</b> sur cet appareil.</span>
+          <button className="btn primary" onClick={() => { set({ ...fallback, ...old }); buzz(12); }}>Reprendre mes bulles et mes dates</button>
+        </div>
+      )}
+
       <div className="as-head">
         {sp.above && <p className="as-above">{sp.above}</p>}
         <Title text={sp.title} />
         {sp.below && <p className="as-below">{sp.below}</p>}
-        <p className="as-dates">{fmt(sp.start)} — {fmt(addDays(sp.end, -1))}</p>
+        {why && <p className="as-why">« {why} »</p>}
       </div>
 
-      <div className="seg as-seg">
-        <button className={view === 'bulles' ? 'on' : ''} onClick={() => set({ view: 'bulles' })}>Bulles</button>
-        <button className={view === 'temps' ? 'on' : ''} onClick={() => set({ view: 'temps' })}>Le temps</button>
-      </div>
-
-      {view === 'bulles' ? (
-        <>
-          <Bubbles bubbles={sp.bubbles} pal={pal} onTap={b => { setConfirmDel(false); setOpen(b); }} />
-          <div className="as-row">
-            <span className="as-hint">Touche une bulle pour écrire. Lance-la du doigt.</span>
-            {sp.bubbles.length < 8 && <button className="btn ghost as-add" onClick={() => { const b: ArcBubble = { id: uid(), label: '', notes: '', importance: 'mid' }; set({ bubbles: [...sp.bubbles, b] }); setOpen(b); buzz(8); }}>＋ Bulle · {sp.bubbles.length}/8</button>}
-          </div>
-        </>
-      ) : (
-        <div className="as-time">
-          <div className="as-time-h">
-            <span><b>{nPast}</b> {unit} écoulé{nPast > 1 ? 's' : ''} · <b>{nFut}</b> à venir</span>
-          </div>
-          <div className="seg three as-gran">
-            {(['jour', 'semaine', 'mois'] as const).map(g => <button key={g} className={gran === g ? 'on' : ''} onClick={() => { set({ gran: g }); setTip(''); }}>{g === 'jour' ? 'Jours' : g === 'semaine' ? 'Semaines' : 'Mois'}</button>)}
-          </div>
-          <p className="as-tip">{tip || 'Touche un point pour voir sa date.'}</p>
-          <div className={`as-grid g-${gran}`} style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
-            {cells.map((x, i) => <button key={i} className={`as-dot ${x.st}`} aria-label={x.tip} onClick={() => { setTip(x.tip); buzz(4); }} />)}
-          </div>
-          <div className="as-legend"><span><i className="past" />écoulé</span><span><i className="now" />aujourd’hui</span><span><i className="future" />à venir</span></div>
-        </div>
-      )}
+      <Bubbles bubbles={view} onTap={id => { setConfirmDel(false); setOpen(id); }} />
+      <p className="as-hint">Chaque bulle grossit avec les quêtes que tu tiens dans son attribut. Touche-la pour te rappeler pourquoi.</p>
 
       {/* ---- progression ---- */}
       <div className="as-prog">
         <div className="as-prog-h"><span>Progression de l’arc</span><b>{pct.toFixed(1)} %</b><span>{done} / {total} jours</span></div>
-        <div className="as-bar"><i style={{ width: `${pct}%` }} /><span className="as-knob" style={{ left: `${pct}%` }} />{marks.map(m => <u key={m.label} style={{ left: `${m.at}%` }} />)}</div>
+        <div className="as-bar"><i style={{ width: `${pct}%` }} /><span className="as-knob" style={{ left: `${pct}%` }} />{marks.map(m => <u key={m.label + m.at} style={{ left: `${m.at}%` }} />)}</div>
         <div className="as-prog-f"><span>{fromKey(sp.start).getDate()} {MONTHS_S[fromKey(sp.start).getMonth()]} · départ</span><span>{left > 0 ? `${left} jours avant la fin` : 'Arc terminé'}</span><span>{fromKey(sp.end).getDate()} {MONTHS_S[fromKey(sp.end).getMonth()]} · fin</span></div>
       </div>
 
-      <button className="btn ghost as-settings" onClick={() => { setConfirmReset(false); setSettings(true); }}>⚙︎ Personnaliser mon arc</button>
+      <div className="as-actions">
+        {sp.bubbles.length < 8 && <button className="btn ghost" onClick={() => { const b: ArcBubble = { id: uid(), label: '', notes: '', importance: 'mid', stat: STAT_KEYS.find(k => !sp.bubbles.some(x => x.stat === k)) }; set({ bubbles: [...sp.bubbles, b] }); setOpen(b.id); buzz(8); }}>＋ Bulle</button>}
+        <button className="btn ghost" onClick={() => { setConfirmReset(false); setSettings(true); }}>⚙︎ Personnaliser</button>
+      </div>
 
-      {/* ---- notes d'une bulle ---- */}
-      {open && createPortal((() => {
-        const b = sp.bubbles.find(x => x.id === open.id) || open;
-        const i = sp.bubbles.findIndex(x => x.id === b.id);
-        return (
+      {/* ---- une bulle : son nom, son attribut, ton pourquoi, ce que tu as fait ---- */}
+      {open && (() => {
+        const b = sp.bubbles.find(x => x.id === open); if (!b) return null;
+        const i = sp.bubbles.indexOf(b);
+        const feed = b.stat ? state.quests.filter(q => !q.archived && q.stat === b.stat) : [];
+        return createPortal(
           <Modal open onClose={() => setOpen(null)} title={`[ ${String(i + 1).padStart(2, '0')} ] — DOMAINE`}>
-            <label className="field"><span>Nom du domaine</span><input value={b.label} placeholder="ex : Corps, Études, Projet NMB…" onChange={e => saveBubble({ ...b, label: e.target.value })} autoFocus={!b.label} /></label>
-            <label className="field"><span>Mes notes</span><textarea rows={6} value={b.notes} placeholder="Ce que je veux dans ce domaine pendant cet arc…" onChange={e => saveBubble({ ...b, notes: e.target.value })} /></label>
-            <div className="field"><span>Importance</span>
-              <div className="seg three">{(['low', 'mid', 'high'] as const).map(k => <button key={k} className={b.importance === k ? 'on' : ''} onClick={() => saveBubble({ ...b, importance: k })}>{k === 'low' ? 'Petite' : k === 'mid' ? 'Moyenne' : 'Grande'}</button>)}</div>
+            {b.stat && (
+              <div className="as-stat" style={{ ['--sc' as string]: STATS[b.stat].color }}>
+                <span className="as-stat-ic">{STATS[b.stat].icon}</span>
+                <div><b>+{gains.xp[b.stat]} XP</b><small>{gains.done[b.stat]} quête{gains.done[b.stat] > 1 ? 's' : ''} tenue{gains.done[b.stat] > 1 ? 's' : ''} en {STATS[b.stat].label} pendant cet arc</small></div>
+              </div>
+            )}
+            <label className="field"><span>Nom du domaine</span><input value={b.label} placeholder={b.stat ? STATS[b.stat].label : 'ex : Corps, Études, Projet NMB…'} onChange={e => saveBubble({ ...b, label: e.target.value })} /></label>
+            <label className="field"><span>Pourquoi c’est important pour moi</span><textarea rows={4} value={b.notes} placeholder="Ce que je veux devenir dans ce domaine à la fin de cet arc…" onChange={e => saveBubble({ ...b, notes: e.target.value })} /></label>
+            <div className="field"><span>Relié à l’attribut</span>
+              <div className="chips">
+                {STAT_KEYS.map(k => <Chip key={k} active={b.stat === k} color={STATS[k].color} onClick={() => saveBubble({ ...b, stat: k })}>{STATS[k].icon} {STATS[k].label}</Chip>)}
+                <Chip active={!b.stat} onClick={() => saveBubble({ ...b, stat: undefined })}>Aucun</Chip>
+              </div>
             </div>
+            {!b.stat && (
+              <div className="field"><span>Taille</span>
+                <div className="seg three">{(['low', 'mid', 'high'] as const).map(k => <button key={k} className={b.importance === k ? 'on' : ''} onClick={() => saveBubble({ ...b, importance: k })}>{k === 'low' ? 'Petite' : k === 'mid' ? 'Moyenne' : 'Grande'}</button>)}</div>
+              </div>
+            )}
+            {feed.length > 0 && (
+              <div className="field"><span>Les quêtes qui la font grossir</span>
+                <div className="as-feed">{feed.map(q => <span key={q.id}>{q.icon} {q.name}</span>)}</div>
+              </div>
+            )}
+            {b.stat && feed.length === 0 && <p className="muted small">Aucune quête active en {STATS[b.stat].label} : ajoutes-en une dans l’onglet Quêtes pour faire grossir cette bulle.</p>}
             <div className="modal-actions">
               <button className="btn ghost danger" onClick={() => { if (!confirmDel) { setConfirmDel(true); setTimeout(() => setConfirmDel(false), 2500); return; } set({ bubbles: sp.bubbles.filter(x => x.id !== b.id) }); setOpen(null); }}>{confirmDel ? 'Confirmer ?' : 'Supprimer'}</button>
               <button className="btn primary" onClick={() => setOpen(null)}>OK</button>
             </div>
-          </Modal>
-        );
-      })(), document.body)}
+          </Modal>, document.body);
+      })()}
 
       {/* ---- réglages de l'arc ---- */}
       {settings && createPortal(
@@ -251,15 +245,13 @@ export function ArcSpace({ state, c, update }: { state: State; c: Computed; upda
             <label className="field mini"><span>Fin</span><input type="date" value={sp.end} onChange={e => e.target.value && e.target.value > sp.start && set({ end: e.target.value })} /></label>
           </div>
           <button className="link-btn" onClick={() => set({ start: state.arc.start, end: addDays(state.arc.start, state.arc.length) })}>↺ Caler sur mon arc NMB ({state.arc.length} jours)</button>
-          <div className="field" style={{ marginTop: 14 }}><span>Couleur</span>
+          <div className="field" style={{ marginTop: 14 }}><span>Couleur du ciel</span>
             <div className="as-swatches">
               <button className={`as-sw ${sp.palette === 'app' ? 'on' : ''}`} onClick={() => set({ palette: 'app' })}><i style={{ background: appPalette().main }} />Celle de l’app</button>
               {Object.entries(ARC_PALETTES).map(([k, p]) => <button key={k} className={`as-sw ${sp.palette === k ? 'on' : ''}`} onClick={() => set({ palette: k })}><i style={{ background: p.main }} />{p.label}</button>)}
             </div>
           </div>
-          <div className="field"><span>Idée de départ</span>
-            <button className="btn ghost" style={{ width: '100%' }} onClick={() => set({ bubbles: GREAT_GOALS.slice(0, 8).map(g => ({ id: uid(), label: g.title, notes: '', importance: 'mid' as const })) })}>🌍 Mettre mes 8 Great Goals en bulles</button>
-          </div>
+          <button className="btn ghost" style={{ width: '100%' }} onClick={() => set({ bubbles: defaultBubbles() })}>Remettre les 5 bulles de base (mes attributs)</button>
           <div className="modal-actions">
             <button className="btn ghost danger" onClick={() => { if (!confirmReset) { setConfirmReset(true); setTimeout(() => setConfirmReset(false), 2500); return; } update(s => ({ ...s, space: defaultSpace(s) })); setSettings(false); }}>{confirmReset ? 'Tout effacer ?' : 'Réinitialiser'}</button>
             <button className="btn primary" onClick={() => setSettings(false)}>OK</button>
@@ -295,34 +287,36 @@ function Stars({ pal }: { pal: Pal }) {
 }
 
 /* =================== Les bulles (physique au doigt) =================== */
-type B = { id: string; label: string; imp: ArcBubble['importance']; tag: string; color: string; x: number; y: number; hx: number; hy: number; vx: number; vy: number; r: number; base: number; drag: boolean; ox: number; oy: number; fp: number; fa: number; spawn: number; scale: number };
+type BView = { id: string; label: string; sub: string; grow: number; color: string };
+type B = { id: string; label: string; sub: string; tag: string; color: string; x: number; y: number; hx: number; hy: number; vx: number; vy: number; r: number; base: number; drag: boolean; ox: number; oy: number; fp: number; fa: number; spawn: number; scale: number };
 
-function Bubbles({ bubbles, pal, onTap }: { bubbles: ArcBubble[]; pal: Pal; onTap: (b: ArcBubble) => void }) {
+function Bubbles({ bubbles, onTap }: { bubbles: BView[]; onTap: (id: string) => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const model = useRef<B[]>([]);
   const data = useRef(bubbles); data.current = bubbles;
   const tapRef = useRef(onTap); tapRef.current = onTap;
   const dims = useRef({ w: 300, h: 300, dpr: 1 });
+  const sig = bubbles.map(b => `${b.id}|${b.label}|${b.sub}|${b.grow.toFixed(3)}|${b.color}`).join(';');
 
-  /* (re)place les bulles quand la liste, les tailles ou la palette changent, en gardant leur position */
+  /* (re)place les bulles quand la liste ou les tailles changent, en gardant leur position */
   const layout = () => {
     const { w, h } = dims.current, n = data.current.length;
-    const cols = [pal.highlight, pal.main, pal.light, pal.mainSoft];
-    const base = Math.min(w, h) * ({ 1: .27, 2: .21, 3: .18, 4: .165, 5: .155, 6: .145, 7: .137, 8: .13 } as Record<number, number>)[n || 8] ;
+    const m = Math.min(w, h);
+    const base = m * ({ 1: .26, 2: .2, 3: .17, 4: .155, 5: .145, 6: .135, 7: .127, 8: .12 } as Record<number, number>)[n || 8];
     const prev = new Map(model.current.map(b => [b.id, b]));
     model.current = data.current.map((d, i) => {
       let hx = w / 2, hy = h / 2;
-      if (n === 2) hx = w / 2 + (i ? 1 : -1) * Math.min(w, h) * .22;
-      else if (n > 2) { const a = (i / n) * Math.PI * 2 - Math.PI / 2, dist = Math.min(w, h) * ({ 3: .24, 4: .29, 5: .31, 6: .33, 7: .345, 8: .35 } as Record<number, number>)[n]; hx = w / 2 + Math.cos(a) * dist; hy = h / 2 + Math.sin(a) * dist; }
+      if (n === 2) hx = w / 2 + (i ? 1 : -1) * m * .22;
+      else if (n > 2) { const a = (i / n) * Math.PI * 2 - Math.PI / 2, dx = w * .34, dy = h * .34; hx = w / 2 + Math.cos(a) * dx; hy = h / 2 + Math.sin(a) * dy; }
       const p = prev.get(d.id);
-      const r = Math.max(30, base) * IMP_SCALE[d.importance];
-      return p ? { ...p, label: d.label, imp: d.importance, tag: String(i + 1).padStart(2, '0'), color: cols[i % 4], hx, hy, base: r, vx: p.vx || .3, vy: p.vy || .3 }
-        : { id: d.id, label: d.label, imp: d.importance, tag: String(i + 1).padStart(2, '0'), color: cols[i % 4], x: hx, y: hy, hx, hy, vx: 0, vy: 0, r, base: r, drag: false, ox: 0, oy: 0, fp: Math.random() * 6.28, fa: 1.5 + Math.random() * 2, spawn: 0, scale: 1 };
+      const r = Math.max(28, base) * d.grow;
+      const common = { label: d.label, sub: d.sub, tag: String(i + 1).padStart(2, '0'), color: d.color, hx, hy, base: r };
+      return p ? { ...p, ...common, vx: p.vx || .3, vy: p.vy || .3 }
+        : { id: d.id, ...common, x: hx, y: hy, vx: 0, vy: 0, r, drag: false, ox: 0, oy: 0, fp: Math.random() * 6.28, fa: 1.5 + Math.random() * 2, spawn: 0, scale: 1 };
     });
   };
 
-  useEffect(() => { layout(); }, [bubbles, pal]); // eslint-disable-line react-hooks/exhaustive-deps
-
+  useEffect(() => { layout(); }, [sig]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const cv = ref.current; if (!cv) return;
     const ctx = cv.getContext('2d')!;
@@ -340,7 +334,7 @@ function Bubbles({ bubbles, pal, onTap }: { bubbles: ArcBubble[]; pal: Pal; onTa
     const up = () => {
       if (!active) return; const b = active; active = null; b.drag = false;
       const moved = Math.hypot(mx - sx, my - sy), dt = performance.now() - st;
-      if (moved < 8 && dt < 450) { b.vx = b.vy = 0; const d = data.current.find(x => x.id === b.id); if (d) { buzz(8); tapRef.current(d); } }
+      if (moved < 8 && dt < 450) { b.vx = b.vy = 0; buzz(8); tapRef.current(b.id); }
       else { b.vx = Math.max(-30, Math.min(30, b.vx)); b.vy = Math.max(-30, Math.min(30, b.vy)); }
     };
     const ts = (e: TouchEvent) => { const t = e.touches[0]; if (t && down(t.clientX, t.clientY)) e.preventDefault(); };
@@ -411,16 +405,17 @@ function draw(ctx: CanvasRenderingContext2D, b: B, font: string) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const dark = 'rgba(10,6,24,';
   if (b.label.trim()) {
-    ctx.fillStyle = dark + '.6)'; ctx.font = `italic 500 ${Math.max(9, Math.min(13, r / 5.5))}px Georgia, 'Times New Roman', serif`;
-    ctx.fillText(`[ ${b.tag} ]`, 0, -r * .52);
-    const fs = Math.max(10, Math.min(17, r / 3.6));
+    ctx.fillStyle = dark + '.55)'; ctx.font = `italic 500 ${Math.max(9, Math.min(13, r / 5.5))}px Georgia, 'Times New Roman', serif`;
+    ctx.fillText(`[ ${b.tag} ]`, 0, -r * .5);
+    const fs = Math.max(11, Math.min(19, r / 3.4));
     ctx.font = `700 ${fs}px ${font}`; ctx.fillStyle = dark + '.92)';
     const words = b.label.split(/\s+/), lines: string[] = []; let cur = '';
     for (const w of words) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > r * 1.5 && cur) { lines.push(cur); cur = w; } else cur = t; }
     if (cur) lines.push(cur);
-    const shown = lines.slice(0, 3); if (lines.length > 3) shown[2] += '…';
-    const lh = fs * 1.15, y0 = -((shown.length - 1) * lh) / 2 + 3;
+    const shown = lines.slice(0, 2); if (lines.length > 2) shown[1] += '…';
+    const lh = fs * 1.12, y0 = -((shown.length - 1) * lh) / 2 - (b.sub ? fs * .2 : 0);
     shown.forEach((l, i) => ctx.fillText(l, 0, y0 + i * lh, r * 1.7));
+    if (b.sub) { ctx.font = `600 ${Math.max(9, Math.min(13, r / 5))}px ${font}`; ctx.fillStyle = dark + '.65)'; ctx.fillText(b.sub, 0, y0 + shown.length * lh + 2, r * 1.6); }
   } else {
     ctx.fillStyle = dark + '.72)'; ctx.font = `italic 400 ${Math.max(13, Math.min(24, r / 3))}px Georgia, 'Times New Roman', serif`;
     ctx.fillText(`[ ${b.tag} ]`, 0, 0);

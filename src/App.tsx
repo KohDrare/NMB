@@ -93,7 +93,7 @@ export default function App() {
         {tab === 'calendrier' && <Calendrier state={state} c={c} update={update} />}
         {tab === 'quetes' && <Quetes state={state} c={c} update={update} replace={replace} acct={acct} />}
         {tab === 'code' && <RiseHub key={tab} state={state} c={c} update={update} />}
-        {tab === 'arc' && <div className="screen"><ArcSpace state={state} c={c} update={update} /></div>}
+        {tab === 'arc' && <div className="screen arc-screen"><ArcSpace state={state} c={c} update={update} /></div>}
         {tab === 'profil' && <Profile key={tab} startSettings={toSettings} state={state} c={c} update={update} replace={replace} acct={acct} />}
       </main>
 

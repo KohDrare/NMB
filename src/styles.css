@@ -1074,24 +1074,31 @@ html:not(.glass) .tabbar button span:last-child { max-width: 100%; overflow: hid
 .cv-imp small { color: var(--muted); font-size: 12.5px; }
 
 /* ============ Page Arc (adaptation de Spring Fucking Arc) ============ */
-.as { position: relative; overflow: hidden; margin: 4px 0 18px; padding: 16px 14px 14px; border-radius: 26px; isolation: isolate;
-  background: radial-gradient(90% 55% at 50% 38%, color-mix(in srgb, var(--as-bg2) 80%, transparent), transparent 70%), radial-gradient(70% 40% at 85% 100%, color-mix(in srgb, var(--as-main) 14%, transparent), transparent 70%), linear-gradient(180deg, var(--as-bg1), var(--as-bg0));
-  border: 1px solid color-mix(in srgb, var(--as-main) 22%, transparent); color: #fff; }
-.as > * { position: relative; z-index: 1; }
-.as .as-stars { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.as { position: relative; margin: 0; padding: 0; color: #fff; display: flex; flex-direction: column; gap: 4px; min-height: calc(100dvh - 150px); }
+.as > :not(.as-sky) { position: relative; z-index: 1; }
+/* le ciel couvre tout l'écran, derrière la page */
+.as-sky { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(90% 50% at 50% 45%, color-mix(in srgb, var(--as-bg2) 85%, transparent), transparent 72%), radial-gradient(70% 35% at 85% 100%, color-mix(in srgb, var(--as-main) 16%, transparent), transparent 70%), linear-gradient(180deg, var(--as-bg1), var(--as-bg0)); }
+.as-sky .as-stars { position: absolute; inset: 0; width: 100%; height: 100%; }
+.arc-screen { position: relative; }
 .as-import { display: flex; flex-direction: column; gap: 10px; padding: 12px; margin-bottom: 12px; border-radius: 16px; background: rgba(0,0,0,.35); font-size: 14px; }
 .as-top { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--as-light) 70%, #888); }
 .as-clock b { color: #fff; font-weight: 600; }
-.as-head { text-align: center; margin: 22px 0 16px; }
+.as-head { text-align: center; margin: 18px 0 0; }
+.as-why { margin: 10px auto 0; max-width: 300px; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 15px; line-height: 1.4; color: var(--as-light); }
 .as-above, .as-below { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 14px; color: color-mix(in srgb, var(--as-light) 75%, #999); }
 .as-title { font-family: var(--display); font-size: 40px; line-height: 1; letter-spacing: -.02em; margin: 6px 0; font-weight: 700; }
 .as-title em { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 400; color: var(--as-hi); }
 .as-title b { font-weight: 800; letter-spacing: .02em; }
 .as-dates { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: color-mix(in srgb, var(--as-light) 55%, #777); margin-top: 8px; }
 .as-seg { margin: 0 auto 4px; max-width: 280px; }
-.as-canvas { display: block; width: 100%; aspect-ratio: 1 / 1.02; touch-action: pan-y; cursor: grab; }
+.as-canvas { display: block; width: calc(100% + 32px); margin: 0 -16px; height: min(62vh, 520px); touch-action: pan-y; cursor: grab; }
 .as-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
-.as-hint { font-size: 12.5px; color: color-mix(in srgb, var(--as-light) 60%, #888); }
+.as-hint { font-size: 12.5px; text-align: center; color: color-mix(in srgb, var(--as-light) 60%, #888); }
+.as-actions { display: flex; gap: 8px; margin-top: 16px; } .as-actions .btn { flex: 1; }
+.as-stat { display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 12px; border-radius: 16px; background: color-mix(in srgb, var(--sc) 16%, transparent); border: 1px solid color-mix(in srgb, var(--sc) 40%, transparent); }
+.as-stat-ic { font-size: 26px; } .as-stat b { display: block; font-size: 18px; color: var(--sc); } .as-stat small { color: var(--muted); font-size: 13px; }
+.as-feed { display: flex; flex-wrap: wrap; gap: 6px; } .as-feed span { font-size: 13px; padding: 5px 10px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); }
 .as-add { flex: none; padding: 8px 12px; font-size: 13px; }
 .as-time { padding: 12px 0 4px; }
 .as-time-h { text-align: center; font-size: 14px; color: color-mix(in srgb, var(--as-light) 70%, #999); margin-bottom: 10px; }
@@ -1121,7 +1128,7 @@ html:not(.glass) .tabbar button span:last-child { max-width: 100%; overflow: hid
 .as-sw { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 99px; border: 1px solid var(--line); background: none; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
 .as-sw i { width: 14px; height: 14px; border-radius: 50%; }
 .as-sw.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-html.glass .as { border-color: transparent; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.12); }
+html.glass .as-feed span { background: var(--fill); border-color: transparent; }
 html.glass .as-top, html.glass .as-dates, html.glass .as-prog-h, html.glass .as-prog-f { font-family: var(--body); }
 html.glass .as-sw { border-color: transparent; background: var(--fill); }
 

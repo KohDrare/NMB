@@ -101,7 +101,7 @@ export interface State {
 export interface WhyChain { id: string; date: string; topic: string; steps: string[]; root?: string }
 
 /* Page Arc : une période de ta vie, ses domaines en bulles, le temps qui passe. */
-export interface ArcBubble { id: string; label: string; notes: string; importance: 'low' | 'mid' | 'high' }
+export interface ArcBubble { id: string; label: string; notes: string; importance: 'low' | 'mid' | 'high'; stat?: StatKey }
 export interface ArcSpace {
   title: string; above: string; below: string;
   start: string; end: string;               // dates AAAA-MM-JJ (fin exclue, comme sur le site)
