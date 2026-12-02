@@ -235,3 +235,26 @@ html.glass.cahier:not(.light) img[src^="data:image/svg+xml"] { filter: invert(.9
 html.glass.cahier .q-ill { background: none !important; box-shadow: none !important; border: 0 !important; }
 html.glass.cahier .insight { padding: 12px 14px !important; }
 html.glass.cahier .qstat { border: 2px solid var(--ink) !important; border-radius: var(--sk) !important; background: var(--paper) !important; }
+
+/* Moi : la page de garde du cahier */
+html.glass.cahier {
+  & .me-hero, & .me-tile, & .me-now, & .me-attr, & .me-badge, & .me-in, & .me-menu {
+    background: var(--paper) !important; border: 2px solid var(--ink) !important; border-radius: var(--sk) !important; box-shadow: 2px 3px 0 color-mix(in srgb, var(--ink) 14%, transparent) !important; }
+  & .me-tile:nth-child(2n), & .me-attr:nth-child(2n), & .me-badge:nth-child(2n) { border-radius: var(--sk2) !important; }
+  & .me-hero-glow { display: none; }
+  & .me-name, & .me-h, & .me-lvl b, & .me-tile b, & .me-attr-h b, & .me-now-ring b { font-family: var(--title); font-weight: 700; }
+  & .me-name { font-size: 34px; } & .me-h { font-size: 30px; } & .me-lvl b { font-size: 52px; } & .me-tile b { font-size: 30px; }
+  & .me-cls { color: var(--blue); font-family: var(--hand); letter-spacing: .04em; }
+  & .me-av-ring .fg { stroke: var(--blue); filter: none; }
+  & .me-av-ic, & .me-tile span, & .me-attr-ic, & .me-badge span, & .me-in span, & .me-menu button > span { filter: grayscale(1) contrast(1.1); }
+  & .me-xp-bar, & .me-attr-bar, & .me-arc-bar { background: none; border: 1.5px solid var(--ink); border-radius: 3px; height: 10px; }
+  & .me-xp-bar i, & .me-attr-bar i, & .me-arc-bar i { background: repeating-linear-gradient(-45deg, var(--ink) 0 2px, transparent 2px 5px) !important; box-shadow: none; opacity: 1; }
+  & .me-attr-bar { height: 8px; }
+  & .me-attr.top { box-shadow: 0 0 0 2px var(--blue) !important; }
+  & .me-attr.top em { background: var(--hl); color: var(--ink); }
+  & .me-tile.fire b { color: var(--ink); }
+  & .me-badge.on span { background: var(--hl); box-shadow: none; }
+  & .me-badge span { background: transparent; border: 1.5px dashed var(--pencil); }
+  & .me-now-ring { background: radial-gradient(closest-side, var(--paper) 79%, transparent 80% 100%), conic-gradient(var(--blue) calc(var(--p) * 1turn), color-mix(in srgb, var(--ink) 15%, transparent) 0); }
+  & .me-menu button + button { border-top: 1.5px dashed var(--pencil); }
+}
