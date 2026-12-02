@@ -56,10 +56,18 @@ function install() {
     el.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
   };
   addEventListener('pointerdown', glow, { passive: true });
-  // Toucher la barre réduite la redéplie (comme sur iPhone)
+  // La barre d'onglets se rétracte toute seule 1 s après le dernier toucher.
+  // La toucher la redéplie (comme sur iPhone) et relance le délai.
+  let idle = 0;
+  const expand = () => {
+    root.classList.remove('tb-min');
+    clearTimeout(idle);
+    idle = window.setTimeout(() => { if (!document.querySelector('.modal-back')) root.classList.add('tb-min'); }, 1000);
+  };
   addEventListener('pointerdown', e => {
-    if (root.classList.contains('tb-min') && (e.target as Element | null)?.closest?.('.tabbar-pill')) root.classList.remove('tb-min');
+    if ((e.target as Element | null)?.closest?.('.tabbar')) expand();
   }, { passive: true, capture: true });
+  expand();
   addEventListener('pointermove', glow, { passive: true });
 
   // Défilement : titre compact en haut, barre d'onglets réduite en descendant
@@ -69,8 +77,8 @@ function install() {
     requestAnimationFrame(() => {
       const y = scrollY;
       root.classList.toggle('scrolled', y > 56);
-      if (y > 140 && y > last + 6) root.classList.add('tb-min');
-      else if (y < last - 6 || y < 140) root.classList.remove('tb-min');
+      if (y > last + 6) { clearTimeout(idle); root.classList.add('tb-min'); }
+      else if (y < last - 6) expand();
       last = y; ticking = false;
     });
   }, { passive: true });
