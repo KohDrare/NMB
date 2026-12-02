@@ -1850,3 +1850,14 @@ html.vice .dv-mrow .tw-pill { border-radius: 4px; }
 html.vice .tw-pill.k-event, html.vice .tw-pill.k-imp { background: color-mix(in srgb, var(--ic) 35%, rgba(24,6,34,.8)); }
 html.vice .tw-pill.peeked { box-shadow: 0 0 0 3px #fff, 0 0 18px var(--ic); }
 html:not(.glass) .pk, html:not(.glass) .dv-missions { border-radius: 3px; }
+
+/* Semaine : choix Carte / Liste, repères discrets */
+.wk-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wk-top .ap-title { margin-bottom: 0; }
+.wk-mode { flex: none; width: 150px; }
+.wk-mode button { padding: 6px 4px; font-size: 13px; }
+.wk-phase { margin: -4px 2px 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.tw-d { position: relative; }
+.tw-flag { position: absolute; top: -2px; right: 2px; font-size: 12px; font-style: normal; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+html.vice .wk-phase { font-family: var(--display); text-transform: uppercase; letter-spacing: .06em; font-weight: 500; }
+html:not(.glass) .wk-phase { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; }
