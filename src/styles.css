@@ -1871,3 +1871,9 @@ html:not(.glass) .wk-phase { font-family: var(--mono); font-size: 11px; letter-s
 .mo-top .ap-title { margin-bottom: 0; }
 .mo-hint { margin: 0 2px 8px; font-size: 13px; color: var(--muted); }
 html.vice .mo-hint { font-family: var(--display); text-transform: uppercase; letter-spacing: .05em; }
+
+/* Calendrier lié au Day : une quête ratée (heure limite passée) est barrée partout, et rien ne clignote */
+.tw-pill.next { animation: none !important; }
+.tw-pill.miss b, .tw-pill.miss .pill-t, .td-row.miss .td-card b, .ap-qchip.miss, .dv-m.miss b, .pk-title.miss { text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 2px; }
+.tw-pill.miss::after { content: ''; position: absolute; left: 12%; right: 12%; top: 50%; height: 2px; background: var(--bad); transform: rotate(-35deg); border-radius: 2px; opacity: .85; pointer-events: none; }
+.tw-pill.miss { position: relative; }

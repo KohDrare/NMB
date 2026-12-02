@@ -12,7 +12,7 @@ import { LIB } from '../lib/library';
 import { questFromLib } from '../lib/program';
 import { buzz, uid } from '../lib/store';
 import { dayMinute } from '../lib/game';
-import { isAllDay, questKind } from '../lib/focus';
+import { isAllDay, isMissed, nowMinute, questKind } from '../lib/focus';
 import { CATS, CAT_KEYS, fmtDur, guessCat } from '../lib/agenda';
 import { questIcon, viceBlip } from '../components/QuestArt';
 import { Chip, Modal, Panel, RankBadge } from '../components/ui';
@@ -177,7 +177,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
       const ok = isDone(q, state.log[d]?.[q.id]);
       out.push({ key: 'q' + q.id, kind: 'quest', q, slot: slotOfQuest(q), min: (q.libKey && LIB[q.libKey]?.minutes) || 15, icon: q.icon, title: q.name + (q.target ? ` ${q.target} ${q.unit || ''}` : ''),
         sub: `${STATS[q.stat].short}, +${RANK_XP[q.rank]} XP`, color: STATS[q.stat].color,
-        state: ok ? 'ok' : d < c.today ? 'miss' : 'todo', onClick: () => setGuide(q) });
+        state: ok ? 'ok' : d < c.today || (d === c.today && !isAllDay(q) && isMissed(q, nowMinute())) ? 'miss' : 'todo', onClick: () => setGuide(q) });
     }
     for (const e of eventsOn(state, d)) out.push({ key: 'e' + e.id, kind: 'event', slot: slotOfTime(e.time), time: e.time, min: e.dur || 60, icon: CATS[guessCat(e.title, e.cat)].icon, title: e.title,
       sub: [e.time, e.repeat === 'daily' ? 'tous les jours' : e.repeat === 'weekly' ? 'chaque semaine' : ''].filter(Boolean).join(', '), color: CATS[guessCat(e.title, e.cat)].color, onClick: () => setEvEdit(e) });
