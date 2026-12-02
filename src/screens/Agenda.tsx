@@ -46,8 +46,10 @@ export function eventsOn(state: State, day: string): CalEvent[] {
 }
 
 export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'objectifs'; state: State; c: Computed; update: (fn: (s: State) => State) => void }) {
-  const [sel, setSel] = useState(c.today);
-  const [month, setMonth] = useState(() => { const d = fromKey(c.today); return { y: d.getFullYear(), m: d.getMonth() }; });
+  /* on revient là où on était (vue + jour), tant que c'est le même jour */
+  const saved = (() => { try { const o = JSON.parse(localStorage.getItem('nmb.calPos') || 'null'); return o && o.on === c.today ? o as { view: 'semaine' | 'jour' | 'mois'; sel: string; on: string } : null; } catch { return null; } })();
+  const [sel, setSel] = useState(saved?.sel || c.today);
+  const [month, setMonth] = useState(() => { const d = fromKey(saved?.sel || c.today); return { y: d.getFullYear(), m: d.getMonth() }; });
   const [evEdit, setEvEdit] = useState<Partial<CalEvent> | null>(null);
   const [obEdit, setObEdit] = useState<Partial<Objective> | null>(null);
   const [addQuests, setAddQuests] = useState(true);
@@ -55,7 +57,8 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
   const fileRef = useRef<HTMLInputElement>(null);
   const [guide, setGuide] = useState<Quest | null>(null);
   const [msg, setMsg] = useState('');
-  const [view, setView] = useState<'semaine' | 'jour' | 'mois'>('semaine');
+  const [view, setView] = useState<'semaine' | 'jour' | 'mois'>(saved?.view || 'semaine');
+  useEffect(() => { try { localStorage.setItem('nmb.calPos', JSON.stringify({ view, sel, on: c.today })); } catch { /* */ } }, [view, sel, c.today]);
   const [monthOpen, setMonthOpen] = useState(false);
   const [peek, setPeek] = useState<{ d: string; key: string } | null>(null);
   /* tiroir du mois : le tirer vers le haut ouvre le mois en grand (avec le zoom), vers le bas le ferme */
