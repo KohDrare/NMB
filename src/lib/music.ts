@@ -46,6 +46,29 @@ const listeners = new Set<() => void>();
 const emit = () => listeners.forEach(f => f());
 export const onMusic = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 
+/* Sur iPhone, Safari ignore audio.volume : le son passe donc par Web Audio
+   (un gain par lecteur pour les fondus + un gain général pour le volume). */
+type Ctx = { ctx: AudioContext; master: GainNode; g: GainNode[] };
+let web: Ctx | null = null;
+function ensureCtx(): Ctx | null {
+  if (web) { if (web.ctx.state === 'suspended') web.ctx.resume().catch(() => {}); return web; }
+  const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AC) return null;
+  try {
+    const ctx = new AC();
+    const master = ctx.createGain(); master.gain.value = vol; master.connect(ctx.destination);
+    const g = P().map(a => { const n = ctx.createGain(); n.gain.value = 0; ctx.createMediaElementSource(a).connect(n).connect(master); a.volume = 1; return n; });
+    web = { ctx, master, g };
+    return web;
+  } catch { return null; }
+}
+/** Niveau d'un lecteur (0 → 1), sans le volume général. */
+function level(k: number, v: number) {
+  const w = web;
+  if (w) w.g[k].gain.value = v; else P()[k].volume = v * vol;
+}
+const levelOf = (k: number) => web ? web.g[k].gain.value : (P()[k].volume / (vol || 1));
+
 const P = () => {
   if (!players.length) players = [0, 1].map(() => { const a = new Audio(); a.preload = 'auto'; a.ontimeupdate = tick; a.onended = () => { if (!fading) next(0.2); }; return a; });
   return players;
@@ -70,14 +93,16 @@ function next(sec: number, dir = 1) {
   idx = (idx + dir + queue.length) % queue.length;
   setSrc(k, idx);
   const to = P()[k];
-  to.volume = 0; to.currentTime = 0;
+  const fk = cur;
+  level(k, 0); to.currentTime = 0;
   cur = k;
   if (!wanted) { from.pause(); emit(); return; }
+  ensureCtx();
   to.play().catch(() => {});
-  const t0 = performance.now(), dur = Math.max(0.15, sec) * 1000, v0 = from.volume;
+  const t0 = performance.now(), dur = Math.max(0.15, sec) * 1000, v0 = levelOf(fk);
   fading = window.setInterval(() => {
     const t = Math.min(1, (performance.now() - t0) / dur);
-    to.volume = vol * t; from.volume = v0 * (1 - t);
+    level(k, t); level(fk, v0 * (1 - t));
     if (t >= 1) { clearInterval(fading); fading = 0; from.pause(); }
   }, 50);
   emit();
@@ -85,10 +110,10 @@ function next(sec: number, dir = 1) {
 function tryPlay() {
   const a = A();
   if (!wanted || !a.src) return;
-  a.volume = vol;
+  ensureCtx(); level(cur, 1);
   a.play().then(emit).catch(() => {
     // le navigateur attend un toucher : on relance au prochain
-    const go = () => { if (wanted) A().play().then(emit).catch(() => {}); };
+    const go = () => { if (wanted) { ensureCtx(); A().play().then(emit).catch(() => {}); } };
     addEventListener('pointerdown', go, { once: true });
   });
 }
@@ -114,7 +139,7 @@ export const prev = () => { const a = A(); if (a.currentTime > 4) { a.currentTim
 export function seek(t: number) { const a = A(); if (a.duration) { a.currentTime = Math.max(0, Math.min(a.duration - 0.5, t)); emit(); } }
 export function setVolume(v: number) {
   vol = Math.max(0, Math.min(1, v));
-  if (!fading) A().volume = vol;
+  if (web) web.master.gain.value = vol; else if (!fading) A().volume = vol;
   try { localStorage.setItem('nmb.musicVol', String(vol)); } catch { /* */ }
   emit();
 }
