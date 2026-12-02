@@ -238,7 +238,7 @@ export function Onboarding({ onDone, initial, acct }: { onDone: (s: (prev: State
               <div className="help-card">
                 <b>Merci de l’avoir dit.</b>
                 <p>Une app peut t’aider à remettre de la structure, mais elle ne remplace pas quelqu’un à qui parler. Si c’est lourd en ce moment, parles-en à une personne de confiance ou appelle une ligne d’écoute, gratuitement et anonymement.</p>
-                <p className="mono">Belgique · Télé-Accueil <b>107</b> · Centre de Prévention du Suicide <b>0800 32 123</b> (24h/24)</p>
+                <p className="mono">Belgique, Télé-Accueil <b>107</b>, Centre de Prévention du Suicide <b>0800 32 123</b> (24h/24)</p>
                 <button className="btn primary" onClick={next}>Continuer</button>
               </div>
             )}
@@ -315,7 +315,7 @@ export function Onboarding({ onDone, initial, acct }: { onDone: (s: (prev: State
                 {(['luffy', 'goku', 'onizuka'] as const).map(k => (
                   <button key={k} className={`opt voie ${a.voie === k ? 'on' : ''}`} style={{ ['--tc' as string]: PILLARS[k].color }} onClick={() => pickSingle(k)}>
                     <span className="opt-ic">{PILLARS[k].icon}</span>
-                    <span className="voie-body"><b>{PILLARS[k].name} · {PILLARS[k].role}</b><small>« {PILLARS[k].verb} »</small></span>
+                    <span className="voie-body"><b>{PILLARS[k].name}, {PILLARS[k].role}</b><small>« {PILLARS[k].verb} »</small></span>
                     {sugg === k && <span className="reco">RECOMMANDÉ</span>}
                   </button>
                 ))}
@@ -341,10 +341,10 @@ export function Onboarding({ onDone, initial, acct }: { onDone: (s: (prev: State
             <div className="scan" />
             <p className="mono">[ SYSTÈME ] ANALYSE DU JOUEUR…</p>
             <ul className="analyse-lines mono">
-              <li>Modules déchiffrés · 6/6</li>
-              <li>Points faibles · {d.weaknesses.length} ciblés</li>
-              <li>Quêtes prioritaires · {d.focus.length}</li>
-              <li>Programme sur {length} jours · génération</li>
+              <li>Modules déchiffrés, 6/6</li>
+              <li>Points faibles, {d.weaknesses.length} ciblés</li>
+              <li>Quêtes prioritaires, {d.focus.length}</li>
+              <li>Programme sur {length} jours, génération</li>
             </ul>
           </div>
         </div>
@@ -364,7 +364,7 @@ export function Onboarding({ onDone, initial, acct }: { onDone: (s: (prev: State
             <ProfileSheet profile={profile} quests={program.quests.filter(x => !removed.includes(x.id))} length={length} />
           </Panel>
 
-          <Panel label="TES QUÊTES · ORDRE D’ARRIVÉE">
+          <Panel label="TES QUÊTES, ORDRE D’ARRIVÉE">
             <p className="muted small" style={{ marginBottom: 10 }}>{program.finalCount} quêtes au total, {program.startCount} dès le jour 1. Touche une quête pour la retirer. Tu pourras tout modifier plus tard.</p>
             <div className="preset-list">
               {program.quests.map(x => {
@@ -374,9 +374,9 @@ export function Onboarding({ onDone, initial, acct }: { onDone: (s: (prev: State
                   <button key={x.id} className={`preset ${off ? '' : 'on'}`} onClick={() => setRemoved(r => off ? r.filter(y => y !== x.id) : [...r, x.id])}>
                     <span className="preset-ic">{x.icon}</span>
                     <span className="preset-body">
-                      <b>{st.name}{st.target ? ` · ${st.target} ${x.unit}` : ''}</b>
+                      <b>{st.name}{st.target ? `, ${st.target} ${x.unit}` : ''}</b>
                       <small style={{ color: STATS[x.stat].color }}>
-                        {st.from === 0 ? 'Dès le jour 1' : `Débloquée jour ${st.from + 1}`} · {st.days.length}×/sem
+                        {st.from === 0 ? 'Dès le jour 1' : `Débloquée jour ${st.from + 1}`}, {st.days.length}×/sem
                         {last.level > st.level ? ` → ${last.name}${last.target ? ` ${last.target}` : ''}` : ''}
                       </small>
                     </span>
@@ -392,7 +392,7 @@ export function Onboarding({ onDone, initial, acct }: { onDone: (s: (prev: State
             <WeekLoad quests={program.quests.filter(x => !removed.includes(x.id))} busy={profile.busyDays} />
           </Panel>
 
-          <div className="sticky-cta"><button className="btn primary big pulse" onClick={finish}>Lancer l’arc · Jour 1</button></div>
+          <div className="sticky-cta"><button className="btn primary big pulse" onClick={finish}>Lancer l’arc, Jour 1</button></div>
         </div>
       )}
     </div>

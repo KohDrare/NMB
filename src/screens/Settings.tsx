@@ -17,7 +17,7 @@ const AVATARS = ['🗡️', '🐺', '🐉', '🦅', '🦁', '🥷', '👁️', '
 
 const daysLabel = (d: number[]) => d.length === 7 ? 'Tous les jours'
   : [1, 2, 3, 4, 5].every(x => d.includes(x)) && d.length === 5 ? 'En semaine'
-  : [1, 2, 3, 4, 5, 6, 0].filter(x => d.includes(x)).map(x => DAY_SHORT[x]).join(' · ');
+  : [1, 2, 3, 4, 5, 6, 0].filter(x => d.includes(x)).map(x => DAY_SHORT[x]).join(', ');
 
 export function Settings({ state, c, update, replace, acct, part }: {
   part?: 'quetes' | 'profil';
@@ -124,7 +124,7 @@ export function Settings({ state, c, update, replace, acct, part }: {
       </Panel>
 
       <Panel label="MON PROGRAMME">
-        <p className="muted small">Phase {phaseOf(Math.max(0, off), state.arc.length) + 1} · {PHASES[phaseOf(Math.max(0, off), state.arc.length)].name}. Intensité : {state.profile.intensity}. Le détail est dans Moi → Ma fiche joueur.</p>
+        <p className="muted small">Phase {phaseOf(Math.max(0, off), state.arc.length) + 1}, {PHASES[phaseOf(Math.max(0, off), state.arc.length)].name}. Intensité : {state.profile.intensity}. Le détail est dans Moi → Ma fiche joueur.</p>
         <div className="row-btns" style={{ marginTop: 10 }}>
           <button className="btn ghost" onClick={() => setBuilder(true)}>🛠️ Construire moi-même</button>
           <button className="btn ghost" onClick={() => setRedo(true)}>Refaire le questionnaire</button>
@@ -177,7 +177,7 @@ export function Settings({ state, c, update, replace, acct, part }: {
       </Panel>
 
       <Panel label="ARC">
-        <p className="muted small">{state.arc.name} · jour {Math.min(c.arcDay, state.arc.length)} / {state.arc.length}</p>
+        <p className="muted small">{state.arc.name}, jour {Math.min(c.arcDay, state.arc.length)} / {state.arc.length}</p>
         <div className="field"><span>Durée de l’arc actuel</span>
           <div className="chips">
             {[21, 30, 66, 90, 100].map(n => <Chip key={n} active={state.arc.length === n} onClick={() => update(s => ({ ...s, arc: { ...s.arc, length: n } }))}>{n} j</Chip>)}
@@ -186,7 +186,7 @@ export function Settings({ state, c, update, replace, acct, part }: {
         <button className="btn ghost" onClick={() => setNewArc(true)}>Lancer un nouvel arc</button>
         {state.pastArcs.length > 0 && (
           <div className="past-arcs">
-            {state.pastArcs.map(a => <div key={a.id} className="mq"><span>{a.name} · {a.length} j</span><span className="mono">{a.xp} XP</span></div>)}
+            {state.pastArcs.map(a => <div key={a.id} className="mq"><span>{a.name}, {a.length} j</span><span className="mono">{a.xp} XP</span></div>)}
           </div>
         )}
       </Panel>
@@ -204,7 +204,7 @@ export function Settings({ state, c, update, replace, acct, part }: {
       </Panel>
 
       </>}
-      {part !== 'quetes' && <p className="muted small center foot">NMB v0.2 · fait maison</p>}
+      {part !== 'quetes' && <p className="muted small center foot">NMB v0.2, fait maison</p>}
 
       {builder && !editing && <ProgramBuilder state={state} update={update} onClose={() => setBuilder(false)} onCustom={() => setEditing({})} />}
       {editing && <QuestEditor quest={editing} onClose={() => setEditing(null)} onSave={save} onArchive={editing.id ? () => archive(editing.id!) : undefined} />}
@@ -217,7 +217,7 @@ export function Settings({ state, c, update, replace, acct, part }: {
               <button key={i} className={`preset ${has ? 'on' : ''}`} disabled={has}
                 onClick={() => update(s => ({ ...s, quests: [...s.quests, { ...p, id: uid(), createdAt: todayKey() + new Date().toISOString().slice(10) }] }))}>
                 <span className="preset-ic">{p.icon}</span>
-                <span className="preset-body"><b>{p.name}</b><small style={{ color: STATS[p.stat].color }}>{STATS[p.stat].label} · +{RANK_XP[p.rank]} XP</small></span>
+                <span className="preset-body"><b>{p.name}</b><small style={{ color: STATS[p.stat].color }}>{STATS[p.stat].label}, +{RANK_XP[p.rank]} XP</small></span>
                 <RankBadge rank={p.rank} size="sm" />
                 <span className="check">{has ? '✓' : '+'}</span>
               </button>

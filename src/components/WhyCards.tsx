@@ -13,7 +13,7 @@ export function WhyCards({ cards, color, label }: { cards: WhyCard[]; color?: st
     <div className="whyc" style={{ ['--wc' as string]: color || 'var(--accent)' }}>
       <button className={`whyc-card ${flip ? 'flip' : ''}`} onClick={() => { setFlip(f => !f); buzz(8); }} aria-label="Retourner la carte">
         <span className="whyc-inner">
-          <span className="whyc-face front"><small className="mono">{label ? `${label} · ` : ''}QUESTION</small><b>{c.q}</b><em>touche pour retourner</em></span>
+          <span className="whyc-face front"><small className="mono">{label ? `${label}, ` : ''}QUESTION</small><b>{c.q}</b><em>touche pour retourner</em></span>
           <span className="whyc-face back"><small className="mono">RÉPONSE</small><span>{c.a}</span></span>
         </span>
       </button>

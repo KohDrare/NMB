@@ -130,7 +130,7 @@ export function applyTheme(t: ThemeKey) {
   const r = document.documentElement.style;
   r.setProperty('--accent', th.accent);
   r.setProperty('--accent2', th.accent2);
-  r.setProperty('--glow', th.glow);
+  r.setProperty('--glow', 'transparent');   // pas de halos décoratifs
   r.setProperty('--bg', th.bg);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', th.bg);
 }

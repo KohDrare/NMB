@@ -57,7 +57,7 @@ export function QuestEditor({ quest, onSave, onClose, onArchive }: {
             </button>
           ))}
         </div>
-        <small className="hint">Rang {q.rank} · {RANK_LABEL[q.rank as Rank]}. Sois honnête : une quête trop dure qu’on rate rapporte 0.</small>
+        <small className="hint">Rang {q.rank}, {RANK_LABEL[q.rank as Rank]}. Sois honnête : une quête trop dure qu’on rate rapporte 0.</small>
       </div>
 
       <div className="field">

@@ -22,7 +22,7 @@ function Radar({ values }: { values: Record<string, number> }) {
         <polygon key={f} points={STAT_KEYS.map((_, i) => pt(i, R * f).join(',')).join(' ')} fill="none" stroke="rgba(255,255,255,.08)" />
       ))}
       {STAT_KEYS.map((_, i) => { const [x, y] = pt(i, R); return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="rgba(255,255,255,.06)" />; })}
-      <polygon points={poly} fill="var(--glow)" fillOpacity=".35" stroke="var(--accent)" strokeWidth="2" style={{ filter: 'drop-shadow(0 0 6px var(--glow))' }} />
+      <polygon points={poly} fill="var(--accent)" fillOpacity=".18" stroke="var(--accent)" strokeWidth="2" style={{ filter: 'drop-shadow(0 0 6px var(--glow))' }} />
       {STAT_KEYS.map((k, i) => {
         const [x, y] = pt(i, R + 20);
         return <text key={k} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fill={STATS[k].color} fontSize="11" fontFamily="JetBrains Mono" fontWeight="700">{STATS[k].short}</text>;
@@ -110,7 +110,7 @@ export function Status({ state, c, onSettings , embedded }: { embedded?: boolean
                 <div className="qs-body">
                   <div className="qs-top"><b>{(cur.find(x => x.id === q.id) || q).name}</b><span className="mono">{s?.scheduled ? `${Math.round(r * 100)}%` : '—'}</span></div>
                   <Bar value={r} color={STATS[q.stat].color} thin />
-                  <small className="muted">{s?.done || 0} fois · série {s?.streak || 0}j{q.kind === 'count' && s?.total ? ` · ${s.total} ${q.unit} au total` : ''}</small>
+                  <small className="muted">{s?.done || 0} fois, série {s?.streak || 0}j{q.kind === 'count' && s?.total ? `, ${s.total} ${q.unit} au total` : ''}</small>
                 </div>
               </div>
             );

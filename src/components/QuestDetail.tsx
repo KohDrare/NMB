@@ -10,7 +10,7 @@ import { whyCards } from '../lib/why';
 import { useState } from 'react';
 
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
-const daysTxt = (d: number[]) => d.length === 7 ? 'tous les jours' : ORDER.filter(x => d.includes(x)).map(x => DAY_SHORT[x]).join(' · ');
+const daysTxt = (d: number[]) => d.length === 7 ? 'tous les jours' : ORDER.filter(x => d.includes(x)).map(x => DAY_SHORT[x]).join(', ');
 
 export function QuestDetail({ q, state, c, onClose, onEdit, update }: { q: Quest; state: Pick<State, 'quests' | 'profile'>; c?: Computed; onClose: () => void; onEdit?: () => void; update?: (fn: (s: State) => State) => void }) {
   const base = state.quests.find(x => x.id === q.id) || q;
@@ -33,8 +33,8 @@ export function QuestDetail({ q, state, c, onClose, onEdit, update }: { q: Quest
         <div className="qd-head">
           <span className="qd-ic">{q.icon}</span>
           <div>
-            <h3>{q.name}{q.kind === 'count' && q.target ? ` · ${q.target} ${q.unit || ''}` : ''}</h3>
-            <small style={{ color: STATS[q.stat].color }}>{STATS[q.stat].icon} {STATS[q.stat].label} · +{RANK_XP[q.rank]} XP · {daysTxt(q.days)}</small>
+            <h3>{q.name}{q.kind === 'count' && q.target ? `, ${q.target} ${q.unit || ''}` : ''}</h3>
+            <small style={{ color: STATS[q.stat].color }}>{STATS[q.stat].icon} {STATS[q.stat].label}, +{RANK_XP[q.rank]} XP, {daysTxt(q.days)}</small>
           </div>
           <RankBadge rank={q.rank} />
         </div>

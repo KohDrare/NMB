@@ -164,13 +164,13 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     if (arc) for (const q of questsForDay(state, d)) {
       const ok = isDone(q, state.log[d]?.[q.id]);
       out.push({ key: 'q' + q.id, kind: 'quest', q, slot: slotOfQuest(q), min: (q.libKey && LIB[q.libKey]?.minutes) || 15, icon: q.icon, title: q.name + (q.target ? ` ${q.target} ${q.unit || ''}` : ''),
-        sub: `${STATS[q.stat].short} · +${RANK_XP[q.rank]} XP`, color: STATS[q.stat].color,
+        sub: `${STATS[q.stat].short}, +${RANK_XP[q.rank]} XP`, color: STATS[q.stat].color,
         state: ok ? 'ok' : d < c.today ? 'miss' : 'todo', onClick: () => setGuide(q) });
     }
     for (const e of eventsOn(state, d)) out.push({ key: 'e' + e.id, kind: 'event', slot: slotOfTime(e.time), time: e.time, min: e.dur || 60, icon: '🔔', title: e.title,
-      sub: [e.time, e.repeat === 'daily' ? 'tous les jours' : e.repeat === 'weekly' ? 'chaque semaine' : ''].filter(Boolean).join(' · '), color: 'var(--warn)', onClick: () => setEvEdit(e) });
+      sub: [e.time, e.repeat === 'daily' ? 'tous les jours' : e.repeat === 'weekly' ? 'chaque semaine' : ''].filter(Boolean).join(', '), color: 'var(--warn)', onClick: () => setEvEdit(e) });
     for (const [i, e] of calsOn(d).entries()) out.push({ key: 'c' + i, kind: 'imp', slot: e.allDay ? 'any' : slotOfTime(e.time), time: e.time, min: e.allDay ? 0 : spanMin(e.time, e.end), icon: '📅', title: e.title,
-      sub: [e.allDay ? 'toute la journée' : e.time && (e.end ? `${e.time} → ${e.end}` : e.time), e.cal].filter(Boolean).join(' · '), color: e.color });
+      sub: [e.allDay ? 'toute la journée' : e.time && (e.end ? `${e.time} → ${e.end}` : e.time), e.cal].filter(Boolean).join(', '), color: e.color });
     for (const o of state.objectives.filter(o => o.date === d)) out.push({ key: 'o' + o.id, kind: 'obj', slot: 'any', icon: '🎯', title: o.title,
       sub: o.done ? 'objectif atteint ✓' : 'échéance de ton objectif', color: 'var(--accent2)', state: o.done ? 'ok' : 'todo', onClick: () => setObEdit(o) });
     return out.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
@@ -261,7 +261,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
                 {items.filter(i => i.slot === sl.k).map(it => (
                   <div role="button" tabIndex={0} key={it.key} className={`cv-item k-${it.kind} ${it.state || ''} ${it.onClick ? '' : 'static'}`} style={{ ['--ic' as string]: it.color, minHeight: blockH(it.min) }} onClick={it.onClick}>
                     <span className="cv-ic">{it.icon}</span>
-                    <span className="cv-tx"><b>{it.title}</b><small>{[it.time, it.min ? (it.min >= 60 ? `${Math.floor(it.min / 60)} h${it.min % 60 ? ` ${it.min % 60}` : ''}` : `${it.min} min`) : ''].filter(Boolean).join(' · ')}</small></span>
+                    <span className="cv-tx"><b>{it.title}</b><small>{[it.time, it.min ? (it.min >= 60 ? `${Math.floor(it.min / 60)} h${it.min % 60 ? ` ${it.min % 60}` : ''}` : `${it.min} min`) : ''].filter(Boolean).join(', ')}</small></span>
                     {it.kind === 'quest' && it.q && (sel <= c.today
                       ? <button className={`cv-ck ${it.state}`} aria-label={it.state === 'ok' ? 'Décocher' : 'Valider'} onClick={e => { e.stopPropagation(); toggleQuest(it.q!, sel); }}>{it.state === 'ok' ? '✓' : ''}</button>
                       : <span className="cv-ck future" />)}
@@ -297,10 +297,10 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
                 <div className="obj-main">
                 <button className="obj-body" onClick={() => setObEdit(o)}>
                   <b>{o.title}</b>
-                  <small>{STATS[o.stat || 'discipline'].icon} {STATS[o.stat || 'discipline'].label} · {o.done ? 'atteint' : left > 0 ? `dans ${left} j` : left === 0 ? 'aujourd’hui' : `dépassé de ${-left} j`} · {prettyDate(o.date)}</small>
+                  <small>{STATS[o.stat || 'discipline'].icon} {STATS[o.stat || 'discipline'].label}, {o.done ? 'atteint' : left > 0 ? `dans ${left} j` : left === 0 ? 'aujourd’hui' : `dépassé de ${-left} j`}, {prettyDate(o.date)}</small>
                 </button>
                 {o.tpl && OBJ[o.tpl] && OBJ[o.tpl].links.length > 0 && (
-                  <small className="obj-links" style={{ color: TIERS[OBJ[o.tpl].tier].color }}>{TIERS[OBJ[o.tpl].tier].icon} {OBJ[o.tpl].tier === 'racine' ? 'Racine' : 'Fondation'} · pèse sur {OBJ[o.tpl].links.map(l => OBJ[l.to].short.toLowerCase()).join(', ')}</small>
+                  <small className="obj-links" style={{ color: TIERS[OBJ[o.tpl].tier].color }}>{TIERS[OBJ[o.tpl].tier].icon} {OBJ[o.tpl].tier === 'racine' ? 'Racine' : 'Fondation'}, pèse sur {OBJ[o.tpl].links.map(l => OBJ[l.to].short.toLowerCase()).join(', ')}</small>
                 )}
                 {o.tpl && OBJ[o.tpl] && (
                   <div className="obj-guides">
@@ -326,7 +326,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
         <p className="muted small">Importe ton calendrier (boulot, cours, entraînements) pour voir tes journées chargées directement dans NMB, à côté de tes quêtes.</p>
         {(state.calendars || []).map(cal => (
           <div key={cal.id} className="imp-cal" style={{ borderLeftColor: cal.color }}>
-            <div><b>{cal.name}</b><small>{cal.items.length} événements · importé le {prettyDate(cal.importedAt)}</small></div>
+            <div><b>{cal.name}</b><small>{cal.items.length} événements, importé le {prettyDate(cal.importedAt)}</small></div>
             <button className="btn ghost danger" onClick={() => update(s => ({ ...s, calendars: (s.calendars || []).filter(x => x.id !== cal.id) }))}>Retirer</button>
           </div>
         ))}

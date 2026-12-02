@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react';
 import type { Rank } from '../lib/types';
 
+/* « NOTE DU JOUR » → « Note du jour » : pas de surtitres en capitales */
+const sentence = (t: string) => t === t.toUpperCase() ? t.charAt(0) + t.slice(1).toLowerCase() : t;
+
 export function Panel({ label, children, className = '', right }: { label?: string; children: ReactNode; className?: string; right?: ReactNode }) {
   return (
     <section className={`panel ${className}`}>
       <i className="corner tl" /><i className="corner tr" /><i className="corner bl" /><i className="corner br" />
-      {label && <header className="panel-label"><span>{label}</span>{right}</header>}
+      {label && <header className="panel-label"><span>{sentence(label)}</span>{right}</header>}
       {children}
     </section>
   );

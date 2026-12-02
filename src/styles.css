@@ -1239,3 +1239,43 @@ button.cv-ck.miss { border-color: color-mix(in srgb, var(--bad) 60%, transparent
   color: #fff; background: color-mix(in srgb, var(--ic) 30%, transparent); border-left: 2px solid var(--ic); }
 .ap-qchip.ok { opacity: .55; text-decoration: line-through; background: color-mix(in srgb, var(--ic) 15%, transparent); }
 .ap-qchip.miss { opacity: .4; }
+
+/* =====================================================================
+   Moins de réflexes « fait par l'IA » :
+   pas de barres colorées à gauche, pas de halos partout, pas de fondu
+   à chaque page, moins de cartes pour ce qui n'en a pas besoin.
+   ===================================================================== */
+.quest, .rx, .obj, .opt.voie, .parole-day, .tune, .imp-cal, .cal-item.imp { border-left-width: 1px !important; border-left-color: var(--line) !important; }
+.jq, .why, .insight, .phase-note, .creed, .hchains span, .chain-step, .cv-wev, .ap-qchip, .cv-item.k-event, .cv-item.k-imp { border-left: 0 !important; }
+html.glass .cv-item.k-event, html.glass .cv-item.k-imp { border-left: 0 !important; }
+.jq, .why, .creed, .chain-step { padding-left: 0; }
+.screen { animation: none; }
+.corner { filter: none; }
+.panel-label span:first-child { text-shadow: none; letter-spacing: .04em; }
+.tabbar button.on { text-shadow: none; }
+
+/* la couleur des rendez-vous passe par une pastille, plus par une barre */
+.cv-item.k-event .cv-ic, .cv-item.k-imp .cv-ic { background: color-mix(in srgb, var(--ic) 30%, transparent); }
+.cv-item.k-event, .cv-item.k-imp { background: var(--panel) !important; }
+html.glass .cv-item.k-event, html.glass .cv-item.k-imp { background: var(--group) !important; }
+.ap-qchip { background: color-mix(in srgb, var(--ic) 34%, transparent); }
+
+/* Day : la citation et la note ne sont plus des cartes, juste du texte posé sur la page */
+.mantra-card, html.glass .mantra-card { background: none !important; border: 0 !important; box-shadow: none !important; padding: 8px 4px 0; }
+.mantra-card p { font-size: 17px; line-height: 1.45; }
+.q-by { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); font-style: normal; letter-spacing: 0; text-transform: none; font-family: var(--body); }
+.q-by::before { content: '— '; }
+.q-kind { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; font-family: var(--body); letter-spacing: 0; }
+.panel.journal, html.glass .panel.journal { background: none !important; border: 0 !important; box-shadow: none !important; padding-left: 4px; padding-right: 4px; }
+.panel.journal .corner { display: none; }
+.parole-day, html.glass .parole-day { background: var(--panel); }
+html.glass .parole-day { background: var(--group) !important; }
+/* plus de surtitres en capitales dans le style Liquid Glass non plus */
+html.glass .panel-label span:first-child, html.glass .field > span, html.glass .qd-sec h5, html.glass .chain-past h5 { text-transform: none !important; letter-spacing: 0; }
+/* Rise : pas de bulle floue décorative dans les cartes, couleur unie */
+.rcard::after { content: none !important; }
+.rcard { background: color-mix(in srgb, var(--ic) 26%, #12141c) !important; }
+html.glass .rcard { border: 0; }
+/* pas de cartes dans les cartes */
+.insight, html.glass .insight { background: none !important; padding-left: 0; padding-right: 0; }
+.toast small, html.glass .toast small { font-family: var(--body); letter-spacing: 0; text-transform: none; font-size: 12px; }

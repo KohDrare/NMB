@@ -35,7 +35,7 @@ export function ArcMap({ state, c , embedded }: { embedded?: boolean;  state: St
   return (
     <div className="screen">
       {!embedded && <h1 className="screen-title">{state.arc.name} <em>· {L} jours</em></h1>}
-      <p className="muted">{embedded ? `${state.arc.name} · ${L} jours · c` : 'C'}ommencé le {prettyDate(state.arc.start)}</p>
+      <p className="muted">{embedded ? `${state.arc.name}, ${L} jours, c` : 'C'}ommencé le {prettyDate(state.arc.start)}</p>
 
       <div className="kpis">
         <div className="kpi"><b>{held}</b><small>jours tenus</small></div>
@@ -67,16 +67,16 @@ export function ArcMap({ state, c , embedded }: { embedded?: boolean;  state: St
           {Object.entries(MILESTONES).map(([n, m]) => +n <= L && (
             <div key={n} className={`tl-item ${c.arcDay >= +n ? 'on' : ''}`}>
               <span className="tl-dot"><span>{c.arcDay >= +n ? '★' : n}</span></span>
-              <div><b>Jour {n} · {m.title}</b><p className="muted small">{m.text}</p></div>
+              <div><b>Jour {n}, {m.title}</b><p className="muted small">{m.text}</p></div>
             </div>
           ))}
         </div>
       </Panel>
 
-      <Modal open={!!sel} onClose={() => setSel(null)} title={sel ? `JOUR ${c.days.findIndex(d => d.day === sel) + 1} · ${prettyDate(sel).toUpperCase()}` : ''}>
+      <Modal open={!!sel} onClose={() => setSel(null)} title={sel ? `JOUR ${c.days.findIndex(d => d.day === sel) + 1}, ${prettyDate(sel).toUpperCase()}` : ''}>
         {sel && selR && (
           <>
-            <p className="mono">{selR.done}/{selR.scheduled} quêtes · +{selR.xp} XP {selR.perfect ? '· PARFAIT' : ''}</p>
+            <p className="mono">{selR.done}/{selR.scheduled} quêtes, +{selR.xp} XP {selR.perfect ? ', parfait' : ''}</p>
             <div className="mini-quests">
               {questsForDay(state, sel).map(q => {
                 const ok = isDone(q, state.log[sel]?.[q.id]);

@@ -75,18 +75,19 @@ export function RiseHub({ state, c, update }: { state: State; c: Computed; updat
       {/* Le plus important en premier, en grand */}
       <button className="rhero" onClick={() => open('aide')}>
         <span className="rh-ic">🆘</span>
-        <span className="rh-txt"><small>QUAND ÇA COINCE</small><b>J’ai besoin d’aide maintenant</b></span>
+        <span className="rh-txt"><b>J’ai besoin d’aide maintenant</b></span>
         <span className="rh-go">›</span>
       </button>
 
       <div className="parole-day daily" style={{ ['--mc' as string]: daily.m.color }}>
-        <small className="mono">CITATION DU JOUR · {daily.m.name.toUpperCase()}</small>
+        <small className="q-kind">Citation du jour</small>
         <p>« {daily.text} »</p>
+        <small className="q-by">{daily.m.name}</small>
       </div>
 
       <button className="parole-day" style={{ ['--mc' as string]: parole.m.color }} onClick={() => { setParole(p => randomParole(c.today, p.text)); buzz(8); }}>
-        <small className="mono">UNE PAROLE POUR TOI · {parole.m.name.toUpperCase()}</small>
         <p>« {parole.text} »</p>
+        <small className="q-by">{parole.m.name}</small>
         <span className="mono pd-more">↻</span>
       </button>
 

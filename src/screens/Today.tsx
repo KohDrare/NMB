@@ -109,7 +109,7 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
         return ev.length > 0 ? (
           <div className="today-cal">
             <small className="mono">📅 {offset === 0 ? 'AUJOURD’HUI' : prettyDate(day).toUpperCase()} DANS TON CALENDRIER</small>
-            {ev.map((e, i) => <p key={i}><i style={{ background: e.color }} />{e.allDay ? 'Toute la journée' : `${e.time}${e.end ? `–${e.end}` : ''}`} · <b>{e.title}</b></p>)}
+            {ev.map((e, i) => <p key={i}><i style={{ background: e.color }} />{e.allDay ? 'Toute la journée' : `${e.time}${e.end ? `–${e.end}` : ''}`}, <b>{e.title}</b></p>)}
           </div>
         ) : null;
       })()}
@@ -117,7 +117,7 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
       {ch.unlocked.length > 0 && (
         <Panel label="NOUVELLE QUÊTE DÉBLOQUÉE" className="unlock">
           {ch.unlocked.map(q => (
-            <div key={q.id} className="ul-row"><span className="ul-ic">{q.icon}</span><div><b>{q.name}{q.target ? ` ${q.target} ${q.unit}` : ''}</b><small className="muted">Rang {q.rank} · +{RANK_XP[q.rank]} XP · {STATS[q.stat].label}</small></div></div>
+            <div key={q.id} className="ul-row"><span className="ul-ic">{q.icon}</span><div><b>{q.name}{q.target ? ` ${q.target} ${q.unit}` : ''}</b><small className="muted">Rang {q.rank}, +{RANK_XP[q.rank]} XP, {STATS[q.stat].label}</small></div></div>
           ))}
         </Panel>
       )}
@@ -209,8 +209,8 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
 
 
       <div className="mantra-card" style={{ ['--mc' as string]: parole.m.color }} onClick={onCode}>
-        <small className="mono">CITATION DU JOUR · {parole.m.name.toUpperCase()}</small>
         <p>« {parole.text} »</p>
+        <small className="q-by">{parole.m.name}</small>
       </div>
 
       {/* ---- Journal ---- */}

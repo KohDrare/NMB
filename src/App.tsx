@@ -189,7 +189,7 @@ export default function App() {
       {toasts[0] && (
         <div className="toast" key={toasts[0].id} onClick={() => setToasts(x => x.slice(1))}>
           <span className="toast-ic">{toasts[0].icon}</span>
-          <div><small>SUCCÈS DÉBLOQUÉ</small><b>{toasts[0].title}</b><p>{toasts[0].desc}</p></div>
+          <div><small>Succès débloqué</small><b>{toasts[0].title}</b><p>{toasts[0].desc}</p></div>
         </div>
       )}
     </div>

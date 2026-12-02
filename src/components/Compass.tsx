@@ -96,7 +96,7 @@ export function WhyChainTool({ state, update }: { state: State; update: (fn: (s:
 
   return (
     <>
-      <p className="muted small">À utiliser en cas de : {CHAIN_WHEN.join(' · ')}. Le mieux reste d’écrire à la main ; ici c’est la version rapide.</p>
+      <p className="muted small">À utiliser en cas de : {CHAIN_WHEN.join(', ')}. Le mieux reste d’écrire à la main ; ici c’est la version rapide.</p>
       <div className="chain">
         <label className="field"><span>Ce que je veux faire (ou arrêter)</span>
           <input value={topic} onChange={e => setTopic(e.target.value)} placeholder="ex : arrêter de scroller le soir" maxLength={80} disabled={steps.length > 0} />
@@ -129,7 +129,7 @@ export function WhyChainTool({ state, update }: { state: State; update: (fn: (s:
       </div>
 
       <div className="chain-express">
-        <small className="mono">VERSION EXPRESS · 30 SECONDES</small>
+        <small className="mono">VERSION EXPRESS, 30 SECONDES</small>
         <b>Avant une action importante : « Pourquoi je fais ça, vraiment ? »</b>
         <span>Réponse faible → tu simplifies. Réponse forte → tu agis.</span>
       </div>

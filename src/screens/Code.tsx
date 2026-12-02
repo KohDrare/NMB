@@ -31,7 +31,7 @@ function MasterSheet({ m, onClose }: { m: Master; onClose: () => void }) {
       <p className="ms-core">{m.core}</p>
       <p className="muted">{m.essence}</p>
       <button className="ms-parole" onClick={() => { setI(x => (x + 1) % m.paroles.length); buzz(8); }}>
-        <small className="mono">PAROLE · touche pour une autre</small>
+        <small className="mono">PAROLE, touche pour une autre</small>
         <span>« {m.paroles[i]} »</span>
       </button>
       <h5>Ses leçons</h5>
@@ -83,7 +83,7 @@ export function Code({ state, c, update, part }: { state: State; c: Computed; up
       {!part && <>
       {/* ---- Parole du jour ---- */}
       <button className="parole-day" style={{ ['--mc' as string]: parole.m.color }} onClick={() => { setPIdx(x => x + 5); buzz(8); }}>
-        <small className="mono">PAROLE DU JOUR · {parole.m.name.toUpperCase()}</small>
+        <small className="mono">PAROLE DU JOUR, {parole.m.name.toUpperCase()}</small>
         <p>« {parole.text} »</p>
         <span className="mono pd-more">↻ une autre</span>
       </button>
@@ -152,7 +152,7 @@ export function Code({ state, c, update, part }: { state: State; c: Computed; up
         </div>
       </div>
       <div className="duel">
-        <div className="duel-row head"><span className="mono">Sur…</span><b style={{ color: '#5c9dff' }}>Jedi · lumière</b><b style={{ color: '#ff2d46' }}>Sith · ténèbres</b></div>
+        <div className="duel-row head"><span className="mono">Sur…</span><b style={{ color: '#5c9dff' }}>Jedi, lumière</b><b style={{ color: '#ff2d46' }}>Sith, ténèbres</b></div>
         {DUEL.map(([k, j, s]) => <div key={k} className="duel-row"><span className="mono">{k}</span><span>{j}</span><span className="muted">{s}</span></div>)}
       </div>
       <div className="chain-box">
@@ -178,12 +178,12 @@ export function Code({ state, c, update, part }: { state: State; c: Computed; up
         <p className="rit-q">🏴‍☠️ Être sincère avant d’être impressionnant.</p>
         <p className="rit-q">🏍️ Chercher à comprendre avant de juger.</p>
         <p className="rit-q">🏴‍☠️ Face à un problème : répondre par une action concrète.</p>
-        <h5 className="fold-h">Le soir · ai-je vécu Rise ?</h5>
+        <h5 className="fold-h">Le soir, ai-je vécu Rise ?</h5>
         {EVENING.map((e, i) => <p key={i} className="rit-q"><span>{PILLARS[e.p].icon}</span>{e.t}</p>)}
         <p className="muted small" style={{ marginTop: 8 }}>Le fil conducteur : quand tu remarques que tu es parti dans ta tête, reviens. Une respiration. Le présent.</p>
       </details>
       <details className="fold">
-        <summary>🧭 La boussole · trier avant de réfléchir</summary>
+        <summary>🧭 La boussole, trier avant de réfléchir</summary>
         <div className="compass">
           <div><h5 style={{ color: '#5fd6a4' }}>Ce qui compte</h5>{COMPASS.yes.map(x => <p key={x}>• {x}</p>)}</div>
           <div><h5 style={{ color: '#ff6b70' }}>Ce qui ne compte pas</h5>{COMPASS.no.map(x => <p key={x} className="muted">• {x}</p>)}</div>
@@ -191,7 +191,7 @@ export function Code({ state, c, update, part }: { state: State; c: Computed; up
         <p className="compass-q">{COMPASS.q}</p>
       </details>
       <details className="fold">
-        <summary>∞ L’algorithme · la boucle de base</summary>
+        <summary>∞ L’algorithme, la boucle de base</summary>
         <ol className="algo">
           {ALGO.map((a, i) => <li key={i}><span className="mono" style={{ color: PILLARS[a.p].color }}>{String(i + 1).padStart(2, '0')}</span>{a.t}</li>)}
           <li><span className="mono" style={{ color: PILLARS.presence.color }}>∞</span><b>Ne jamais abandonner sa liberté : répéter.</b></li>

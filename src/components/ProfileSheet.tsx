@@ -9,7 +9,7 @@ import { RankBadge } from './ui';
 
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 const INT_LABEL = { doux: 'Douce', equilibre: 'Équilibrée', hardcore: 'Intense', extreme: 'Extrême' };
-const daysTxt = (d: number[]) => d.length === 7 ? 'tous les jours' : ORDER.filter(x => d.includes(x)).map(x => DAY_SHORT[x]).join(' · ');
+const daysTxt = (d: number[]) => d.length === 7 ? 'tous les jours' : ORDER.filter(x => d.includes(x)).map(x => DAY_SHORT[x]).join(', ');
 
 const SUMMARY: { id: string; label: string }[] = [
   { id: 'life', label: 'Ta vie en ce moment' }, { id: 'areas', label: 'Domaines prioritaires' }, { id: 'habit', label: 'Mauvaises habitudes' },
@@ -43,12 +43,12 @@ export function ProfileSheet({ profile, quests, length }: { profile: Profile; qu
     <div className="sheet">
       <div className="sheet-head">
         <span className="sh-sigil">{cls.sigil}</span>
-        <div><small className="mono">FICHE JOUEUR</small><h3>{profile.avatar} {profile.name} · {cls.name}</h3><p className="muted small">{cls.text}</p></div>
+        <div><small className="mono">FICHE JOUEUR</small><h3>{profile.avatar} {profile.name}, {cls.name}</h3><p className="muted small">{cls.text}</p></div>
       </div>
 
       {hasAnswers && (
         <section>
-          <h4>01 · Ce que tu as répondu</h4>
+          <h4>Ce que tu as répondu</h4>
           <div className="sh-answers">
             {SUMMARY.map(s => { const t = answerText(a, s.id); return t ? <div key={s.id} className="sh-row"><span>{s.label}</span><b>{t}</b></div> : null; })}
             {profile.busyDays.length > 0 && <div className="sh-row"><span>Jours chargés</span><b>{ORDER.filter(x => profile.busyDays.includes(x)).map(x => DAY_SHORT[x]).join(', ')}</b></div>}
@@ -58,7 +58,7 @@ export function ProfileSheet({ profile, quests, length }: { profile: Profile; qu
       )}
 
       <section>
-        <h4>02 · Comment le Système a réglé ton programme</h4>
+        <h4>Comment le Système a réglé ton programme</h4>
         <div className="sh-facts">
           <div><b>{INT_LABEL[profile.intensity]}</b><small>intensité</small></div>
           <div><b>{staged.length}</b><small>quêtes au total</small></div>
@@ -76,7 +76,7 @@ export function ProfileSheet({ profile, quests, length }: { profile: Profile; qu
       </section>
 
       <section>
-        <h4>03 · Pourquoi ces quêtes</h4>
+        <h4>Pourquoi ces quêtes</h4>
         <div className="sh-quests">
           {staged.map(q => {
             const st = q.stages!;
@@ -96,12 +96,12 @@ export function ProfileSheet({ profile, quests, length }: { profile: Profile; qu
       </section>
 
       <section>
-        <h4>04 · Les phases</h4>
-        {PHASES.map((ph, i) => <div key={i} className="sh-row"><span>{i + 1}. {ph.name} · J{starts[i] + 1}–{starts[i + 1] ?? length}</span><b>{staged.filter(q => q.stages![0].from >= starts[i] && q.stages![0].from < (starts[i + 1] ?? length)).length} nouvelle(s)</b></div>)}
+        <h4>Les phases</h4>
+        {PHASES.map((ph, i) => <div key={i} className="sh-row"><span>{i + 1}. {ph.name}, J{starts[i] + 1}–{starts[i + 1] ?? length}</span><b>{staged.filter(q => q.stages![0].from >= starts[i] && q.stages![0].from < (starts[i + 1] ?? length)).length} nouvelle(s)</b></div>)}
       </section>
 
       <section>
-        <h4>05 · Sur quoi c’est basé</h4>
+        <h4>Sur quoi c’est basé</h4>
         <ul className="sh-list">
           <li><b>66 jours en moyenne</b> pour qu’une habitude devienne automatique (de 18 à 254 jours selon les gens) : étude de Phillippa Lally, UCL.</li>
           <li><b>Rater un jour n’efface rien</b> : dans la même étude, un oubli isolé n’a pas freiné la formation de l’habitude. C’est la répétition qui compte.</li>

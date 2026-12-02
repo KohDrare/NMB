@@ -96,7 +96,7 @@ export function HabitMap() {
       {o && (
         <div className="hdetail" style={{ ['--tc' as string]: TIERS[o.tier].color }}>
           <h4>{o.icon} {o.title}</h4>
-          <small style={{ color: TIERS[o.tier].color }}>{TIERS[o.tier].icon} {TIERS[o.tier].label}{inf.length ? ` · touche ${inf.length} objectif${inf.length > 1 ? 's' : ''} en tout (direct + indirect)` : ''}</small>
+          <small style={{ color: TIERS[o.tier].color }}>{TIERS[o.tier].icon} {TIERS[o.tier].label}{inf.length ? `, touche ${inf.length} objectif${inf.length > 1 ? 's' : ''} en tout (direct + indirect)` : ''}</small>
           {cas.chains.length > 0 && <><h5>La cascade</h5><div className="hchains">{[...new Set(cas.chains.map(c => c.join('>')))].slice(0, 8).map(c => <span key={c}>{c.split('>').map(nm).join('  →  ')}</span>)}</div></>}
           {o.links.length > 0 && <><h5>Agit sur</h5>{o.links.map(l => <p key={l.to}><b>{nm(l.to)}</b> : {l.why}</p>)}</>}
           {causesOf(sel).length > 0 && <><h5>Vient de</h5>{causesOf(sel).map(c => <p key={c.from.k}><b>{c.from.icon} {c.from.short}</b> : {c.why}</p>)}</>}
@@ -175,11 +175,11 @@ export function Addiction() {
 
       <Panel label="AIDE GRATUITE EN BELGIQUE">
         <div className="helplines">
-          <p><b>Infor-Drogues & Addictions</b> · drogues, alcool, écrans, jeux · <span className="mono">02 227 52 52</span></p>
-          <p><b>Tabacstop</b> · tabac et vape, coaching gratuit · <span className="mono">0800 111 00</span></p>
-          <p><b>Aide Alcool</b> · aide en ligne · <span className="mono">aide-alcool.be</span></p>
-          <p><b>Jeux d’argent</b> · aide en ligne · <span className="mono">joueurs.aide-en-ligne.be</span></p>
-          <p><b>Si ça va vraiment mal</b> · Centre de Prévention du Suicide · <span className="mono">0800 32 123</span></p>
+          <p><b>Infor-Drogues & Addictions</b>, drogues, alcool, écrans, jeux, <span className="mono">02 227 52 52</span></p>
+          <p><b>Tabacstop</b>, tabac et vape, coaching gratuit, <span className="mono">0800 111 00</span></p>
+          <p><b>Aide Alcool</b>, aide en ligne, <span className="mono">aide-alcool.be</span></p>
+          <p><b>Jeux d’argent</b>, aide en ligne, <span className="mono">joueurs.aide-en-ligne.be</span></p>
+          <p><b>Si ça va vraiment mal</b>, Centre de Prévention du Suicide, <span className="mono">0800 32 123</span></p>
         </div>
       </Panel>
     </>

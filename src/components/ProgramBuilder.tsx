@@ -80,7 +80,7 @@ export function ProgramBuilder({ state, update, onClose, onCustom }: { state: St
         <header className="modal-head"><span>CONSTRUIRE MON PROGRAMME</span><button className="icon-btn" onClick={onClose} aria-label="Fermer">✕</button></header>
         <p className="muted small">Tu choisis tout toi-même : les quêtes, leurs jours, quand elles commencent, et tes objectifs. Tu peux revenir ici quand tu veux (Réglages).</p>
         <div className="seg three" style={{ margin: '10px 0' }}>
-          <button className={tab === 'quetes' ? 'on' : ''} onClick={() => setTab('quetes')}>⚔️ Quêtes · {active.length}</button>
+          <button className={tab === 'quetes' ? 'on' : ''} onClick={() => setTab('quetes')}>⚔️ Quêtes, {active.length}</button>
           <button className={tab === 'objectifs' ? 'on' : ''} onClick={() => setTab('objectifs')}>🏆 Objectifs</button>
           <button className={tab === 'arc' ? 'on' : ''} onClick={() => setTab('arc')}>🗓️ Arc</button>
         </div>
@@ -94,7 +94,7 @@ export function ProgramBuilder({ state, update, onClose, onCustom }: { state: St
                 return (
                   <button key={l.key} className={`preset ${on ? 'on' : ''}`} onClick={() => open(l.key)}>
                     <span className="preset-ic">{l.icon}</span>
-                    <span className="preset-body"><b>{l.levels[0].name}{l.levels[0].target ? ` ${l.levels[0].target} ${l.unit || ''}` : ''}</b><small style={{ color: STATS[l.stat].color }}>{STATS[l.stat].label} · {l.levels.length} niveaux{on ? ' · déjà dans ton programme' : ''}</small></span>
+                    <span className="preset-body"><b>{l.levels[0].name}{l.levels[0].target ? ` ${l.levels[0].target} ${l.unit || ''}` : ''}</b><small style={{ color: STATS[l.stat].color }}>{STATS[l.stat].label}, {l.levels.length} niveaux{on ? ', déjà dans ton programme' : ''}</small></span>
                     <span className="check">{on ? '✓' : '+'}</span>
                   </button>
                 );
@@ -111,7 +111,7 @@ export function ProgramBuilder({ state, update, onClose, onCustom }: { state: St
               <div className="bq-levels">
                 {lq.levels.map((L, i) => (
                   <button key={i} className={`bq-lv ${draft.level === i ? 'on' : ''}`} onClick={() => setDraft({ ...draft, level: i, days: daysFor(L.freq, !!lq.physical, state.profile.restDay) })}>
-                    <RankBadge rank={L.rank} size="sm" /><span>{L.name}{L.target ? ` · ${L.target} ${lq.unit || ''}` : ''}</span><small className="mono">{L.freq >= 7 ? '7/7' : `${L.freq}×/sem`}</small>
+                    <RankBadge rank={L.rank} size="sm" /><span>{L.name}{L.target ? `, ${L.target} ${lq.unit || ''}` : ''}</span><small className="mono">{L.freq >= 7 ? '7/7' : `${L.freq}×/sem`}</small>
                   </button>
                 ))}
               </div>
