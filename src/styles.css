@@ -1326,3 +1326,42 @@ html.light .journal textarea, html.light .field input, html.light .field textare
 html.light.glass .journal textarea, html.light.glass .field input, html.light.glass .field textarea { background: var(--fill); }
 html.light .tabbar { background: rgba(255,255,255,.92); border-top-color: var(--line); }
 html.light.glass .tabbar { background: none; }
+
+/* ---------- Mode jour : corrections ---------- */
+/* surfaces sombres codées en dur → claires */
+html.light .whyc-face.front, html.light.glass .whyc-face.front { background: linear-gradient(150deg, color-mix(in srgb, var(--wc) 20%, #fff), #fff 75%); color: var(--text); }
+html.light .whyc-face.back, html.light.glass .whyc-face.back { background: linear-gradient(150deg, color-mix(in srgb, var(--wc) 26%, #fff), color-mix(in srgb, var(--wc) 10%, #fff)); color: var(--text); }
+html.light .whyc-face small { color: color-mix(in srgb, var(--wc) 60%, #000); }
+html.light .whyc-face em { color: var(--muted); }
+html.light.glass .sys, html.light.glass .tour { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, #fff), #fff 70%); }
+html.light.glass .gg.on { background: linear-gradient(160deg, color-mix(in srgb, var(--gc) 18%, #fff), #fff); }
+html.light .parole-day, html.light.glass .parole-day { background: #fff !important; }
+html.light .rmaster, html.light.glass .rmaster { background: linear-gradient(180deg, color-mix(in srgb, var(--ic) 24%, #fff), #fff 85%) !important; color: var(--text); border-color: var(--line); }
+html.light .rmaster b { color: color-mix(in srgb, var(--ic) 55%, #000); }
+html.light .rmaster small { color: var(--muted); }
+html.light .master { background: #fff; }
+/* couleurs des attributs trop pâles sur blanc → assombries */
+html.light :not(.as *)[style*="color: rgb(93, 255, 168)"] { color: #18a15c !important; }
+html.light :not(.as *)[style*="color: rgb(255, 209, 102)"] { color: #b88600 !important; }
+html.light :not(.as *)[style*="color: rgb(76, 201, 255)"] { color: #0a86c2 !important; }
+html.light :not(.as *)[style*="color: rgb(255, 93, 93)"] { color: #d93636 !important; }
+html.light :not(.as *)[style*="color: rgb(197, 139, 255)"] { color: #8a45d6 !important; }
+html.light :not(.as *)[style*="color: rgb(255, 159, 67)"] { color: #cf6a0c !important; }
+html.light [style*="background-color: rgb"] { color: inherit; }
+/* carte de l'arc (Moi → Mon programme) */
+html.light .cell { color: rgba(0,0,0,.45); }
+html.light .cell.future { background: rgba(0,0,0,.05); }
+html.light .cell.rest { background: rgba(0,0,0,.09); }
+html.light .cell.pending { background: rgba(0,0,0,.07); }
+html.light .cell.partial { color: rgba(0,0,0,.65); }
+html.light .cell.missed { background: rgba(224,48,63,.14); color: #c0303d; }
+html.light .cell.today { border-color: var(--text); }
+html.light .cell.held, html.light .cell.perfect, html.light .cell.ms.perfect, html.light .cell.ms.held { color: #fff; }
+/* la page Arc reste toujours de nuit : on lui remet ses couleurs sombres */
+html.light .as {
+  --text: #f5f5f7; --muted: rgba(235,235,245,.62); --tertiary: rgba(235,235,245,.32);
+  --panel: rgba(28,28,30,.72); --group: rgba(28,28,30,.72); --group2: rgba(44,44,46,.9); --line: rgba(255,255,255,.1);
+  --sep: rgba(84,84,88,.5); --fill: rgba(120,120,128,.24); color: var(--text);
+  --lg-bg: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04) 60%, rgba(255,255,255,.07));
+}
+html.light .as .panel, html.light .as .btn.ghost { color: var(--text); }
