@@ -47,7 +47,7 @@ export function scoreQuest(state: State, c: Computed, q: Quest, now: number): Sc
   // ratée hier : elle revient en tête
   const y = addDays(c.today, -1);
   if (y >= state.arc.start && q.days.includes(weekday(y)) && !isDone(q, state.log[y]?.[q.id])) { score += 8; if (!st || st.streak < 3) why = 'Ratée hier, on la reprend'; }
-  if (root && !(st && st.streak >= 3)) why = 'Ta racine';
+  // (plus d'étiquette « Ta racine » affichée à côté de « Maintenant »)
   return { q, score, why, m };
 }
 
