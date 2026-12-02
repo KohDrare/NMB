@@ -29,7 +29,7 @@ const TABS: { k: Tab; label: string; icon: string }[] = [
 ];
 
 /* sous-titres de la roue des pages (style Vice) */
-const WHEEL_SUB: Record<Tab, string> = { today: 'Missions du jour', calendrier: 'Agenda', code: 'Quêtes, maîtres et guides', arc: 'Ton arc', profil: 'Profil et potes' };
+const WHEEL_SUB: Record<Tab, string> = { today: 'Missions du jour', calendrier: 'Calendrier', code: 'Quêtes, maîtres et guides', arc: 'Ton arc', profil: 'Profil et potes' };
 
 /* Icônes au trait façon SF Symbols */
 const IC: Record<string, React.ReactElement> = {
@@ -176,7 +176,7 @@ export default function App() {
       {ui === 'vice' ? (
         <><MusicButton on={!!state.music?.on} toggle={() => update(s => ({ ...s, music: { ...s.music, on: !s.music?.on } }))} />
         <PageWheel current={tab} onGo={k => go(k as Tab)}
-          items={TABS.map(t => ({ k: t.k, label: t.label, sub: WHEEL_SUB[t.k], icon: IC[t.k] }))} /></>
+          items={TABS.map(t => ({ k: t.k, label: t.k === 'calendrier' ? 'Agenda' : t.label, sub: WHEEL_SUB[t.k], icon: IC[t.k] }))} /></>
       ) : glass ? (
         <nav className="tabbar">
           <div className="tabbar-pill" ref={pillRef} onPointerDown={scrubStart} onPointerMove={scrubMove} onPointerUp={scrubEnd} onPointerCancel={scrubCancel}>
