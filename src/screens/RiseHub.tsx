@@ -8,11 +8,19 @@ import { Code, type RisePart } from './Code';
 import { GreatGoals, ModeEmploi, Revision, WhyChainTool } from '../components/Compass';
 import { Addiction, HabitMap } from '../components/Understand';
 import { Panel } from '../components/ui';
+import type { Who } from '../lib/account';
+import type { SyncState } from '../lib/store';
+import { Settings } from './Settings';
+import { Agenda } from './Agenda';
 
 /* Rise : une page d'accueil claire, puis on entre dans une rubrique (comme Réglages sur iPhone). */
-type Sub = RisePart | 'goals' | 'revision' | 'chain' | 'mode' | 'map' | 'addiction';
+type Sub = RisePart | 'mesquetes' | 'objectifs' | 'goals' | 'revision' | 'chain' | 'mode' | 'map' | 'addiction';
 interface Row { k: Sub; icon: string; color: string; title: string; sub: string }
 const GROUPS: { title: string; rows: Row[] }[] = [
+  { title: 'Mon programme', rows: [
+    { k: 'mesquetes', icon: '⚔️', color: '#0a84ff', title: 'Mes quêtes', sub: 'Ajoute, modifie ou retire tes quêtes' },
+    { k: 'objectifs', icon: '🎯', color: '#ff9f0a', title: 'Objectifs', sub: 'Ce que tu vises, avec une date' },
+  ] },
   { title: 'Quand ça coince', rows: [
     { k: 'aide', icon: '🆘', color: '#ff453a', title: 'J’ai besoin d’aide maintenant', sub: 'Peur, échec, colère, pas de motivation… un réflexe tout de suite' },
     { k: 'chain', icon: '🧠', color: '#bf5af2', title: 'La chaîne des pourquoi', sub: 'Trouver la vraie raison en 3 minutes' },
@@ -34,7 +42,8 @@ const GROUPS: { title: string; rows: Row[] }[] = [
 ];
 const ALL = GROUPS.flatMap(g => g.rows);
 
-export function RiseHub({ state, c, update }: { state: State; c: Computed; update: (fn: (s: State) => State) => void }) {
+export function RiseHub(p: { state: State; c: Computed; update: (fn: (s: State) => State) => void; replace: (s: State) => void; acct: { user: Who; sync: SyncState } }) {
+  const { state, c, update } = p;
   const [sub, setSub] = useState<Sub | null>(null);
   const [parole, setParole] = useState(() => randomParole(c.today));
   const daily = citationOfDate(c.today);
@@ -47,6 +56,8 @@ export function RiseHub({ state, c, update }: { state: State; c: Computed; updat
       <div className="screen">
         <PageHead title={row.title} sub={row.sub} back="Rise" onBack={() => { setSub(null); scrollTo(0, 0); }} />
         {isCode && <Code state={state} c={c} update={update} part={sub as RisePart} />}
+        {sub === 'mesquetes' && <Settings {...p} part="quetes" />}
+        {sub === 'objectifs' && <Agenda state={state} c={c} update={update} part="objectifs" />}
         {sub === 'goals' && <GreatGoals state={state} />}
         {sub === 'revision' && <Panel label="CARTES"><Revision state={state} /></Panel>}
         {sub === 'chain' && <Panel label="BRAIN HACK"><WhyChainTool state={state} update={update} /></Panel>}
@@ -71,6 +82,11 @@ export function RiseHub({ state, c, update }: { state: State; c: Computed; updat
   return (
     <div className="screen rise-home">
       <PageHead title="Rise" sub="Ton manuel mental : quoi faire quand ça coince, et pourquoi tu fais tout ça." />
+
+      {/* Ton programme : tes quêtes et tes objectifs */}
+      <div className="rgrid">
+        <Tile k="mesquetes" /><Tile k="objectifs" />
+      </div>
 
       {/* Le plus important en premier, en grand */}
       <button className="rhero" onClick={() => open('aide')}>

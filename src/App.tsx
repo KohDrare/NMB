@@ -8,26 +8,24 @@ import { ACHIEVEMENTS, compute, hunterRank, type Achievement } from './lib/game'
 import { Onboarding } from './screens/Onboarding';
 import { Today } from './screens/Today';
 import { Calendrier } from './screens/Calendrier';
-import { Quetes } from './screens/Quetes';
 import { RiseHub } from './screens/RiseHub';
 import { Profile } from './screens/Profile';
 import { ArcSpace } from './components/ArcSpace';
 import { RankBadge } from './components/ui';
 
-type Tab = 'today' | 'calendrier' | 'quetes' | 'code' | 'arc' | 'profil';
+type Tab = 'today' | 'calendrier' | 'code' | 'arc' | 'profil';
 interface Float { id: number; x: number; y: number; text: string; sub?: string }
 
 const TABS: { k: Tab; label: string; icon: string }[] = [
   { k: 'today', label: 'Day', icon: '⚔' },
   { k: 'calendrier', label: 'Calendrier', icon: '▦' },
-  { k: 'quetes', label: 'Quêtes', icon: '☰' },
   { k: 'code', label: 'Rise', icon: '☯' },
   { k: 'arc', label: 'Arc', icon: '◈' },
   { k: 'profil', label: 'Moi', icon: '◉' },
 ];
 
 /* sous-titres de la roue des pages (style Vice) */
-const WHEEL_SUB: Record<Tab, string> = { today: 'Missions du jour', calendrier: 'Agenda', quetes: 'Programme', code: 'Maîtres et guides', arc: 'Ton arc', profil: 'Profil et potes' };
+const WHEEL_SUB: Record<Tab, string> = { today: 'Missions du jour', calendrier: 'Agenda', code: 'Quêtes, maîtres et guides', arc: 'Ton arc', profil: 'Profil et potes' };
 
 /* Icônes au trait façon SF Symbols */
 const IC: Record<string, React.ReactElement> = {
@@ -156,8 +154,7 @@ export default function App() {
       <main>
         {tab === 'today' && <Today state={state} c={c} update={update} onXp={onXp} onSettings={() => { setToSettings(true); setTab('profil'); }} onCode={() => setTab('code')} />}
         {tab === 'calendrier' && <Calendrier state={state} c={c} update={update} />}
-        {tab === 'quetes' && <Quetes state={state} c={c} update={update} replace={replace} acct={acct} />}
-        {tab === 'code' && <RiseHub key={tab} state={state} c={c} update={update} />}
+        {tab === 'code' && <RiseHub key={tab} state={state} c={c} update={update} replace={replace} acct={acct} />}
         {tab === 'arc' && <div className="screen arc-screen"><ArcSpace state={state} c={c} update={update} /></div>}
         {tab === 'profil' && <Profile key={tab} startSettings={toSettings} startSocial={toSocial && !toSettings} state={state} c={c} update={update} replace={replace} acct={acct} />}
       </main>
