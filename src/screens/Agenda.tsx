@@ -6,7 +6,7 @@ import { MILESTONES, RANK_XP, STATS, STAT_KEYS, changesOn, evalDay, isDone, ques
 import { PHASES, phaseOf, phaseStarts } from '../lib/program';
 import { useRef } from 'react';
 import { addDays, diffDays, fromKey, prettyDate, toKey, weekday, DAY_LONG } from '../lib/dates';
-import { CAL_COLORS, parseIcs, type ImportedItem } from '../lib/icsimport';
+import { CAL_COLORS, fetchIcs, parseIcs, type ImportedItem } from '../lib/icsimport';
 import { OBJECTIVES, OBJ, TIERS, influence } from '../lib/objectives';
 import { LIB } from '../lib/library';
 import { questFromLib } from '../lib/program';
@@ -171,6 +171,31 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
       flash(`« ${calName} » importé : ${items.length} événements.`);
     } catch { flash('Fichier illisible. Exporte bien un fichier .ics depuis Calendrier.'); }
   };
+  /* abonnement : un lien (webcal:// ou https://…ics) qui se remet à jour tout seul */
+  const [subUrl, setSubUrl] = useState('');
+  const [subBusy, setSubBusy] = useState(false);
+  const syncSub = async (url: string, quiet = false) => {
+    const from = addDays(state.arc.start, -31), to = addDays(arcEnd, 120);
+    const { name, items } = parseIcs(await fetchIcs(url), from, to);
+    update(s => {
+      const cals = s.calendars || [];
+      const old = cals.find(x => x.url === url);
+      const calName = old?.name || (/ichec/i.test(url) ? 'ICHEC' : name.replace(/^HYP - /, '').split('(')[0].trim() || 'Abonnement');
+      const cal = { id: old?.id || uid(), name: calName, importedAt: c.today, color: old?.color || CAL_COLORS[cals.length % CAL_COLORS.length], items, url, syncedAt: Date.now() };
+      return { ...s, calendars: old ? cals.map(x => x.id === old.id ? cal : x) : [...cals, cal] };
+    });
+    if (!quiet) flash(`Abonné : ${items.length} événements. Il se met à jour tout seul.`);
+  };
+  const subscribe = async () => {
+    const url = subUrl.trim();
+    if (!/^(https|webcals?):\/\//i.test(url)) { flash('Colle un lien qui commence par https:// ou webcal://'); return; }
+    setSubBusy(true);
+    try { await syncSub(url); setSubUrl(''); } catch (e) { flash((e as Error).message); }
+    setSubBusy(false);
+  };
+  useEffect(() => {   // remise à jour des abonnements (au plus toutes les 3 h)
+    for (const cal of state.calendars || []) if (cal.url && Date.now() - (cal.syncedAt || 0) > 3 * 3600e3) syncSub(cal.url, true).catch(() => {});
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(''), 6000); };
   const calsOn = (d: string): (ImportedItem & { color: string; cal: string })[] =>
     (state.calendars || []).flatMap(cal => cal.items.filter(i => i.date === d).map(i => ({ ...i, color: cal.color, cal: cal.name })));
@@ -188,8 +213,8 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     }
     for (const e of eventsOn(state, d)) out.push({ key: 'e' + e.id, kind: 'event', slot: slotOfTime(e.time), time: e.time, min: e.dur || 60, icon: CATS[guessCat(e.title, e.cat)].icon, title: e.title,
       sub: [e.time, e.repeat === 'daily' ? 'tous les jours' : e.repeat === 'weekly' ? 'chaque semaine' : ''].filter(Boolean).join(', '), color: CATS[guessCat(e.title, e.cat)].color, onClick: () => setEvEdit(e) });
-    for (const [i, e] of calsOn(d).entries()) out.push({ key: 'c' + i, kind: 'imp', slot: e.allDay ? 'any' : slotOfTime(e.time), time: e.time, min: e.allDay ? 0 : spanMin(e.time, e.end), icon: '📅', title: e.title,
-      sub: [e.allDay ? 'toute la journée' : e.time && (e.end ? `${e.time} → ${e.end}` : e.time), e.cal].filter(Boolean).join(', '), color: e.color });
+    for (const [i, e] of calsOn(d).entries()) out.push({ key: 'c' + i, kind: 'imp', slot: e.allDay ? 'any' : slotOfTime(e.time), time: e.time, min: e.allDay ? 0 : spanMin(e.time, e.end), icon: CATS[guessCat(e.title + ' ' + e.cal)].icon, title: e.title,
+      sub: [e.allDay ? 'toute la journée' : e.time && (e.end ? `${e.time} → ${e.end}` : e.time), e.loc, e.cal].filter(Boolean).join(', '), color: e.color });
     for (const o of state.objectives.filter(o => o.date === d)) out.push({ key: 'o' + o.id, kind: 'obj', slot: 'any', icon: '🎯', title: o.title,
       sub: o.done ? 'objectif atteint ✓' : 'échéance de ton objectif', color: 'var(--accent2)', state: o.done ? 'ok' : 'todo', onClick: () => setObEdit(o) });
     return out.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
@@ -221,8 +246,8 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
       out.push({ key: 'e' + e.id, title: e.title, time: e.time, end, min: e.dur || 60, allDay: !e.time, color: C.color, icon: C.icon, label: C.label, onClick: () => setEvEdit(e) });
     }
     for (const [i, e] of calsOn(d).entries()) {
-      const k = guessCat(e.title), C = CATS[k];
-      out.push({ key: 'c' + i, title: e.title, time: e.allDay ? undefined : e.time, end: e.end, min: e.allDay ? 0 : spanMin(e.time, e.end), allDay: !!e.allDay || !e.time, color: e.color || C.color, icon: C.icon, label: e.cal });
+      const k = guessCat(e.title + ' ' + e.cal), C = CATS[k];
+      out.push({ key: 'c' + i, title: e.title, time: e.allDay ? undefined : e.time, end: e.end, min: e.allDay ? 0 : spanMin(e.time, e.end), allDay: !!e.allDay || !e.time, color: k === 'perso' ? e.color || C.color : C.color, icon: C.icon, label: e.loc || e.cal });
     }
     for (const o of state.objectives.filter(o => o.date === d && !o.done)) out.push({ key: 'o' + o.id, title: o.title, min: 0, allDay: true, color: STATS[o.stat || 'discipline'].color, icon: '🎯', label: 'Objectif', obj: true, onClick: () => setObEdit(o) });
     return out.sort((x, y) => Number(y.allDay) - Number(x.allDay) || (x.time || '').localeCompare(y.time || ''));
@@ -234,9 +259,9 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     const m = q ? dayMinute(q) : it.time ? toMin(it.time) : 660;
     let extra: Partial<TItem> = {};
     if (!q) {
-      const C = CATS[guessCat(it.title, it.kind === 'event' ? state.events.find(e => 'e' + e.id === it.key)?.cat : undefined)];
+      const ck = guessCat(it.kind === 'imp' ? it.title + ' ' + (it.sub || '') : it.title, it.kind === 'event' ? state.events.find(e => 'e' + e.id === it.key)?.cat : undefined), C = CATS[ck];
       const end = it.time ? (() => { const t = toMin(it.time) + (it.min || 60); return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; })() : undefined;
-      extra = { icon: C.icon, color: it.kind === 'imp' ? it.color : C.color, label: C.label, end };
+      extra = { icon: C.icon, color: it.kind === 'imp' && ck === 'perso' ? it.color : C.color, label: C.label, end };
     }
     return { ...it, ...extra, m, hold: !!q && questKind(q) === 'hold', allDay: !!q && isAllDay(q), prio: !!q?.libKey && (state.profile.focus || []).includes(q.libKey) };
   }).sort((a, b) => a.m - b.m);
@@ -565,15 +590,21 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
       </>}
       {part !== 'objectifs' && <>
       {/* ---- Import Calendrier Apple ---- */}
-      {(part !== 'calendrier' || impOpen) && <Modal open onClose={() => setImpOpen(false)} title="CALENDRIER APPLE"><div>
+      {(part !== 'calendrier' || impOpen) && <Modal open onClose={() => setImpOpen(false)} title="CALENDRIERS"><div>
         <p className="muted small">Importe ton calendrier (boulot, cours, entraînements) pour voir tes journées chargées directement dans NMB, à côté de tes quêtes.</p>
         {(state.calendars || []).map(cal => (
           <div key={cal.id} className="imp-cal" style={{ borderLeftColor: cal.color }}>
-            <div><b>{cal.name}</b><small>{cal.items.length} événements, importé le {prettyDate(cal.importedAt)}</small></div>
+            <div><b>{cal.name}</b><small>{cal.items.length} événements, {cal.url ? `abonné · à jour ${cal.syncedAt ? new Date(cal.syncedAt).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' }) : ''}` : `importé le ${prettyDate(cal.importedAt)}`}</small></div>
+            {cal.url && <button className="btn ghost" aria-label="Actualiser" onClick={() => { setSubBusy(true); syncSub(cal.url!).catch(e => flash((e as Error).message)).finally(() => setSubBusy(false)); }}>⟳</button>}
             <button className="btn ghost danger" onClick={() => update(s => ({ ...s, calendars: (s.calendars || []).filter(x => x.id !== cal.id) }))}>Retirer</button>
           </div>
         ))}
-        <button className="btn primary" style={{ width: '100%', marginTop: 10 }} onClick={() => fileRef.current?.click()}> Importer un calendrier (.ics)</button>
+        <div className="sub-row field">
+          <input className="input" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder="Lien d’abonnement (https:// ou webcal://)" value={subUrl} onChange={e => setSubUrl(e.target.value)} />
+          <button className="btn primary" disabled={subBusy || !subUrl.trim()} onClick={subscribe}>{subBusy ? '…' : 'S’abonner'}</button>
+        </div>
+        <p className="muted small" style={{ margin: '6px 0 0' }}>Horaire d’école, planning de boulot, calendrier Google ou iCloud partagé : colle son lien, il se met à jour tout seul.</p>
+        <button className="btn ghost" style={{ width: '100%', marginTop: 10 }} onClick={() => fileRef.current?.click()}> Importer un fichier (.ics)</button>
         <input ref={fileRef} type="file" accept=".ics,text/calendar" hidden onChange={e => { const f = e.target.files?.[0]; if (f) importFile(f); e.target.value = ''; }} />
         {msg && <p className="mono" style={{ marginTop: 10, color: 'var(--accent)' }}>{msg}</p>}
         <button className="link-btn" onClick={() => setShowHelp(!showHelp)}>{showHelp ? '▾' : '▸'} Comment exporter mon calendrier depuis Apple ?</button>

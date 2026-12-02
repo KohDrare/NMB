@@ -2,8 +2,8 @@ import { addDays, toKey, fromKey, weekday } from './dates';
 
 /* Import d'un calendrier exporté depuis Calendrier Apple (fichier .ics) — récurrences simples gérées. */
 
-export interface ImportedItem { date: string; title: string; time?: string; end?: string; allDay?: boolean }
-export interface ImportedCal { id: string; name: string; importedAt: string; color: string; items: ImportedItem[] }
+export interface ImportedItem { date: string; title: string; time?: string; end?: string; allDay?: boolean; loc?: string }
+export interface ImportedCal { id: string; name: string; importedAt: string; color: string; items: ImportedItem[]; url?: string; syncedAt?: number }
 
 const BYDAY: Record<string, number> = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -26,7 +26,22 @@ function parseDT(params: string, v: string): { key: string; time?: string; allDa
   return { key: toKey(d), time: `${pad(d.getHours())}:${pad(d.getMinutes())}`, allDay: false, d };
 }
 
-interface Raw { title: string; start?: ReturnType<typeof parseDT>; end?: ReturnType<typeof parseDT>; rrule?: string; exdates: string[] }
+interface Raw { loc?: string; title: string; start?: ReturnType<typeof parseDT>; end?: ReturnType<typeof parseDT>; rrule?: string; exdates: string[] }
+
+/** Horaires d'école (Hyperplanning…) : « BAC 1 Jour - PROF - 11UDR12-A / Fondements du droit » → « Fondements du droit ». */
+export function cleanTitle(t: string): string {
+  const m = t.match(/\b[0-9A-Z]{4,}[0-9A-Z-]*\s*\/\s*([^,]+)/);
+  return m ? m[1].trim() : t;
+}
+
+/** Relais (Supabase) : les serveurs d'horaires n'autorisent pas la lecture directe depuis une app web. */
+const RELAY = 'https://pugmrzlwzhhmoijgpdgf.supabase.co/functions/v1/ics';
+export async function fetchIcs(url: string): Promise<string> {
+  const r = await fetch(`${RELAY}?url=${encodeURIComponent(url.trim())}`, { cache: 'no-store' });
+  const text = await r.text();
+  if (!r.ok) { let m = 'Impossible de lire ce calendrier.'; try { m = JSON.parse(text).error || m; } catch { /* */ } throw new Error(m); }
+  return text;
+}
 
 export function parseIcs(text: string, from: string, to: string): { name: string; items: ImportedItem[] } {
   const lines = unfold(text);
@@ -43,7 +58,8 @@ export function parseIcs(text: string, from: string, to: string): { name: string
     if (prop === 'BEGIN' && value === 'VEVENT') cur = { title: '', exdates: [] };
     else if (prop === 'END' && value === 'VEVENT') { if (cur?.start) raws.push(cur); cur = null; }
     else if (cur) {
-      if (prop === 'SUMMARY') cur.title = unescape(value);
+      if (prop === 'SUMMARY') cur.title = cleanTitle(unescape(value));
+      else if (prop === 'LOCATION') cur.loc = unescape(value).split(',')[0].trim() || undefined;
       else if (prop === 'DTSTART') cur.start = parseDT(params, value);
       else if (prop === 'DTEND') cur.end = parseDT(params, value);
       else if (prop === 'RRULE') cur.rrule = value;
@@ -54,7 +70,7 @@ export function parseIcs(text: string, from: string, to: string): { name: string
   const items: ImportedItem[] = [];
   const push = (r: Raw, key: string) => {
     if (key < from || key > to || r.exdates.includes(key)) return;
-    items.push({ date: key, title: r.title || '(sans titre)', time: r.start!.time, end: r.end?.time, allDay: r.start!.allDay });
+    items.push({ date: key, title: r.title || '(sans titre)', time: r.start!.time, end: r.end?.time, allDay: r.start!.allDay, ...(r.loc ? { loc: r.loc } : {}) });
   };
 
   for (const r of raws) {

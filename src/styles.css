@@ -1879,3 +1879,7 @@ html.vice .mo-hint { font-family: var(--display); text-transform: uppercase; let
 .tw-pill.miss { position: relative; }
 /* le tiroir capte tout le geste : on peut le tirer de n'importe où, la page derrière ne bouge plus */
 .tm-back, .tm-sheet, .tm-sheet * { touch-action: none; overscroll-behavior: contain; }
+.sub-row { display: flex; gap: 8px; margin-top: 12px; }
+.sub-row .input { flex: 1; min-width: 0; }
+.imp-cal { gap: 8px; }
+.sub-row.field { flex-direction: row; align-items: stretch; } .sub-row.field input { width: auto; font-size: 16px; }
