@@ -106,6 +106,10 @@ export function Profile(p: { state: State; c: Computed; update: (fn: (s: State) 
         </div>
       </div>
 
+      {/* ---------- L'arc : les chiffres et la carte jour par jour ---------- */}
+      <h2 className="me-h">{state.arc.name}</h2>
+      <ArcMap state={state} c={c} embedded />
+
       {/* ---------- Attributs ---------- */}
       <h2 className="me-h">Attributs</h2>
       <div className="me-attrs">
@@ -142,7 +146,6 @@ export function Profile(p: { state: State; c: Computed; update: (fn: (s: State) 
       {/* ---------- Menu ---------- */}
       <div className="me-menu">
         <button onClick={() => go('social')}><span>👥</span><div><b>Social</b><small>Tes potes et leur progression</small></div><i>›</i></button>
-        <button onClick={() => go('programme')}><span>🗺️</span><div><b>Mon programme</b><small>La carte de l’arc et ses paliers</small></div><i>›</i></button>
         <button onClick={() => setSheet(true)}><span>📋</span><div><b>Ma fiche joueur</b><small>Pourquoi ton programme est comme ça</small></div><i>›</i></button>
         <button onClick={() => go('settings')}><span>⚙️</span><div><b>Réglages</b><small>Compte, style, notifications, données</small></div><i>›</i></button>
       </div>

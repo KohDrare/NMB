@@ -2168,3 +2168,6 @@ html:not(.glass) .me-xp-bar i, html:not(.glass) .me-attr-bar i { border-radius: 
 html:not(.glass) .me-badge span { border-radius: 2px; }
 .me-attr em { position: static; transform: none; align-self: flex-start; margin-top: 3px; }
 .me-attr:not(.top):not(.weak) .me-attr-bar { margin-bottom: 0; }
+.me .arc-embed { display: flex; flex-direction: column; gap: 12px; }
+.me .arc-embed > .muted:first-child { margin: -6px 2px 0; font-size: 13px; }
+.me .arc-embed .panel { margin: 0; }

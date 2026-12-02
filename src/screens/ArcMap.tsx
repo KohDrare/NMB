@@ -33,7 +33,7 @@ export function ArcMap({ state, c , embedded }: { embedded?: boolean;  state: St
   const selR = sel ? evalDay(state, sel) : null;
 
   return (
-    <div className="screen">
+    <div className={embedded ? 'arc-embed' : 'screen'}>
       {!embedded && <h1 className="screen-title">{state.arc.name} <em>· {L} jours</em></h1>}
       <p className="muted">{embedded ? `${state.arc.name}, ${L} jours, c` : 'C'}ommencé le {prettyDate(state.arc.start)}</p>
 
