@@ -106,11 +106,6 @@ export function RiseHub(p: { state: State; c: Computed; update: (fn: (s: State) 
         <span className="rh-go">›</span>
       </button>
 
-      <h2 className="rsec">Outils</h2>
-      <div className="rgrid">
-        <Tile k="pomodoro" /><Tile k="urge" /><Tile k="breath" /><Tile k="starter" />
-      </div>
-
       <div className="parole-day daily" style={{ ['--mc' as string]: daily.m.color }}>
         <small className="q-kind">Citation du jour</small>
         <p>« {daily.text} »</p>
@@ -143,6 +138,11 @@ export function RiseHub(p: { state: State; c: Computed; update: (fn: (s: State) 
         <small>Les deux voies, en toi</small>
       </button>
       <Tile k="quotidien" wide />
+
+      <h2 className="rsec">Outils</h2>
+      <div className="rgrid">
+        <Tile k="pomodoro" /><Tile k="urge" /><Tile k="breath" /><Tile k="starter" />
+      </div>
 
       <h2 className="rsec">Comprendre</h2>
       <div className="rgrid">
