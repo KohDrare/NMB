@@ -10,7 +10,7 @@ import { CAL_COLORS, parseIcs, type ImportedItem } from '../lib/icsimport';
 import { OBJECTIVES, OBJ, TIERS, influence } from '../lib/objectives';
 import { LIB } from '../lib/library';
 import { questFromLib } from '../lib/program';
-import { uid } from '../lib/store';
+import { buzz, uid } from '../lib/store';
 import { Chip, Modal, Panel, RankBadge } from '../components/ui';
 
 const MONTHS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
@@ -62,6 +62,8 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
   useEffect(() => {
     const el = gridRef.current; if (!el) return;
     el.style.setProperty('--z', String(zoomRef.current));
+    const wk = () => el.style.setProperty('--wk', `${Math.max(300, Math.round((window.visualViewport?.height || innerHeight) - 210))}px`);
+    wk(); addEventListener('resize', wk);
     let d0 = 0, z0 = 0, raf = 0, target = zoomRef.current, midY = 0, anchor = 0;
     const apply = () => {
       raf = 0;
@@ -84,7 +86,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
       if (e.touches.length === 2 && d0) {
         e.preventDefault();
         const k = dist(e.touches) / d0;
-        setZ(z0 + Math.log2(k) * .85, (e.touches[0].clientY + e.touches[1].clientY) / 2);
+        setZ(z0 + Math.log2(k) * .6, (e.touches[0].clientY + e.touches[1].clientY) / 2);
       }
     };
     const te = (e: TouchEvent) => { if (e.touches.length < 2 && d0) { d0 = 0; el.classList.remove('pinching'); save(); } };
@@ -93,7 +95,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     const wh = (e: WheelEvent) => { if (e.ctrlKey) { e.preventDefault(); setZ(target - e.deltaY * .008, e.clientY); clearTimeout(wt); wt = window.setTimeout(save, 300); } }; // trackpad
     el.addEventListener('touchstart', ts, { passive: false }); el.addEventListener('touchmove', tm, { passive: false }); el.addEventListener('touchend', te); el.addEventListener('touchcancel', te);
     el.addEventListener('gesturestart', gs); el.addEventListener('gesturechange', gs); el.addEventListener('wheel', wh, { passive: false });
-    return () => { cancelAnimationFrame(raf); el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); el.removeEventListener('touchcancel', te); el.removeEventListener('gesturestart', gs); el.removeEventListener('gesturechange', gs); el.removeEventListener('wheel', wh); };
+    return () => { removeEventListener('resize', wk); cancelAnimationFrame(raf); el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); el.removeEventListener('touchcancel', te); el.removeEventListener('gesturestart', gs); el.removeEventListener('gesturechange', gs); el.removeEventListener('wheel', wh); };
   }, [view, part]); // eslint-disable-line react-hooks/exhaustive-deps
   const [impOpen, setImpOpen] = useState(false);
 
@@ -154,14 +156,14 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
   const calsOn = (d: string): (ImportedItem & { color: string; cal: string })[] =>
     (state.calendars || []).flatMap(cal => cal.items.filter(i => i.date === d).map(i => ({ ...i, color: cal.color, cal: cal.name })));
 
-  type Item = { key: string; slot: SlotK; time?: string; min?: number; icon: string; title: string; sub?: string; state?: 'ok' | 'miss' | 'todo'; color?: string; kind: 'quest' | 'event' | 'imp' | 'obj'; onClick?: () => void };
+  type Item = { key: string; slot: SlotK; time?: string; min?: number; q?: Quest; icon: string; title: string; sub?: string; state?: 'ok' | 'miss' | 'todo'; color?: string; kind: 'quest' | 'event' | 'imp' | 'obj'; onClick?: () => void };
   const itemsOn = (d: string): Item[] => {
     const off = diffDays(state.arc.start, d);
     const arc = off >= 0 && d <= arcEnd;
     const out: Item[] = [];
     if (arc) for (const q of questsForDay(state, d)) {
       const ok = isDone(q, state.log[d]?.[q.id]);
-      out.push({ key: 'q' + q.id, kind: 'quest', slot: slotOfQuest(q), min: (q.libKey && LIB[q.libKey]?.minutes) || 15, icon: q.icon, title: q.name + (q.target ? ` ${q.target} ${q.unit || ''}` : ''),
+      out.push({ key: 'q' + q.id, kind: 'quest', q, slot: slotOfQuest(q), min: (q.libKey && LIB[q.libKey]?.minutes) || 15, icon: q.icon, title: q.name + (q.target ? ` ${q.target} ${q.unit || ''}` : ''),
         sub: `${STATS[q.stat].short} · +${RANK_XP[q.rank]} XP`, color: STATS[q.stat].color,
         state: ok ? 'ok' : d < c.today ? 'miss' : 'todo', onClick: () => setGuide(q) });
     }
@@ -172,6 +174,17 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     for (const o of state.objectives.filter(o => o.date === d)) out.push({ key: 'o' + o.id, kind: 'obj', slot: 'any', icon: '🎯', title: o.title,
       sub: o.done ? 'objectif atteint ✓' : 'échéance de ton objectif', color: 'var(--accent2)', state: o.done ? 'ok' : 'todo', onClick: () => setObEdit(o) });
     return out.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+  };
+  /* valider / décocher une quête directement depuis le calendrier (aujourd'hui ou un jour passé) */
+  const toggleQuest = (q: Quest, d: string) => {
+    if (d > c.today || d < state.arc.start) return;
+    const done = isDone(q, state.log[d]?.[q.id]);
+    update(s => {
+      const dl = { ...(s.log[d] || {}) };
+      if (done) delete dl[q.id]; else dl[q.id] = q.kind === 'check' ? 1 : (q.target || 1);
+      return { ...s, log: { ...s.log, [d]: dl } };
+    });
+    buzz(done ? 6 : 12);
   };
   const dayState = (d: string) => {
     const off = diffDays(state.arc.start, d);
@@ -245,11 +258,13 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
               <section key={sl.k} className={`cv-slot s-${sl.k}`}>
                 <h3 className="ap-slot-h">{sl.label}</h3>
                 {items.filter(i => i.slot === sl.k).map(it => (
-                  <button key={it.key} className={`cv-item k-${it.kind} ${it.state || ''}`} style={{ ['--ic' as string]: it.color, minHeight: blockH(it.min) }} onClick={it.onClick} disabled={!it.onClick}>
+                  <div role="button" tabIndex={0} key={it.key} className={`cv-item k-${it.kind} ${it.state || ''} ${it.onClick ? '' : 'static'}`} style={{ ['--ic' as string]: it.color, minHeight: blockH(it.min) }} onClick={it.onClick}>
                     <span className="cv-ic">{it.icon}</span>
                     <span className="cv-tx"><b>{it.title}</b><small>{[it.time, it.min ? (it.min >= 60 ? `${Math.floor(it.min / 60)} h${it.min % 60 ? ` ${it.min % 60}` : ''}` : `${it.min} min`) : ''].filter(Boolean).join(' · ')}</small></span>
-                    {it.kind === 'quest' && <span className={`cv-ck ${it.state}`}>{it.state === 'ok' ? '✓' : it.state === 'miss' ? '✕' : ''}</span>}
-                  </button>
+                    {it.kind === 'quest' && it.q && (sel <= c.today
+                      ? <button className={`cv-ck ${it.state}`} aria-label={it.state === 'ok' ? 'Décocher' : 'Valider'} onClick={e => { e.stopPropagation(); toggleQuest(it.q!, sel); }}>{it.state === 'ok' ? '✓' : ''}</button>
+                      : <span className="cv-ck future" />)}
+                  </div>
                 ))}
               </section>
             ))}

@@ -1184,15 +1184,15 @@ html.glass .ap-title { font-family: var(--body); }
 
 /* zoom du mois : tout est piloté par --z (0 → 1), en continu, sans saut */
 .ap-grid { --z: 0; touch-action: pan-y; }
-.ap-cell { min-height: calc(92px + var(--z) * 190px); transition: none; overflow: hidden; }
+.ap-cell { min-height: calc(92px + var(--z) * (var(--wk, 520px) - 92px)); transition: none; overflow: hidden; }
 .ap-grid:not(.pinching) .ap-cell { transition: min-height .25s cubic-bezier(.2,.8,.2,1); }
 .ap-qdots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 0 2px; min-height: 5px; }
-.ap-qdots i { width: 5px; height: 5px; border-radius: 50%; border: 1px solid var(--ic); opacity: .9; }
+.ap-qdots i { width: calc(5px + var(--z) * 4px); height: calc(5px + var(--z) * 4px); border-radius: 50%; border: 1px solid var(--ic); opacity: .9; }
 .ap-qdots i.ok { background: var(--ic); }
 .ap-qdots i.miss { opacity: .35; }
 .ap-chips { display: flex; flex-direction: column; gap: 2px; min-height: 0; flex: 1; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 10px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 10px), transparent); }
 .ap-chip { flex: none; display: flex; flex-direction: column; text-align: left; white-space: normal; overflow: hidden; word-break: break-word;
-  line-height: 15px; padding: 1px 4px; max-height: calc(17px + var(--z) * (var(--cl, 1) * 15px + 20px));
+  line-height: 15px; padding: 1px 4px; max-height: calc(17px + var(--z) * (var(--cl, 1) * 48px + 40px)); min-height: calc(17px + var(--z) * var(--cl, 1) * 30px);
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 5px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 5px), transparent); }
 .ap-chip > span, .ap-chip > em { flex: none; color: inherit; }
 .ap-chip em { display: block; font-style: normal; font-size: 9.5px; line-height: 14px; opacity: .8; font-variant-numeric: tabular-nums; }
@@ -1222,3 +1222,12 @@ html.glass .quests .quest.quest.done { box-shadow: inset 0 0 0 .5px rgba(255,255
 html.glass .quest .q-icon { width: 50px; height: 50px; font-size: 28px; }
 .quest .q-art { clip-path: inset(0 round 0 14px 14px 0); }
 html.glass .quest .q-art { clip-path: inset(0 round 0 22px 22px 0); }
+
+/* valider depuis le calendrier */
+button.cv-ck { background: none; cursor: pointer; padding: 0; color: #000; font: inherit; font-weight: 800; }
+button.cv-ck.ok { background: var(--ic, var(--good)); border-color: var(--ic, var(--good)); animation: pop .3s ease; }
+button.cv-ck.miss { border-color: color-mix(in srgb, var(--bad) 60%, transparent); color: var(--bad); }
+.cv-ck.future { opacity: .25; }
+.cv-item { cursor: pointer; }
+.cv-item.static { cursor: default; }
+.cv-ck { width: 32px; height: 32px; }
