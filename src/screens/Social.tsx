@@ -304,15 +304,16 @@ function FriendView({ p, vice, me, onBack, onRemove }: { p: Player; vice: boolea
           </div>
         )}
 
-        {k.map && <>
+        {<>
           <h2 className="me-h">{k.arcName || 'Son arc'}</h2>
           <Panel label="CARTE DE L’ARC">
             <div className="arc-grid">
-              {[...k.map].map((ch, i) => {
+              {[...(k.map || '.'.repeat(k.arcLen))].map((ch, i) => {
                 const n = i + 1, ms = MILESTONES[n];
                 return <span key={n} className={`cell ${MAP_CLS[ch] || 'future'} ${n === k.arcDay ? 'today' : ''} ${ms ? 'ms' : ''}`}>{ms ? '★' : n}</span>;
               })}
             </div>
+            {!k.map && <p className="muted small" style={{ margin: '8px 0 0' }}>Ses jours se coloreront dès qu’il aura ouvert la dernière version de l’app.</p>}
             <div className="legend">
               <span><i className="cell perfect" />Parfait</span><span><i className="cell held" />Tenu</span><span><i className="cell partial" />Partiel</span><span><i className="cell missed" />Manqué</span><span><i className="cell rest" />Repos</span>
             </div>
