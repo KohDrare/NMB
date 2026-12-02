@@ -1231,3 +1231,11 @@ button.cv-ck.miss { border-color: color-mix(in srgb, var(--bad) 60%, transparent
 .cv-item { cursor: pointer; }
 .cv-item.static { cursor: default; }
 .cv-ck { width: 32px; height: 32px; }
+
+/* zoom fort (une semaine à l'écran) : les quêtes apparaissent en détail, les points s'effacent */
+.ap-qdots { opacity: clamp(0, calc(1 - (var(--z) - .55) * 5), 1); max-height: clamp(0px, calc((1 - (var(--z) - .55) * 5) * 20px), 20px); overflow: hidden; }
+.ap-qchips { display: flex; flex-direction: column; gap: 2px; overflow: hidden; opacity: clamp(0, calc((var(--z) - .6) * 5), 1); max-height: clamp(0px, calc((var(--z) - .6) * 900px), 400px); }
+.ap-qchip { flex: none; font-size: 10px; font-weight: 600; line-height: 13px; padding: 2px 4px; border-radius: 5px; text-align: left; word-break: break-word;
+  color: #fff; background: color-mix(in srgb, var(--ic) 30%, transparent); border-left: 2px solid var(--ic); }
+.ap-qchip.ok { opacity: .55; text-decoration: line-through; background: color-mix(in srgb, var(--ic) 15%, transparent); }
+.ap-qchip.miss { opacity: .4; }

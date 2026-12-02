@@ -233,6 +233,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
                 {qs.length > 0 && <span className="ap-qdots">{qs.map(x => <i key={x.key} className={x.state} style={{ ['--ic' as string]: x.color }} />)}</span>}
                 <span className="ap-chips">
                   {its.map(x => <span key={x.key} className={`ap-chip k-${x.kind}`} style={{ ['--ic' as string]: x.color, ['--cl' as string]: String(Math.max(1, Math.min(4, Math.round((x.min || 60) / 45)))) }}><span>{x.title}</span>{x.time && <em>{x.time}</em>}</span>)}
+                  {qs.length > 0 && <span className="ap-qchips">{qs.map(x => <span key={x.key} className={`ap-qchip ${x.state || ''}`} style={{ ['--ic' as string]: x.color }}>{x.state === 'ok' ? '✓ ' : ''}{x.title}</span>)}</span>}
                 </span>
               </button>
             );
