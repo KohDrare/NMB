@@ -2171,3 +2171,8 @@ html:not(.glass) .me-badge span { border-radius: 2px; }
 .me .arc-embed { display: flex; flex-direction: column; gap: 12px; }
 .me .arc-embed > .muted:first-child { margin: -6px 2px 0; font-size: 13px; }
 .me .arc-embed .panel { margin: 0; }
+/* succès : alignés sur les autres blocs, plus d'espace entre les badges, fondu à droite pour montrer qu'on peut glisser */
+.me-ach { margin: 0; padding: 2px 0 6px; gap: 10px; scroll-padding: 0;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+.me-ach::after { content: ''; flex: none; width: 18px; }
+.me-badge { width: 86px; }
