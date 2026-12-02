@@ -32,7 +32,7 @@ async function currentSub(create: boolean): Promise<PushSubscription | null> {
   }
   return sub;
 }
-const post = (body: unknown) => fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Serveur injoignable'); return j; });
+const post = (body: unknown) => fetch(FN, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Serveur injoignable'); return j; });
 
 /** Active les notifications (demande la permission). Lève une erreur lisible si impossible. */
 export async function enablePush(): Promise<void> {
@@ -52,6 +52,8 @@ export async function testPush() {
 
 type R = { at: string; title: string; body: string; tag: string };
 const at = (day: string, hhmm: string, minus = 0) => { const d = fromKey(day); const [h, m] = hhmm.split(':').map(Number); d.setHours(h, m - minus, 0, 0); return d; };
+/* rappel ajouté au dernier moment : si « X min avant » est déjà passé mais pas l'heure, on prévient tout de suite */
+const soon = (want: Date, start: Date) => { const n = Date.now() + 45e3; return (want.getTime() > n ? want : start.getTime() > n ? new Date(n) : want).toISOString(); };
 const fmt = (mins: number) => `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
 
 /** Les rappels des 7 prochains jours, d'après les quêtes, le calendrier et les réglages. */
@@ -65,22 +67,25 @@ export function buildReminders(state: State, p: NotifPrefs): R[] {
     const todo = qs.filter(q => !isDone(q, state.log[d]?.[q.id]));
     // rendez-vous et rappels du calendrier
     if (p.events) {
-      for (const e of eventsOn(state, d)) if (e.time) out.push({ at: at(d, e.time, p.before).toISOString(), title: `${e.time} · ${e.title}`, body: p.before ? `dans ${p.before} min` : '', tag: 'e' + e.id + d });
+      for (const e of eventsOn(state, d)) {
+        if (!e.time) { out.push({ at: at(d, p.morningAt).toISOString(), title: `📌 ${e.title}`, body: '', tag: 'e' + e.id + d }); continue; }
+        out.push({ at: soon(at(d, e.time, p.before), at(d, e.time)), title: `${e.time} · ${e.title}`, body: '', tag: 'e' + e.id + d });
+      }
       for (const cal of state.calendars || []) {
         if ((cal.weight || 'normal') === 'discret' || (p.imports === 'fort' && cal.weight !== 'fort')) continue;
-        for (const it of cal.items) if (it.date === d && it.time && !it.allDay) out.push({ at: at(d, it.time, p.before).toISOString(), title: `${it.time} · ${it.title}`, body: it.loc || (p.before ? `dans ${p.before} min` : ''), tag: 'c' + d + it.time + it.title.slice(0, 20) });
+        for (const it of cal.items) if (it.date === d && it.time && !it.allDay) out.push({ at: soon(at(d, it.time, p.before), at(d, it.time)), title: `${it.time} · ${it.title}`, body: '', tag: 'c' + d + it.time + it.title.slice(0, 20) });
       }
     }
     if (!inArc) continue;
     // quêtes avec une heure limite (« se lever avant 8h », « pas de tabac avant midi »…)
     if (p.deadlines) for (const q of todo) {
       const dl = deadline(q); if (dl === null || isAllDay(q)) continue;
-      out.push({ at: at(d, fmt(Math.max(0, dl - 30))).toISOString(), title: `⏳ ${q.name}`, body: 'plus que 30 min', tag: 'q' + q.id + d });
+      out.push({ at: at(d, fmt(Math.max(0, dl - 30))).toISOString(), title: `⏳ ${q.name}`, body: '', tag: 'q' + q.id + d });
     }
     // le matin : le programme du jour
-    if (p.morning && qs.length) out.push({ at: at(d, p.morningAt).toISOString(), title: `☀️ ${qs.length} quête${qs.length > 1 ? 's' : ''} aujourd’hui`, body: qs.slice(0, 3).map(q => q.name).join(' · ') + (qs.length > 3 ? '…' : ''), tag: 'am' + d });
+    if (p.morning && qs.length) out.push({ at: at(d, p.morningAt).toISOString(), title: `☀️ ${qs.length} quête${qs.length > 1 ? 's' : ''} aujourd’hui`, body: '', tag: 'am' + d });
     // le soir : ce qui reste (recalculé à chaque fois que tu valides une quête)
-    if (p.evening && todo.length) out.push({ at: at(d, p.eveningAt).toISOString(), title: todo.length === 1 ? `🌙 ${todo[0].name}` : `🌙 Encore ${todo.length} quêtes`, body: todo.length === 1 ? 'la dernière du jour' : todo.slice(0, 3).map(q => q.name).join(' · ') + (todo.length > 3 ? '…' : ''), tag: 'pm' + d });
+    if (p.evening && todo.length) out.push({ at: at(d, p.eveningAt).toISOString(), title: todo.length === 1 ? `🌙 ${todo[0].name}` : `🌙 Encore ${todo.length} quêtes`, body: '', tag: 'pm' + d });
   }
   return out.filter(r => Date.parse(r.at) > now + 30e3);
 }

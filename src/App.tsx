@@ -119,8 +119,8 @@ export default function App() {
   useEffect(() => setUiStyle(ui), [ui]);
   const stateRef = useRef(state); stateRef.current = state;
   /* notifications : renvoie les rappels au serveur quand l'état change (et à chaque retour dans l'app) */
-  useEffect(() => { const t = setTimeout(() => { syncPush(state).catch(() => {}); }, 3000); return () => clearTimeout(t); }, [state]);
-  useEffect(() => { const v = () => { if (!document.hidden) { resetPushSig(); syncPush(stateRef.current).catch(() => {}); } }; document.addEventListener('visibilitychange', v); return () => document.removeEventListener('visibilitychange', v); }, []);
+  useEffect(() => { const t = setTimeout(() => { syncPush(state).catch(() => {}); }, 800); return () => clearTimeout(t); }, [state]);
+  useEffect(() => { const v = () => { if (!document.hidden) resetPushSig(); syncPush(stateRef.current).catch(() => {}); };   // aussi quand on quitte l'app : dernier envoi avant la mise en veille document.addEventListener('visibilitychange', v); return () => document.removeEventListener('visibilitychange', v); }, []);
   // musique de fond : seulement en style Vice
   useEffect(() => { setMusic(ui === 'vice' && !!state.music?.on, state.music?.track); }, [ui, state.music?.on, state.music?.track]);
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
