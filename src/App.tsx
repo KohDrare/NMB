@@ -1,7 +1,7 @@
 import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore, applyTheme, buzz } from './lib/store';
-import { setUiStyle } from './glassfx';
+import { setUiStyle, tabbarExpand } from './glassfx';
 import { ACHIEVEMENTS, compute, hunterRank, type Achievement } from './lib/game';
 import { Onboarding } from './screens/Onboarding';
 import { Today } from './screens/Today';
@@ -39,6 +39,45 @@ export default function App() {
   const [state, update, replace, acct] = useStore();
   const [tab, setTab] = useState<Tab>('today');
   const [toSettings, setToSettings] = useState(false);
+  /* Barre Liquid Glass : poser le pouce, glisser jusqu'à la page voulue, lâcher. */
+  const pillRef = useRef<HTMLDivElement>(null);
+  const [scrub, setScrub] = useState<{ x: number; i: number } | null>(null);
+  const scrubInfo = useRef({ id: -1, fromMin: false, sx: 0, moved: false, i: -1 });
+  const go = (k: Tab) => { if (k !== tab) { setJelly(true); setTimeout(() => setJelly(false), 560); scrollTo(0, 0); } setToSettings(false); setTab(k); buzz(6); };
+  const hitTab = (cx: number) => {
+    const pill = pillRef.current; if (!pill) return null;
+    const pr = pill.getBoundingClientRect(), btns = [...pill.querySelectorAll<HTMLElement>(':scope > button')];
+    let i = btns.findIndex(b => { const r = b.getBoundingClientRect(); return r.width > 4 && cx >= r.left && cx <= r.right; });
+    if (i < 0) i = cx < pr.left + pr.width / 2 ? 0 : btns.length - 1;
+    const indW = (pr.width - 8) / TABS.length;
+    const x = Math.max(0, Math.min(pr.width - 8 - indW, cx - pr.left - 4 - indW / 2));
+    return { x, i };
+  };
+  const scrubStart = (e: React.PointerEvent) => {
+    const root = document.documentElement;
+    scrubInfo.current = { id: e.pointerId, fromMin: root.classList.contains('tb-min'), sx: e.clientX, moved: false, i: -1 };
+    root.classList.add('tb-scrub');
+    tabbarExpand();
+    try { pillRef.current?.setPointerCapture(e.pointerId); } catch { /* */ }
+  };
+  const scrubMove = (e: React.PointerEvent) => {
+    const info = scrubInfo.current; if (info.id !== e.pointerId) return;
+    if (!info.moved && Math.abs(e.clientX - info.sx) < 8) return;
+    info.moved = true;
+    const h = hitTab(e.clientX); if (!h) return;
+    if (h.i !== info.i) { info.i = h.i; buzz(4); }
+    setScrub(h);
+  };
+  const scrubFinish = (select: boolean, cx: number) => {
+    const info = scrubInfo.current; info.id = -1;
+    document.documentElement.classList.remove('tb-scrub');
+    setScrub(null);
+    // un simple toucher sur la barre rétractée l'ouvre seulement ; sinon on va sur l'onglet sous le doigt
+    if (select && (info.moved || !info.fromMin)) { const h = hitTab(cx); if (h) go(TABS[h.i].k); }
+    tabbarExpand();
+  };
+  const scrubEnd = (e: React.PointerEvent) => { if (scrubInfo.current.id === e.pointerId) scrubFinish(true, e.clientX); };
+  const scrubCancel = (e: React.PointerEvent) => { if (scrubInfo.current.id === e.pointerId) scrubFinish(false, e.clientX); };
   const [jelly, setJelly] = useState(false);
   const [floats, setFloats] = useState<Float[]>([]);
   const [perfect, setPerfect] = useState(false);
@@ -101,10 +140,10 @@ export default function App() {
       <div className="nav-compact"><span className="nav-compact-in">{TABS.find(t => t.k === tab)?.label || 'Réglages'}</span></div>
       {glass ? (
         <nav className="tabbar">
-          <div className="tabbar-pill">
-            {TABS.findIndex(t => t.k === tab) >= 0 && <span className={`tb-ind ${jelly ? 'moving' : ''}`} style={{ width: `calc((100% - 8px) / ${TABS.length})`, transform: `translateX(${TABS.findIndex(t => t.k === tab) * 100}%)` }} />}
-            {TABS.map(t => (
-              <button key={t.k} className={tab === t.k ? 'on' : ''} onClick={() => { if (t.k !== tab) { setJelly(true); setTimeout(() => setJelly(false), 560); scrollTo(0, 0); } setToSettings(false); setTab(t.k); buzz(6); }}>
+          <div className="tabbar-pill" ref={pillRef} onPointerDown={scrubStart} onPointerMove={scrubMove} onPointerUp={scrubEnd} onPointerCancel={scrubCancel}>
+            {TABS.findIndex(t => t.k === tab) >= 0 && <span className={`tb-ind ${jelly ? 'moving' : ''} ${scrub ? 'scrub' : ''}`} style={{ width: `calc((100% - 8px) / ${TABS.length})`, transform: scrub ? `translateX(${scrub.x}px) scale(1.14, 1.1)` : `translateX(${TABS.findIndex(t => t.k === tab) * 100}%)` }} />}
+            {TABS.map((t, i) => (
+              <button key={t.k} className={`${tab === t.k ? 'on' : ''} ${scrub && scrub.i === i ? 'hover' : ''}`} onClick={e => { if (e.detail !== 0) return; go(t.k); }}>
                 {IC[t.k]}<span>{t.label}</span>
               </button>
             ))}

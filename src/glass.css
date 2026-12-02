@@ -395,3 +395,9 @@ html.glass .cv-plus, html.glass .pill-s { background: var(--fill); border-color:
 html.glass .cv-month, html.glass .cv-slot-pill { font-family: var(--body); }
 html.glass .cv-day { font-family: var(--body); font-weight: 700; }
 html.glass .cv-empty { border-color: var(--sep); }
+
+/* Barre : glisser le pouce d'un onglet à l'autre */
+html.glass .tabbar-pill { touch-action: none; -webkit-user-select: none; user-select: none; }
+html.glass .tb-ind.scrub { transition: transform .12s cubic-bezier(.2,.8,.2,1.2); background: rgba(255,255,255,.26); box-shadow: inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.7), inset -1px -1px 0 -.5px rgba(255,255,255,.35), 0 10px 26px rgba(0,0,0,.35); }
+html.glass .tabbar button.hover { color: var(--accent); opacity: 1; transform: scale(1.08); }
+html.tb-scrub .tabbar button:not(.on):not(.hover) { opacity: .8; }

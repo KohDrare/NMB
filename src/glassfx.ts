@@ -40,6 +40,19 @@ function injectLens() {
 let installed = false, chromium = false, lensReady = false;
 
 /** Installe les effets (une seule fois). Ils ne font quelque chose que quand le style Liquid Glass est actif. */
+/* Barre d'onglets : s'ouvre au toucher, se rétracte 1 s après le dernier toucher
+   (jamais pendant qu'on fait glisser le doigt dessus, ni quand une fenêtre est ouverte). */
+let idle = 0;
+function scheduleCollapse() {
+  clearTimeout(idle);
+  idle = window.setTimeout(() => {
+    const root = document.documentElement;
+    if (root.classList.contains('tb-scrub') || document.querySelector('.modal-back')) return scheduleCollapse();
+    root.classList.add('tb-min');
+  }, 1000);
+}
+export function tabbarExpand() { document.documentElement.classList.remove('tb-min'); scheduleCollapse(); }
+
 function install() {
   if (installed) return; installed = true;
   const root = document.documentElement;
@@ -58,16 +71,10 @@ function install() {
   addEventListener('pointerdown', glow, { passive: true });
   // La barre d'onglets se rétracte toute seule 1 s après le dernier toucher.
   // La toucher la redéplie (comme sur iPhone) et relance le délai.
-  let idle = 0;
-  const expand = () => {
-    root.classList.remove('tb-min');
-    clearTimeout(idle);
-    idle = window.setTimeout(() => { if (!document.querySelector('.modal-back')) root.classList.add('tb-min'); }, 1000);
-  };
   addEventListener('pointerdown', e => {
-    if ((e.target as Element | null)?.closest?.('.tabbar')) expand();
+    if ((e.target as Element | null)?.closest?.('.tabbar')) tabbarExpand();
   }, { passive: true, capture: true });
-  expand();
+  tabbarExpand();
   addEventListener('pointermove', glow, { passive: true });
 
   // Défilement : titre compact en haut, barre d'onglets réduite en descendant
@@ -77,8 +84,8 @@ function install() {
     requestAnimationFrame(() => {
       const y = scrollY;
       root.classList.toggle('scrolled', y > 56);
-      if (y > last + 6) { clearTimeout(idle); root.classList.add('tb-min'); }
-      else if (y < last - 6) expand();
+      // en descendant elle se rétracte ; elle ne s'ouvre jamais en défilant
+      if (y > last + 6 && !root.classList.contains('tb-scrub')) { clearTimeout(idle); root.classList.add('tb-min'); }
       last = y; ticking = false;
     });
   }, { passive: true });

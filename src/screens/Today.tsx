@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { QuestArt } from '../components/QuestArt';
 import { applyProposal, proposals, type Proposal } from '../lib/adapt';
 import { QuestDetail } from '../components/QuestDetail';
 import { Modal } from '../components/ui';
@@ -186,6 +187,7 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
           const qs = c.questStats[q.id];
           return (
             <div key={q.id} className={`quest ${done ? 'done' : ''}`} style={{ ['--stat' as string]: st.color }}>
+              <QuestArt q={q} color={st.color} />
               <div role="button" tabIndex={0} className="quest-main" onClick={e => q.kind === 'check' ? setVal(q, done ? 0 : 1, e.currentTarget) : setVal(q, done ? 0 : q.target || 1, e.currentTarget)}>
                 <span className="q-icon">{q.icon}</span>
                 <span className="q-body">

@@ -1138,3 +1138,19 @@ html:not(.glass) .tabbar button { font-size: 8.5px; letter-spacing: -.02em; }
 html.glass .tabbar button { font-size: 9px; letter-spacing: -.02em; padding-left: 0; padding-right: 0; }
 html.glass .tabbar button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .as-attrs { margin-top: 18px; }
+
+/* ============ Quêtes du jour : une carte par quête, illustration manga en fond ============ */
+.quests { gap: 10px; }
+.quest { border-radius: 14px; min-height: 86px; isolation: isolate; }
+.quest > :not(.q-art) { position: relative; z-index: 1; }
+.quest-main { min-height: 86px; }
+.q-art { position: absolute; top: 0; right: 0; bottom: 0; width: 68%; height: 100%; z-index: 0; pointer-events: none; opacity: .85;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.35) 30%, #000 70%); mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.35) 30%, #000 70%); transition: opacity .3s, filter .3s; }
+.quest.done .q-art { opacity: .35; filter: grayscale(.6); }
+.q-name { text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+.quest .q-check { background: rgba(0,0,0,.35); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.quest .g-btn { position: relative; }
+html.glass .quests.quests { gap: 10px; background: none; border-radius: 0; overflow: visible; }
+html.glass .quests .quest.quest { background: var(--group); border-radius: 22px; overflow: hidden; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.1); }
+html.glass .quests .quest + .quest::after { content: none; }
+html.glass .quests .quest.quest:active { transform: scale(.985); }
