@@ -2177,3 +2177,9 @@ html:not(.glass) .me-badge span { border-radius: 2px; }
 .me-ach::after { content: ''; flex: none; width: 18px; }
 .me-badge { width: 86px; }
 .soc-both { margin: 0; } .me .soc-quests { margin-top: -4px; }
+/* Vice : la carte « Prochain » moins blanche — bandeau sombre teinté de la couleur du rendez-vous */
+html.vice .wk-next { background: linear-gradient(90deg, color-mix(in srgb, var(--ic) 26%, rgba(20,6,30,.78)), rgba(20,6,30,.5)); color: #fff; box-shadow: inset 4px 0 0 var(--ic); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+html.vice .wk-next-tx em { color: rgba(255,255,255,.7); }
+html.vice .wk-next-ic { background: color-mix(in srgb, var(--ic) 30%, rgba(255,255,255,.08)); }
+html.vice.light .wk-next { background: linear-gradient(90deg, color-mix(in srgb, var(--ic) 22%, rgba(255,255,255,.7)), rgba(255,255,255,.45)); color: var(--v-ink); }
+html.vice.light .wk-next-tx em { color: rgba(28,8,40,.6); }
