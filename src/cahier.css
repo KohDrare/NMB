@@ -233,3 +233,5 @@ html.glass.cahier {
 html.glass.cahier img[src^="data:image/svg+xml"] { filter: none !important; mix-blend-mode: multiply; }
 html.glass.cahier:not(.light) img[src^="data:image/svg+xml"] { filter: invert(.9) !important; mix-blend-mode: screen; }
 html.glass.cahier .q-ill { background: none !important; box-shadow: none !important; border: 0 !important; }
+html.glass.cahier .insight { padding: 12px 14px !important; }
+html.glass.cahier .qstat { border: 2px solid var(--ink) !important; border-radius: var(--sk) !important; background: var(--paper) !important; }

@@ -2036,3 +2036,12 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 .ap-grid.zs-3 .ap-qchips, .ap-grid.zs-4 .ap-qchips { opacity: 1 !important; max-height: none !important; flex: none !important; flex-direction: column; gap: 3px; }
 .ap-grid.zs-3 .ap-qchip, .ap-grid.zs-4 .ap-qchip { flex: none !important; min-height: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ap-grid.zs-4 .ap-qchip { white-space: normal; }
+
+/* Cadrage des lignes « Tes quêtes » (Moi) : marge intérieure, icône centrée, titre et % alignés */
+html.glass .qstat { padding: 12px 14px; align-items: center; gap: 12px; }
+html.glass .qstat > span { flex: none; width: 30px; height: 30px; display: grid; place-items: center; font-size: 22px; line-height: 1; }
+html.glass .qs-top { align-items: baseline; gap: 10px; }
+html.glass .qs-top b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.glass .qs-top .mono { flex: none; }
+html.glass .qs-body { min-width: 0; gap: 6px; }
+html.glass .qstats { gap: 8px; }
