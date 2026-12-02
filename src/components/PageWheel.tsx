@@ -11,21 +11,29 @@ export type WheelItem = { k: string; label: string; sub: string; icon: ReactElem
 export function PageWheel({ items, current, onGo }: { items: WheelItem[]; current: string; onGo: (k: string) => void }) {
   const [open, setOpen] = useState(false);
   const [hover, setHover] = useState(-1);
+  const btn = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ sx: number; sy: number; moved: boolean } | null>(null);
   const hoverRef = useRef(-1);
   const cur = items.findIndex(i => i.k === current);
   const N = items.length;
 
-  const center = () => ({ x: innerWidth / 2, y: innerHeight * 0.46 });
-  const radius = () => Math.min(innerWidth * 0.34, 150);
+  /* demi-roue : un arc au-dessus du bouton, de gauche (Day) à droite (Moi) */
+  const center = () => { const b = btn.current?.getBoundingClientRect(); return b ? { x: b.left + b.width / 2, y: b.top + b.height / 2 } : { x: innerWidth / 2, y: innerHeight - 50 }; };
+  const radius = () => ({ rx: Math.min(innerWidth / 2 - 46, 220), ry: Math.min(innerHeight * 0.34, 290) });
+  const angleOf = (i: number) => 168 - i * (156 / Math.max(1, N - 1));   // en degrés, 0 = droite, 90 = haut
   const setH = (i: number) => { if (i !== hoverRef.current) { hoverRef.current = i; setHover(i); if (i >= 0) buzz(5); } };
 
   /* direction du doigt → case de la roue (0 = en haut, sens horaire) */
   const pick = (x: number, y: number) => {
     const c = center(), dx = x - c.x, dy = y - c.y;
-    if (Math.hypot(dx, dy) < 44) return -1;
-    const a = (Math.atan2(dy, dx) * 180 / Math.PI + 90 + 360) % 360;
-    return Math.round(a / (360 / N)) % N;
+    if (Math.hypot(dx, dy) < 46) return -1;
+    const { rx, ry } = radius();
+    const a = Math.atan2(-dy / ry, dx / rx) * 180 / Math.PI;                       // -180..180, 90 = vers le haut
+    if (a < -25 && a > -155) return -1;                                   // doigt sous le bouton : rien
+    const deg = a < -90 ? a + 360 : a;
+    let best = -1, bd = 1e9;
+    for (let i = 0; i < N; i++) { const d = Math.abs(angleOf(i) - deg); if (d < bd) { bd = d; best = i; } }
+    return best;
   };
 
   const close = () => { setOpen(false); setH(-1); drag.current = null; };
@@ -56,34 +64,33 @@ export function PageWheel({ items, current, onGo }: { items: WheelItem[]; curren
   };
 
   const show = hover >= 0 ? hover : cur;
-  const c = open ? center() : { x: 0, y: 0 }, R = open ? radius() : 0;
+  const c = open ? center() : { x: 0, y: 0 }, R = open ? radius() : { rx: 0, ry: 0 };
 
   return (
     <>
-      <button className="vw-btn" aria-label="Changer de page" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={close}
+      <button ref={btn} className="vw-btn" aria-label="Changer de page" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={close}
         onContextMenu={e => e.preventDefault()}>
         {items[cur]?.icon}<span>{items[cur]?.label ?? 'Menu'}</span>
       </button>
 
       {open && createPortal(
         <div className="vw" onClick={close} onPointerMove={e => !drag.current && e.pointerType === 'mouse' && setH(pick(e.clientX, e.clientY))}>
-          <div className="vw-top"><b>Pages</b></div>
           {items.map((it, i) => {
-            const a = (i * 360 / N - 90) * Math.PI / 180;
+            const a = angleOf(i) * Math.PI / 180;
             return (
               <button key={it.k} className={`vw-tile ${i === hover ? 'hover' : ''} ${i === cur ? 'cur' : ''}`}
-                style={{ left: c.x + Math.cos(a) * R, top: c.y + Math.sin(a) * R, animationDelay: `${i * 22}ms` }}
+                style={{ left: c.x + Math.cos(a) * R.rx, top: c.y - Math.sin(a) * R.ry, animationDelay: `${Math.abs(i - (N - 1) / 2) * 30}ms` }}
                 onClick={e => { e.stopPropagation(); choose(i); }}>
                 <span className="vw-ic">{it.icon}</span>
                 <span className="vw-lbl">{it.label}</span>
               </button>
             );
           })}
-          <div className="vw-center" style={{ top: c.y }}>
+          <div className="vw-arc" style={{ left: c.x, top: c.y, width: R.rx * 2 + 40, height: R.ry * 2 + 40 }} />
+          <div className="vw-center" style={{ top: c.y - R.ry * 0.42 }}>
             <b>{items[show]?.label}</b>
             <small>{items[show]?.sub}</small>
           </div>
-          <p className="vw-hint">Glisse vers une page et relâche</p>
         </div>,
         document.body,
       )}
