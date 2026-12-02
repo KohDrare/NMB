@@ -96,7 +96,7 @@ export interface State {
   adaptSeen?: string;               // date du dernier popup
   calendars?: import('./icsimport').ImportedCal[];   // calendriers importés (Apple)
   whyChains?: WhyChain[];           // chaînes des pourquoi
-  ui?: 'pixel' | 'glass' | 'vice';
+  ui?: 'pixel' | 'glass' | 'vice' | 'cahier';
   social?: { handle?: string; shareQuests?: boolean; shareWhy?: boolean };
   music?: { on?: boolean; track?: string };   // musique de fond (style Vice), morceaux gardés sur l'appareil
   mode?: 'dark' | 'light' | 'auto';  // mode nuit / jour           // style de l'interface

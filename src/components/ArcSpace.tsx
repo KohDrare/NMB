@@ -424,10 +424,51 @@ function bubblePath(ctx: CanvasRenderingContext2D, b: B, r: number, t: number) {
   ctx.closePath();
 }
 
+/* Thème Cahier : la bulle dessinée au crayon (double trait, hachures, écriture à la main) */
+function sketch(ctx: CanvasRenderingContext2D, b: B, r: number, t: number) {
+  const light = document.documentElement.classList.contains('light');
+  const ink = light ? '#1d1f24' : '#ecebe5', paper = light ? '#fbf9f2' : '#19191b';
+  ctx.save();
+  ctx.rotate(b.ang); ctx.scale(1 + b.sq, 1 - b.sq * .8); ctx.rotate(-b.ang);
+  bubblePath(ctx, b, r, t * .3);
+  ctx.fillStyle = paper; ctx.fill();
+  /* ombre au crayon : hachures en bas à droite */
+  ctx.save(); ctx.clip();
+  ctx.strokeStyle = ink; ctx.globalAlpha = .16; ctx.lineWidth = 1.1;
+  for (let k = -r * 2; k < r * 2; k += 6.5) { ctx.beginPath(); ctx.moveTo(k, r * 1.2); ctx.lineTo(k + r * 1.2, 0); ctx.stroke(); }
+  ctx.globalAlpha = 1; ctx.fillStyle = paper;
+  ctx.beginPath(); ctx.arc(-r * .18, -r * .2, r * .86, 0, 6.283); ctx.fill();
+  ctx.restore();
+  /* contour : deux passages de crayon, pas tout à fait au même endroit */
+  ctx.strokeStyle = ink; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.lineWidth = 2.2; bubblePath(ctx, b, r, t * .3); ctx.stroke();
+  ctx.globalAlpha = .35; ctx.lineWidth = 1.2; ctx.save(); ctx.translate(1.8, -1.2); ctx.rotate(.04); bubblePath(ctx, b, r * 1.015, t * .3 + 1); ctx.stroke(); ctx.restore();
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  /* écriture */
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = ink;
+  if (b.label.trim()) {
+    ctx.globalAlpha = .6; ctx.font = `400 ${Math.max(11, Math.min(15, r / 5))}px 'Patrick Hand', cursive`;
+    ctx.fillText(`${b.tag}.`, 0, -r * .52); ctx.globalAlpha = 1;
+    const fs = Math.max(15, Math.min(30, r / 2.6));
+    ctx.font = `700 ${fs}px Caveat, 'Patrick Hand', cursive`;
+    const words = b.label.split(/\s+/), lines: string[] = []; let cur = '';
+    for (const w of words) { const tt = cur ? cur + ' ' + w : w; if (ctx.measureText(tt).width > r * 1.5 && cur) { lines.push(cur); cur = w; } else cur = tt; }
+    if (cur) lines.push(cur);
+    const shown = lines.slice(0, 2); if (lines.length > 2) shown[1] += '…';
+    const lh = fs * 1.02, y0 = -((shown.length - 1) * lh) / 2 - (b.sub ? fs * .15 : 0);
+    shown.forEach((l, i) => ctx.fillText(l, 0, y0 + i * lh, r * 1.7));
+    if (b.sub) { ctx.font = `400 ${Math.max(11, Math.min(15, r / 4.6))}px 'Patrick Hand', cursive`; ctx.globalAlpha = .75; ctx.fillText(b.sub, 0, y0 + shown.length * lh + 2, r * 1.6); ctx.globalAlpha = 1; }
+  } else {
+    ctx.globalAlpha = .7; ctx.font = `700 ${Math.max(16, Math.min(28, r / 2.6))}px Caveat, cursive`; ctx.fillText(`${b.tag}.`, 0, 0); ctx.globalAlpha = 1;
+  }
+}
+
 function draw(ctx: CanvasRenderingContext2D, b: B, font: string, t: number) {
   const r = b.r * b.scale * b.spawn; if (r < 1) return;
   const y = b.y + (b.drag ? 0 : Math.sin(b.fp) * b.fa * .6);
   ctx.save(); ctx.translate(b.x, y);
+  if (document.documentElement.classList.contains('cahier')) { sketch(ctx, b, r, t); ctx.restore(); return; }
 
   /* halo coloré dans l'eau */
   const g = ctx.createRadialGradient(0, 0, r * .6, 0, 0, r * 1.6);

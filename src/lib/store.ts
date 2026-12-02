@@ -132,16 +132,18 @@ const prefersLight = () => typeof matchMedia !== 'undefined' && matchMedia('(pre
 
 /** Thème Vice : coucher de soleil rose-orange, il impose ses couleurs. */
 const VICE = { accent: '#ff6fb5', accent2: '#4fe3c1', bg: '#33163f' };
+/** Thème Cahier : papier, crayon, stylo bille bleu. */
+const CAHIER = { accent: '#2346b8', accent2: '#c0392b', bg: '#1b1b1d' };
 
 export function applyTheme(t: ThemeKey, mode: 'dark' | 'light' | 'auto' = 'dark', ui?: string) {
-  const th = ui === 'vice' ? { ...THEMES[t], ...VICE } : THEMES[t];
+  const th = ui === 'vice' ? { ...THEMES[t], ...VICE } : ui === 'cahier' ? { ...THEMES[t], ...CAHIER } : THEMES[t];
   const light = mode === 'light' || (mode === 'auto' && prefersLight());
   const root = document.documentElement, r = root.style;
   root.classList.toggle('light', light);
-  r.setProperty('--accent', light ? deepen(th.accent, .32) : th.accent);
+  r.setProperty('--accent', ui === 'cahier' ? (light ? th.accent : '#8fb0ff') : light ? deepen(th.accent, .32) : th.accent);
   r.setProperty('--accent2', light ? deepen(th.accent2, .25) : th.accent2);
   r.setProperty('--glow', 'transparent');   // pas de halos décoratifs
-  const bg = light ? (ui === 'vice' ? '#fde3ef' : '#f2f2f7') : th.bg;
+  const bg = light ? (ui === 'vice' ? '#fde3ef' : ui === 'cahier' ? '#fbf9f2' : '#f2f2f7') : th.bg;
   r.setProperty('--bg', bg);
   r.setProperty('color-scheme', light ? 'light' : 'dark');
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', bg);
