@@ -1470,3 +1470,40 @@ html.vice .switch { border-radius: 99px; }
 html.vice .switch.on { background: var(--v-pink); }
 html.vice .soc-q b { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: .02em; }
 html.vice .soc-q.done .soc-ck { background: var(--v-pink); border-color: var(--v-pink); border-radius: 3px; }
+
+/* ============ Pixel : les cartes de quêtes redeviennent des fenêtres du Système ============ */
+html:not(.glass) .quests { gap: 12px; }
+html:not(.glass) .quest {
+  border-radius: 2px !important; border: 1px solid color-mix(in srgb, var(--stat) 50%, transparent); border-left: 3px solid var(--stat);
+  background:
+    linear-gradient(100deg, rgba(4, 9, 18, .94) 40%, color-mix(in srgb, var(--stat) 14%, rgba(4, 9, 18, .94))),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 4px) !important;
+  background-blend-mode: normal;
+  box-shadow: 0 0 16px -2px color-mix(in srgb, var(--stat) 40%, transparent), inset 0 0 22px -6px color-mix(in srgb, var(--stat) 35%, transparent);
+  min-height: 0;
+}
+/* coins de fenêtre façon interface du Système */
+html:not(.glass) .quest::after { content: ''; position: absolute; inset: -1px; pointer-events: none; z-index: 2;
+  background:
+    linear-gradient(var(--stat), var(--stat)) right top / 12px 2px no-repeat,
+    linear-gradient(var(--stat), var(--stat)) right top / 2px 12px no-repeat,
+    linear-gradient(var(--stat), var(--stat)) right bottom / 12px 2px no-repeat,
+    linear-gradient(var(--stat), var(--stat)) right bottom / 2px 12px no-repeat; }
+html:not(.glass) .quest-main { min-height: 92px; padding: 12px 14px 12px 14px; }
+html:not(.glass) .q-name { font-family: var(--display); font-size: 17px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; text-shadow: 0 0 10px color-mix(in srgb, var(--stat) 45%, transparent); }
+html:not(.glass) .q-when { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+html:not(.glass) .q-meta { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; }
+html:not(.glass) .q-meta span:first-child { color: var(--stat); }
+/* l'illustration dans une case d'inventaire */
+html:not(.glass) .q-ill { width: 66px; height: 66px; padding: 7px; border-radius: 2px; border: 1px solid color-mix(in srgb, var(--stat) 55%, transparent);
+  background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--stat) 22%, transparent), rgba(0, 0, 0, .45) 70%);
+  box-shadow: inset 0 0 12px color-mix(in srgb, var(--stat) 30%, transparent); }
+html:not(.glass) .q-ill img { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--stat) 55%, transparent)); }
+html:not(.glass) .quest.done .q-ill img { filter: grayscale(.8); opacity: .4; }
+html:not(.glass) .q-check { border-radius: 2px; border: 1.5px solid color-mix(in srgb, var(--stat) 70%, transparent); background: rgba(0, 0, 0, .4) !important; backdrop-filter: none !important; }
+html:not(.glass) .quest.done .q-check { background: var(--stat) !important; border-color: var(--stat); box-shadow: 0 0 12px var(--stat); }
+html:not(.glass) .quest.done { opacity: .6; box-shadow: none; }
+html:not(.glass) .quest.done::after { opacity: .4; }
+html.light:not(.glass) .quest { background: linear-gradient(100deg, #fff 40%, color-mix(in srgb, var(--stat) 12%, #fff)) !important; box-shadow: 0 0 12px -4px color-mix(in srgb, var(--stat) 45%, transparent); }
+html.light:not(.glass) .q-name { text-shadow: none; }
+html.light:not(.glass) .q-ill, html.light:not(.glass) .q-check { background: color-mix(in srgb, var(--stat) 10%, #fff) !important; }
