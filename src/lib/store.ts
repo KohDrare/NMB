@@ -131,7 +131,7 @@ const deepen = (hex: string, a: number) => { const h = hex.replace('#', ''); con
 const prefersLight = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: light)').matches;
 
 /** Thème Vice : coucher de soleil rose-orange, il impose ses couleurs. */
-const VICE = { accent: '#ff4f9a', accent2: '#ffb347', bg: '#14061f' };
+const VICE = { accent: '#ff6fb5', accent2: '#4fe3c1', bg: '#33163f' };
 
 export function applyTheme(t: ThemeKey, mode: 'dark' | 'light' | 'auto' = 'dark', ui?: string) {
   const th = ui === 'vice' ? { ...THEMES[t], ...VICE } : THEMES[t];
@@ -141,7 +141,7 @@ export function applyTheme(t: ThemeKey, mode: 'dark' | 'light' | 'auto' = 'dark'
   r.setProperty('--accent', light ? deepen(th.accent, .32) : th.accent);
   r.setProperty('--accent2', light ? deepen(th.accent2, .25) : th.accent2);
   r.setProperty('--glow', 'transparent');   // pas de halos décoratifs
-  const bg = light ? (ui === 'vice' ? '#ffe3ee' : '#f2f2f7') : th.bg;
+  const bg = light ? (ui === 'vice' ? '#fde3ef' : '#f2f2f7') : th.bg;
   r.setProperty('--bg', bg);
   r.setProperty('color-scheme', light ? 'light' : 'dark');
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', bg);

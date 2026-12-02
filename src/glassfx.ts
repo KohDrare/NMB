@@ -47,6 +47,7 @@ function scheduleCollapse() {
   clearTimeout(idle);
   idle = window.setTimeout(() => {
     const root = document.documentElement;
+    if (root.classList.contains('vice')) return;   // Vice : barre de jeu toujours visible
     if (root.classList.contains('tb-scrub') || document.querySelector('.modal-back')) return scheduleCollapse();
     root.classList.add('tb-min');
   }, 2500);
@@ -85,7 +86,7 @@ function install() {
       const y = scrollY;
       root.classList.toggle('scrolled', y > 56);
       // en descendant elle se rétracte ; elle ne s'ouvre jamais en défilant
-      if (y > last + 6 && !root.classList.contains('tb-scrub')) { clearTimeout(idle); root.classList.add('tb-min'); }
+      if (y > last + 6 && !root.classList.contains('tb-scrub') && !root.classList.contains('vice')) { clearTimeout(idle); root.classList.add('tb-min'); }
       last = y; ticking = false;
     });
   }, { passive: true });
@@ -100,6 +101,7 @@ export function setUiStyle(style: UiStyle) {
   const glass = style !== 'pixel';          // Vice garde la mise en page du verre
   root.classList.toggle('glass', glass);
   root.classList.toggle('vice', style === 'vice');
+  if (style === 'vice') root.classList.remove('tb-min');
   // La lentille SVG dans backdrop-filter ne marche que sur Chromium (pas Safari / iPhone)
   const reduce = matchMedia('(prefers-reduced-transparency: reduce)').matches;
   if (style === 'glass' && chromium && !reduce) { if (!lensReady) { injectLens(); lensReady = true; } root.classList.add('lens'); }
