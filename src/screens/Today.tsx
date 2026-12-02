@@ -25,7 +25,7 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
   update: (fn: (s: State) => State) => void;
   onXp: (amount: number, x: number, y: number, label?: string) => void;
 }) {
-  const [offset, setOffset] = useState(0);
+  const offset = 0;   // Day montre toujours aujourd'hui (les jours passés se voient dans l'Agenda)
   const [detail, setDetail] = useState<Quest | null>(null);
   const props = proposals(state, c);
   const [tuneOpen, setTuneOpen] = useState(false);
@@ -213,19 +213,6 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
           <span>⚙️</span><div><b>Mise au point disponible</b><small>{props.length} ajustement{props.length > 1 ? 's' : ''} proposé{props.length > 1 ? 's' : ''} selon tes derniers jours</small></div><span className="chev">›</span>
         </button>
       )}
-
-      {/* ---- Sélecteur de jour ---- */}
-      <div className="day-tabs">
-        {[2, 1, 0].map(o => {
-          const d = addDays(c.today, -o);
-          if (d < state.arc.start) return null;
-          return (
-            <button key={o} className={`day-tab ${offset === o ? 'on' : ''}`} onClick={() => setOffset(o)}>
-              {o === 0 ? 'Aujourd’hui' : o === 1 ? 'Hier' : 'Avant-hier'}
-            </button>
-          );
-        })}
-      </div>
 
       {/* ---- Quêtes ---- */}
 
