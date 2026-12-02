@@ -1399,3 +1399,15 @@ html.glass .pf-box b { font-family: var(--body); font-size: 22px; font-weight: 7
 html.glass .pf-box span { font-family: var(--body); font-size: 14px; font-weight: 600; }
 html.glass .sn-ic { border-radius: 12px; }
 html.light.glass .sys-notif, html.light.glass .pf-box { color: var(--text); }
+
+/* ============ Cartes de quêtes : illustration à droite, fond teinté (style Apple) ============ */
+.quest-main { padding: 14px 14px 14px 18px; gap: 10px; }
+.q-ill { flex: none; width: 78px; height: 78px; padding: 0; border: 0; background: none; cursor: pointer; transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
+.q-ill:active { transform: scale(.92); }
+.q-ill img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 6px 12px color-mix(in srgb, var(--stat) 35%, transparent)); -webkit-user-drag: none; }
+.quest.done .q-ill img { filter: grayscale(.5); opacity: .5; }
+.quest, html.glass .quests .quest.quest { background: linear-gradient(100deg, var(--panel) 35%, color-mix(in srgb, var(--stat) 16%, var(--panel))) !important; }
+html.glass .quests .quest.quest { background: linear-gradient(100deg, var(--group) 35%, color-mix(in srgb, var(--stat) 18%, var(--group))) !important; }
+html.light .quest, html.light.glass .quests .quest.quest { background: linear-gradient(100deg, #fff 35%, color-mix(in srgb, var(--stat) 13%, #fff)) !important; }
+.q-name { font-size: 18px; font-weight: 700; letter-spacing: -.01em; text-shadow: none; }
+.q-art { display: none; }
