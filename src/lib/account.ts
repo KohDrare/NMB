@@ -9,7 +9,7 @@ const KEY = (import.meta.env.VITE_SUPABASE_KEY as string | undefined) || '';
 
 export const accountsEnabled = !!(URL && KEY);
 let sb: SupabaseClient | null = null;
-const client = () => (sb ??= accountsEnabled ? createClient(URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'nmb.auth' } }) : null);
+export const client = () => (sb ??= accountsEnabled ? createClient(URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'nmb.auth' } }) : null);
 
 export type Who = { id: string; email: string; google?: boolean } | null;
 const who = (s: Session | null): Who => s?.user ? { id: s.user.id, email: s.user.email || '', google: s.user.app_metadata?.provider === 'google' } : null;

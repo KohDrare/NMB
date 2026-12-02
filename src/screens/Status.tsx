@@ -8,7 +8,7 @@ import type { Quest } from '../lib/types';
 import { useState } from 'react';
 import { CLASSES } from '../lib/quiz';
 
-function Radar({ values }: { values: Record<string, number> }) {
+export function Radar({ values }: { values: Record<string, number> }) {
   const size = 240, cx = size / 2, cy = size / 2, R = 88;
   const max = Math.max(30, ...Object.values(values)) * 1.1;
   const pt = (i: number, r: number) => {

@@ -9,12 +9,16 @@ import { Ring, RankBadge } from '../components/ui';
 import { Status } from './Status';
 import { ArcMap } from './ArcMap';
 import { Settings } from './Settings';
+import { Social } from './Social';
 
 /* Profil : toi. Ton niveau, ta fiche joueur, ton arc. Les réglages sont une sous-page (roue en haut à droite). */
-export function Profile(p: { state: State; c: Computed; update: (fn: (s: State) => State) => void; replace: (s: State) => void; acct: { user: Who; sync: SyncState }; startSettings?: boolean }) {
+export function Profile(p: { state: State; c: Computed; update: (fn: (s: State) => State) => void; replace: (s: State) => void; acct: { user: Who; sync: SyncState }; startSettings?: boolean; startSocial?: boolean }) {
   const { state, c } = p;
   const [seg, setSeg] = useState<'moi' | 'arc'>('moi');
   const [settings, setSettings] = useState(!!p.startSettings);
+  const [social, setSocial] = useState(!!p.startSocial);
+
+  if (social) return <Social state={state} c={c} update={p.update} acct={p.acct} onBack={() => { setSocial(false); scrollTo(0, 0); }} />;
 
   if (settings) return (
     <div className="screen">
@@ -40,6 +44,10 @@ export function Profile(p: { state: State; c: Computed; update: (fn: (s: State) 
           <span className="me-chips"><i>Niveau {c.level}</i><RankBadge rank={c.rank} size="sm" /><i>🔥 {c.streak} j</i></span>
         </div>
       </div>
+
+      <button className="sheet-btn soc-open" onClick={() => { setSocial(true); scrollTo(0, 0); buzz(6); }}>
+        <span>👥</span><div><b>Social</b><small>Tes potes et leur progression</small></div><span className="chev">›</span>
+      </button>
 
       <div className="seg">
         <button className={seg === 'moi' ? 'on' : ''} onClick={() => setSeg('moi')}>Mon niveau</button>

@@ -1,6 +1,7 @@
 import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore, applyTheme, buzz } from './lib/store';
+import { publish } from './lib/social';
 import { setUiStyle, tabbarExpand } from './glassfx';
 import { ACHIEVEMENTS, compute, hunterRank, type Achievement } from './lib/game';
 import { Onboarding } from './screens/Onboarding';
@@ -37,13 +38,21 @@ const IC: Record<string, React.ReactElement> = {
 
 export default function App() {
   const [state, update, replace, acct] = useStore();
-  const [tab, setTab] = useState<Tab>('today');
+  // lien d'invitation ?ami=pseudo : on ouvre directement le Social
+  const [toSocial, setToSocial] = useState(() => {
+    const h = new URLSearchParams(location.search).get('ami');
+    if (!h) return false;
+    sessionStorage.setItem('nmb.ami', h);
+    history.replaceState(null, '', location.pathname);
+    return true;
+  });
+  const [tab, setTab] = useState<Tab>(toSocial ? 'profil' : 'today');
   const [toSettings, setToSettings] = useState(false);
   /* Barre Liquid Glass : poser le pouce, glisser jusqu'à la page voulue, lâcher. */
   const pillRef = useRef<HTMLDivElement>(null);
   const [scrub, setScrub] = useState<{ x: number; i: number } | null>(null);
   const scrubInfo = useRef({ id: -1, fromMin: false, sx: 0, moved: false, i: -1 });
-  const go = (k: Tab) => { if (k !== tab) { setJelly(true); setTimeout(() => setJelly(false), 560); scrollTo(0, 0); } setToSettings(false); setTab(k); buzz(6); };
+  const go = (k: Tab) => { if (k !== tab) { setJelly(true); setTimeout(() => setJelly(false), 560); scrollTo(0, 0); } setToSettings(false); setToSocial(false); setTab(k); buzz(6); };
   const hitTab = (cx: number) => {
     const pill = pillRef.current; if (!pill) return null;
     const pr = pill.getBoundingClientRect(), btns = [...pill.querySelectorAll<HTMLElement>(':scope > button')];
@@ -91,6 +100,13 @@ export default function App() {
     const mq = matchMedia('(prefers-color-scheme: light)'), on = () => applyTheme(state.theme, 'auto', state.ui);
     mq.addEventListener('change', on); return () => mq.removeEventListener('change', on);
   }, [state.theme, state.mode, state.ui]);
+  // Social : ma carte est republiée quelques secondes après chaque changement
+  const handle = state.social?.handle, uid = acct.user?.id;
+  useEffect(() => {
+    if (!uid || !handle) return;
+    const t = setTimeout(() => { publish(uid, handle, state, c); }, 4000);
+    return () => clearTimeout(t);
+  }, [state, c, uid, handle]);
   const ui = state.ui || 'glass';        // Liquid Glass par défaut
   const glass = ui !== 'pixel';
   useEffect(() => setUiStyle(ui), [ui]);
@@ -139,7 +155,7 @@ export default function App() {
         {tab === 'quetes' && <Quetes state={state} c={c} update={update} replace={replace} acct={acct} />}
         {tab === 'code' && <RiseHub key={tab} state={state} c={c} update={update} />}
         {tab === 'arc' && <div className="screen arc-screen"><ArcSpace state={state} c={c} update={update} /></div>}
-        {tab === 'profil' && <Profile key={tab} startSettings={toSettings} state={state} c={c} update={update} replace={replace} acct={acct} />}
+        {tab === 'profil' && <Profile key={tab} startSettings={toSettings} startSocial={toSocial && !toSettings} state={state} c={c} update={update} replace={replace} acct={acct} />}
       </main>
 
       <div className="scroll-edge" />
@@ -158,7 +174,7 @@ export default function App() {
       ) : (
       <nav className="tabbar">
           {TABS.map(t => (
-            <button key={t.k} className={tab === t.k ? 'on' : ''} onClick={() => { setToSettings(false); setTab(t.k); buzz(6); }}>
+            <button key={t.k} className={tab === t.k ? 'on' : ''} onClick={() => { setToSettings(false); setToSocial(false); setTab(t.k); buzz(6); }}>
               <span className="tb-ic">{t.icon}</span><span>{t.label}</span>
             </button>
           ))}
