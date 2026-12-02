@@ -297,7 +297,7 @@ function Stars({ pal }: { pal: Pal }) {
 
 /* =================== Les bulles (physique au doigt) =================== */
 type BView = { id: string; label: string; sub: string; grow: number; color: string };
-type B = { id: string; label: string; sub: string; tag: string; color: string; x: number; y: number; hx: number; hy: number; vx: number; vy: number; r: number; base: number; drag: boolean; ox: number; oy: number; fp: number; fa: number; spawn: number; scale: number };
+type B = { id: string; label: string; sub: string; tag: string; color: string; x: number; y: number; hx: number; hy: number; vx: number; vy: number; r: number; base: number; drag: boolean; ox: number; oy: number; fp: number; fa: number; spawn: number; scale: number; wob: number; ph: number[]; sq: number; ang: number };
 
 function Bubbles({ bubbles, onTap }: { bubbles: BView[]; onTap: (id: string) => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -321,7 +321,7 @@ function Bubbles({ bubbles, onTap }: { bubbles: BView[]; onTap: (id: string) => 
       const r = Math.max(28, base) * d.grow;
       const common = { label: d.label, sub: d.sub, tag: String(i + 1).padStart(2, '0'), color: d.color, hx, hy, base: r };
       return p ? { ...p, ...common, vx: p.vx || .3, vy: p.vy || .3 }
-        : { id: d.id, ...common, x: hx, y: hy, vx: 0, vy: 0, r, drag: false, ox: 0, oy: 0, fp: Math.random() * 6.28, fa: 1.5 + Math.random() * 2, spawn: 0, scale: 1 };
+        : { id: d.id, ...common, x: hx, y: hy, vx: 0, vy: 0, r, drag: false, ox: 0, oy: 0, fp: Math.random() * 6.28, fa: 1.5 + Math.random() * 2, spawn: 0, scale: 1, wob: .6, ph: [0, 1, 2, 3].map(() => Math.random() * 6.28), sq: 0, ang: 0 };
     });
   };
 
@@ -343,8 +343,8 @@ function Bubbles({ bubbles, onTap }: { bubbles: BView[]; onTap: (id: string) => 
     const up = () => {
       if (!active) return; const b = active; active = null; b.drag = false;
       const moved = Math.hypot(mx - sx, my - sy), dt = performance.now() - st;
-      if (moved < 8 && dt < 450) { b.vx = b.vy = 0; buzz(8); tapRef.current(b.id); }
-      else { b.vx = Math.max(-30, Math.min(30, b.vx)); b.vy = Math.max(-30, Math.min(30, b.vy)); }
+      if (moved < 8 && dt < 450) { b.vx = b.vy = 0; b.wob += .9; buzz(8); tapRef.current(b.id); }
+      else { b.vx = Math.max(-30, Math.min(30, b.vx)); b.vy = Math.max(-30, Math.min(30, b.vy)); b.wob += .5; }
     };
     const ts = (e: TouchEvent) => { const t = e.touches[0]; if (t && down(t.clientX, t.clientY)) e.preventDefault(); };
     const tm = (e: TouchEvent) => { if (!active) return; e.preventDefault(); const t = e.touches[0]; if (t) move(t.clientX, t.clientY); };
@@ -361,27 +361,39 @@ function Bubbles({ bubbles, onTap }: { bubbles: BView[]; onTap: (id: string) => 
     const frame = () => {
       const { w, h, dpr } = dims.current, bs = model.current;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+      const t = performance.now() / 1000;
       for (const b of bs) {
         b.spawn += (1 - b.spawn) * .14;
         b.r += (b.base - b.r) * .2;
         if (b.drag) { const tx = mx + b.ox, ty = my + b.oy; b.vx = tx - b.x; b.vy = ty - b.y; b.x = tx; b.y = ty; }
-        else if (Math.hypot(b.vx, b.vy) > .04) {
-          b.x += b.vx; b.y += b.vy; b.vx *= .965; b.vy *= .965;
-          b.vx += (b.hx - b.x) * .0011; b.vy += (b.hy - b.y) * .0011;
+        else {
+          /* comme dans l'eau : chaque bulle flotte doucement autour de sa place */
+          const k = reduce ? 0 : 1;
+          const tx = b.hx + k * Math.sin(t * .35 + b.ph[0]) * 9, ty = b.hy + k * Math.cos(t * .28 + b.ph[1]) * 11 - k * Math.sin(t * .9 + b.ph[2]) * 2;
+          b.vx += (tx - b.x) * .0016; b.vy += (ty - b.y) * .0016;
+          b.x += b.vx; b.y += b.vy; b.vx *= .955; b.vy *= .955;
           for (const o of bs) {
             if (o === b || o.drag) continue;
-            const dx = b.x - o.x, dy = b.y - o.y, d = Math.hypot(dx, dy), min = b.r + o.r + 3;
-            if (d < min && d > 0) { const push = (min - d) / min * .5; b.vx += dx / d * push; b.vy += dy / d * push; o.vx -= dx / d * push * .5; o.vy -= dy / d * push * .5; }
+            const dx = b.x - o.x, dy = b.y - o.y, d = Math.hypot(dx, dy), min = b.r + o.r + 2;
+            if (d < min && d > 0) {
+              const push = (min - d) / min * .5; b.vx += dx / d * push; b.vy += dy / d * push; o.vx -= dx / d * push * .5; o.vy -= dy / d * push * .5;
+              b.wob = Math.min(1.4, b.wob + push * .6); o.wob = Math.min(1.4, o.wob + push * .4);
+            }
           }
-        } else { b.vx = b.vy = 0; }
-        const pad = 6;
-        if (b.x - b.r < pad) { b.x = pad + b.r; b.vx = Math.abs(b.vx) * .65; }
-        if (b.x + b.r > w - pad) { b.x = w - pad - b.r; b.vx = -Math.abs(b.vx) * .65; }
-        if (b.y - b.r < pad) { b.y = pad + b.r; b.vy = Math.abs(b.vy) * .65; }
-        if (b.y + b.r > h - pad) { b.y = h - pad - b.r; b.vy = -Math.abs(b.vy) * .65; }
-        b.scale += ((b.drag ? 1.06 : 1) - b.scale) * .2;
+        }
+        const pad = 6, sp0 = Math.hypot(b.vx, b.vy);
+        if (b.x - b.r < pad) { b.x = pad + b.r; b.vx = Math.abs(b.vx) * .6; b.wob += sp0 * .05; }
+        if (b.x + b.r > w - pad) { b.x = w - pad - b.r; b.vx = -Math.abs(b.vx) * .6; b.wob += sp0 * .05; }
+        if (b.y - b.r < pad) { b.y = pad + b.r; b.vy = Math.abs(b.vy) * .6; b.wob += sp0 * .05; }
+        if (b.y + b.r > h - pad) { b.y = h - pad - b.r; b.vy = -Math.abs(b.vy) * .6; b.wob += sp0 * .05; }
+        b.wob = Math.min(1.4, b.wob * .965);
+        /* étirement dans le sens du mouvement */
+        const spd = Math.hypot(b.vx, b.vy);
+        b.sq += (Math.min(.2, spd * .018) - b.sq) * .25;
+        if (spd > .3) b.ang = Math.atan2(b.vy, b.vx);
+        b.scale += ((b.drag ? 1.05 : 1) - b.scale) * .2;
         if (!reduce) b.fp += .015;
-        draw(ctx, b, font);
+        draw(ctx, b, font, reduce ? 0 : t);
       }
       if (!document.hidden) raf = requestAnimationFrame(frame);
     };
@@ -398,37 +410,85 @@ function Bubbles({ bubbles, onTap }: { bubbles: BView[]; onTap: (id: string) => 
   return <canvas ref={ref} className="as-canvas" aria-label="Tes domaines en bulles" />;
 }
 
-function draw(ctx: CanvasRenderingContext2D, b: B, font: string) {
+/* Une bulle d'eau en verre liquide : contour qui ondule, reflet, bord irisé. */
+function bubblePath(ctx: CanvasRenderingContext2D, b: B, r: number, t: number) {
+  const n = 56, amp = .012 + b.wob * .05;
+  ctx.beginPath();
+  for (let i = 0; i <= n; i++) {
+    const th = (i / n) * Math.PI * 2;
+    const k = 1 + amp * (Math.sin(2 * th + t * 2.1 + b.ph[0]) * .55 + Math.sin(3 * th - t * 2.7 + b.ph[1]) * .3 + Math.sin(5 * th + t * 3.4 + b.ph[2]) * .15);
+    const x = Math.cos(th) * r * k, y = Math.sin(th) * r * k;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+}
+
+function draw(ctx: CanvasRenderingContext2D, b: B, font: string, t: number) {
   const r = b.r * b.scale * b.spawn; if (r < 1) return;
-  const y = b.y + (b.drag ? 0 : Math.sin(b.fp) * b.fa);
+  const y = b.y + (b.drag ? 0 : Math.sin(b.fp) * b.fa * .6);
   ctx.save(); ctx.translate(b.x, y);
-  const g = ctx.createRadialGradient(0, 0, r * .5, 0, 0, r * 1.7);
-  g.addColorStop(0, b.color + '55'); g.addColorStop(.5, b.color + '18'); g.addColorStop(1, b.color + '00');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 1.7, 0, 6.283); ctx.fill();
-  const body = ctx.createRadialGradient(-r * .3, -r * .35, r * .1, 0, 0, r);
-  body.addColorStop(0, lighten(b.color, .35)); body.addColorStop(.55, b.color); body.addColorStop(1, darken(b.color, .5));
-  ctx.fillStyle = body; ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.fill();
-  ctx.strokeStyle = lighten(b.color, .4) + '99'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.strokeStyle = '#ffffff20'; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(0, 0, r * .75, 0, 6.283); ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.beginPath(); ctx.ellipse(-r * .28, -r * .38, r * .35, r * .18, -.4, 0, 6.283); ctx.fill();
+
+  /* halo coloré dans l'eau */
+  const g = ctx.createRadialGradient(0, 0, r * .6, 0, 0, r * 1.6);
+  g.addColorStop(0, b.color + '40'); g.addColorStop(1, b.color + '00');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 1.6, 0, 6.283); ctx.fill();
+
+  /* déformation : étirée dans le sens du mouvement */
+  ctx.save();
+  ctx.rotate(b.ang); ctx.scale(1 + b.sq, 1 - b.sq * .8); ctx.rotate(-b.ang);
+  bubblePath(ctx, b, r, t);
+
+  /* corps : presque transparent au centre, plus dense sur le bord (comme une vraie bulle) */
+  const body = ctx.createRadialGradient(-r * .25, -r * .3, r * .1, 0, 0, r);
+  body.addColorStop(0, b.color + '22'); body.addColorStop(.62, b.color + '3a'); body.addColorStop(.9, b.color + '88'); body.addColorStop(1, lighten(b.color, .3) + 'cc');
+  ctx.fillStyle = body; ctx.fill();
+
+  /* lumière qui traverse : reflet doux en bas à droite (caustique) */
+  ctx.save(); ctx.clip();
+  const ca = ctx.createRadialGradient(r * .35, r * .45, 0, r * .35, r * .45, r * .75);
+  ca.addColorStop(0, lighten(b.color, .55) + '66'); ca.addColorStop(1, b.color + '00');
+  ctx.fillStyle = ca; ctx.fillRect(-r * 1.3, -r * 1.3, r * 2.6, r * 2.6);
+  ctx.restore();
+
+  /* bord irisé (film de savon) */
+  ctx.lineWidth = Math.max(1.2, r * .035);
+  let rim: CanvasGradient;
+  const cg = (ctx as CanvasRenderingContext2D & { createConicGradient?: (a: number, x: number, y: number) => CanvasGradient }).createConicGradient;
+  if (cg) {
+    rim = cg.call(ctx, t * .4 + b.ph[3], 0, 0);
+    rim.addColorStop(0, 'rgba(255,255,255,.85)'); rim.addColorStop(.18, lighten(b.color, .5) + 'dd'); rim.addColorStop(.35, 'rgba(140,220,255,.7)');
+    rim.addColorStop(.55, 'rgba(255,160,230,.65)'); rim.addColorStop(.75, lighten(b.color, .35) + 'cc'); rim.addColorStop(1, 'rgba(255,255,255,.85)');
+  } else { rim = ctx.createLinearGradient(-r, -r, r, r); rim.addColorStop(0, 'rgba(255,255,255,.9)'); rim.addColorStop(1, lighten(b.color, .4) + 'aa'); }
+  ctx.strokeStyle = rim; ctx.stroke();
+  ctx.restore();
+
+  /* reflets du verre : grand croissant en haut à gauche + petit point */
+  ctx.save(); ctx.rotate(-.55);
+  const hl = ctx.createLinearGradient(0, -r * .9, 0, -r * .45);
+  hl.addColorStop(0, 'rgba(255,255,255,.75)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = hl; ctx.beginPath(); ctx.ellipse(0, -r * .62, r * .5, r * .2, 0, 0, 6.283); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(r * .48, -r * .42, Math.max(1.5, r * .055), 0, 6.283); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(r * .36, -r * .58, Math.max(1, r * .03), 0, 6.283); ctx.fill();
+
+  /* texte */
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const dark = 'rgba(10,6,24,';
+  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 6;
   if (b.label.trim()) {
-    ctx.fillStyle = dark + '.55)'; ctx.font = `italic 500 ${Math.max(9, Math.min(13, r / 5.5))}px Georgia, 'Times New Roman', serif`;
+    ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.font = `italic 500 ${Math.max(9, Math.min(13, r / 5.5))}px Georgia, 'Times New Roman', serif`;
     ctx.fillText(`[ ${b.tag} ]`, 0, -r * .5);
     const fs = Math.max(11, Math.min(19, r / 3.4));
-    ctx.font = `700 ${fs}px ${font}`; ctx.fillStyle = dark + '.92)';
+    ctx.font = `700 ${fs}px ${font}`; ctx.fillStyle = '#fff';
     const words = b.label.split(/\s+/), lines: string[] = []; let cur = '';
-    for (const w of words) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > r * 1.5 && cur) { lines.push(cur); cur = w; } else cur = t; }
+    for (const w of words) { const tt = cur ? cur + ' ' + w : w; if (ctx.measureText(tt).width > r * 1.5 && cur) { lines.push(cur); cur = w; } else cur = tt; }
     if (cur) lines.push(cur);
     const shown = lines.slice(0, 2); if (lines.length > 2) shown[1] += '…';
     const lh = fs * 1.12, y0 = -((shown.length - 1) * lh) / 2 - (b.sub ? fs * .2 : 0);
     shown.forEach((l, i) => ctx.fillText(l, 0, y0 + i * lh, r * 1.7));
-    if (b.sub) { ctx.font = `600 ${Math.max(9, Math.min(13, r / 5))}px ${font}`; ctx.fillStyle = dark + '.65)'; ctx.fillText(b.sub, 0, y0 + shown.length * lh + 2, r * 1.6); }
+    if (b.sub) { ctx.font = `600 ${Math.max(9, Math.min(13, r / 5))}px ${font}`; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillText(b.sub, 0, y0 + shown.length * lh + 2, r * 1.6); }
   } else {
-    ctx.fillStyle = dark + '.72)'; ctx.font = `italic 400 ${Math.max(13, Math.min(24, r / 3))}px Georgia, 'Times New Roman', serif`;
+    ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.font = `italic 400 ${Math.max(13, Math.min(24, r / 3))}px Georgia, 'Times New Roman', serif`;
     ctx.fillText(`[ ${b.tag} ]`, 0, 0);
   }
-  ctx.fillStyle = dark + '.4)'; ctx.beginPath(); ctx.arc(0, r * .62, 1.8, 0, 6.283); ctx.fill();
   ctx.restore();
 }

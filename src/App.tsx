@@ -11,6 +11,7 @@ import { RiseHub } from './screens/RiseHub';
 import { Profile } from './screens/Profile';
 import { ArcSpace } from './components/ArcSpace';
 import { RankBadge } from './components/ui';
+import riseLogo from './rise-logo.png';
 
 type Tab = 'today' | 'calendrier' | 'quetes' | 'code' | 'arc' | 'profil';
 interface Float { id: number; x: number; y: number; text: string; sub?: string }
@@ -28,7 +29,7 @@ const TABS: { k: Tab; label: string; icon: string }[] = [
 const IC: Record<string, React.ReactElement> = {
   today: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M8 12.5l2.6 2.6L16.2 9.5" /></svg>,
   calendrier: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>,
-  code: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 19.5l6.2-10.2 3.3 5 2.4-3.6 6.1 8.8z" /><path d="M7.3 12.4l1.9 1.3 1.6-1.1" /><circle cx="17.5" cy="5.5" r="1.8" /></svg>,
+  code: <img className="tb-logo" src={riseLogo} alt="" />,
   quetes: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 6.5l1.6 1.6L8.5 5.2M4 12.5l1.6 1.6 2.9-2.9M4 18.5l1.6 1.6 2.9-2.9" /><path d="M11.5 7h8.5M11.5 13h8.5M11.5 19h8.5" /></svg>,
   arc: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3.2" /><circle cx="5.5" cy="7" r="2" /><circle cx="18.5" cy="7.5" r="2.4" /><circle cx="7" cy="18" r="2.2" /><circle cx="17.5" cy="17.5" r="1.7" /></svg>,
   profil: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8.2" r="3.8" /><path d="M4.5 20.2c1.2-3.6 4.2-5.4 7.5-5.4s6.3 1.8 7.5 5.4" /></svg>,
@@ -114,7 +115,7 @@ export default function App() {
       <nav className="tabbar">
           {TABS.map(t => (
             <button key={t.k} className={tab === t.k ? 'on' : ''} onClick={() => { setToSettings(false); setTab(t.k); buzz(6); }}>
-              <span className="tb-ic">{t.icon}</span><span>{t.label}</span>
+              <span className="tb-ic">{t.k === 'code' ? <img className="tb-logo" src={riseLogo} alt="" /> : t.icon}</span><span>{t.label}</span>
             </button>
           ))}
         </nav>
