@@ -6,6 +6,7 @@ import { addDays, diffDays, fromKey, toKey } from '../lib/dates';
 import { buzz, uid } from '../lib/store';
 import { createPortal } from 'react-dom';
 import { Chip, Modal } from './ui';
+import { AttributesPanel } from '../screens/Status';
 
 /* =====================================================================
    Page Arc : l'adaptation mobile de « Spring Fucking Arc ».
@@ -42,7 +43,7 @@ function appPalette(): Pal {
 const paletteOf = (k: string): Pal => ARC_PALETTES[k] || appPalette();
 
 /* ---- valeurs par défaut : 5 bulles reliées à tes attributs, dates calées sur ton arc NMB ---- */
-const DEFAULT_STATS: StatKey[] = ['force', 'vitalite', 'focus', 'discipline', 'sagesse'];
+const DEFAULT_STATS: StatKey[] = STAT_KEYS;
 const defaultBubbles = (): ArcBubble[] => DEFAULT_STATS.map(k => ({ id: uid(), label: '', notes: '', importance: 'mid' as const, stat: k }));
 export function defaultSpace(state: State): Space {
   return {
@@ -105,12 +106,18 @@ function arcGains(state: State, start: string, end: string, today: string) {
   return { xp, done };
 }
 
-export function ArcSpace({ state, update }: { state: State; c: Computed; update: (fn: (s: State) => State) => void }) {
+export function ArcSpace({ state, c, update }: { state: State; c: Computed; update: (fn: (s: State) => State) => void }) {
   const fallback = useMemo(() => defaultSpace(state), [state.arc.start, state.arc.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const sp: Space = state.space || fallback;
   const set = (patch: Partial<Space>) => update(s => ({ ...s, space: { ...(s.space || fallback), ...patch } }));
   const pal = useMemo(() => paletteOf(sp.palette), [sp.palette, state.theme]);
   const old = useMemo(() => (state.space ? null : readOldSite()), [state.space]);
+  /* ancien défaut à 5 bulles jamais modifiées → on ajoute la 6e (Confiance) */
+  useEffect(() => {
+    const bs = state.space?.bubbles;
+    if (bs && bs.length === 5 && bs.every(b => b.stat && !b.label && !b.notes) && !bs.some(b => b.stat === 'confiance'))
+      update(s => s.space ? { ...s, space: { ...s.space, bubbles: [...s.space.bubbles, { id: uid(), label: '', notes: '', importance: 'mid', stat: 'confiance' }] } } : s);
+  }, [state.space?.bubbles]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [now, setNow] = useState(() => new Date());
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
@@ -195,6 +202,8 @@ export function ArcSpace({ state, update }: { state: State; c: Computed; update:
         <button className="btn ghost" onClick={() => { setConfirmReset(false); setSettings(true); }}>⚙︎ Personnaliser</button>
       </div>
 
+      <div className="as-attrs"><AttributesPanel c={c} /></div>
+
       {/* ---- une bulle : son nom, son attribut, ton pourquoi, ce que tu as fait ---- */}
       {open && (() => {
         const b = sp.bubbles.find(x => x.id === open); if (!b) return null;
@@ -251,7 +260,7 @@ export function ArcSpace({ state, update }: { state: State; c: Computed; update:
               {Object.entries(ARC_PALETTES).map(([k, p]) => <button key={k} className={`as-sw ${sp.palette === k ? 'on' : ''}`} onClick={() => set({ palette: k })}><i style={{ background: p.main }} />{p.label}</button>)}
             </div>
           </div>
-          <button className="btn ghost" style={{ width: '100%' }} onClick={() => set({ bubbles: defaultBubbles() })}>Remettre les 5 bulles de base (mes attributs)</button>
+          <button className="btn ghost" style={{ width: '100%' }} onClick={() => set({ bubbles: defaultBubbles() })}>Remettre les 6 bulles de base (mes attributs)</button>
           <div className="modal-actions">
             <button className="btn ghost danger" onClick={() => { if (!confirmReset) { setConfirmReset(true); setTimeout(() => setConfirmReset(false), 2500); return; } update(s => ({ ...s, space: defaultSpace(s) })); setSettings(false); }}>{confirmReset ? 'Tout effacer ?' : 'Réinitialiser'}</button>
             <button className="btn primary" onClick={() => setSettings(false)}>OK</button>

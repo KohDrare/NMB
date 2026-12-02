@@ -31,6 +31,25 @@ function Radar({ values }: { values: Record<string, number> }) {
   );
 }
 
+/* Attributs : la toile d'araignée et les barres. Affichée dans l'onglet Arc. */
+export function AttributesPanel({ c }: { c: Computed }) {
+  return (
+    <Panel label="ATTRIBUTS">
+      <Radar values={c.stats} />
+      <div className="attrs">
+        {STAT_KEYS.map(k => (
+          <div key={k} className="attr">
+            <span className="attr-ic">{STATS[k].icon}</span>
+            <span className="attr-name">{STATS[k].label}</span>
+            <Bar value={c.stats[k]} max={Math.max(50, ...Object.values(c.stats))} color={STATS[k].color} thin />
+            <b className="mono" style={{ color: STATS[k].color }}>{c.stats[k]}</b>
+          </div>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
 export function Status({ state, c, onSettings , embedded }: { embedded?: boolean;  state: State; c: Computed; onSettings: () => void }) {
   const ins = insights(state, c);
   const unlocked = new Set(ACHIEVEMENTS.filter(a => a.test(state, c)).map(a => a.id));
@@ -68,19 +87,7 @@ export function Status({ state, c, onSettings , embedded }: { embedded?: boolean
         {state.profile.why && <blockquote className="why">« {state.profile.why} »</blockquote>}
       </Panel>}
 
-      <Panel label="ATTRIBUTS">
-        <Radar values={c.stats} />
-        <div className="attrs">
-          {STAT_KEYS.map(k => (
-            <div key={k} className="attr">
-              <span className="attr-ic">{STATS[k].icon}</span>
-              <span className="attr-name">{STATS[k].label}</span>
-              <Bar value={c.stats[k]} max={Math.max(50, ...Object.values(c.stats))} color={STATS[k].color} thin />
-              <b className="mono" style={{ color: STATS[k].color }}>{c.stats[k]}</b>
-            </div>
-          ))}
-        </div>
-      </Panel>
+      {!embedded && <AttributesPanel c={c} />}
 
       <Panel label="CE QUE TES JOURS RACONTENT">
         <div className="insights">
