@@ -94,6 +94,8 @@ html.glass.vice {
   & .q-check { border-radius: var(--r); border: 2px solid rgba(255, 255, 255, .7); width: 26px; height: 26px; }
   & .quest.done .q-check { background: var(--v-pink); border-color: var(--v-pink); border-radius: var(--r); }
   & .q-ill { width: 70px; height: 70px; }
+  & .q-ill img { filter: none; }
+  & .quest.done .q-ill img { filter: grayscale(.7); opacity: .45; }
 
   /* ---------- HUD (haut de Day) ---------- */
   & .pill { background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0 2px;

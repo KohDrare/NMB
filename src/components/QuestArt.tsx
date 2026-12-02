@@ -44,13 +44,16 @@ const ICONS = import.meta.glob('../quest-icons/*.webp', { eager: true, query: '?
 const BY_SCENE_KEY: Record<Scene, string> = { combat: 'pompes', run: 'course', water: 'eau', zen: 'meditation', night: 'coucher', study: 'etudier', bond: 'famille', dawn: 'reveil' };
 const STAT_KEY: Record<StatKey, string> = { force: 'seance', vitalite: 'eau', focus: 'deepwork', discipline: 'preparer', sagesse: 'lecture', confiance: 'inconfort' };
 
-export function questIcon(q: Quest): string | undefined {
+/* mêmes icônes en version néon coucher de soleil, pour le style Vice */
+const VICE_ICONS = import.meta.glob('../quest-icons-vice/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+
+export function questIcon(q: Quest, vice = false): string | undefined {
   const k = q.libKey && ICONS[`../quest-icons/${q.libKey}.webp`] ? q.libKey : (() => { const g = guess(q); return g === BY_STAT[q.stat] && !q.libKey ? STAT_KEY[q.stat] : BY_SCENE_KEY[g]; })();
-  return ICONS[`../quest-icons/${k}.webp`];
+  return (vice && VICE_ICONS[`../quest-icons-vice/${k}.webp`]) || ICONS[`../quest-icons/${k}.webp`];
 }
 
-export function QuestArt({ q, onClick }: { q: Quest; onClick?: (e: React.MouseEvent) => void }) {
-  const src = questIcon(q);
+export function QuestArt({ q, onClick, vice }: { q: Quest; onClick?: (e: React.MouseEvent) => void; vice?: boolean }) {
+  const src = questIcon(q, vice);
   if (!src) return null;
   return (
     <button className="q-ill" onClick={onClick} aria-label="Guide de la quête">

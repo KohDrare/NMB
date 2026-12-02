@@ -189,7 +189,7 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
                     </span>
                   )}
                 </span>
-                <QuestArt q={q} onClick={e => { e.stopPropagation(); setDetail(q); }} />
+                <QuestArt q={q} vice={state.ui === 'vice'} onClick={e => { e.stopPropagation(); setDetail(q); }} />
                 <span className="q-check">{done ? '✓' : ''}</span>
               </div>
               {q.kind === 'count' && !done && (
