@@ -16,8 +16,7 @@ import { QuestEditor } from '../components/QuestEditor';
 import { WhyCards } from '../components/WhyCards';
 import { whyCards } from '../lib/why';
 import { uid } from '../lib/store';
-import { isAllDay, isMissed, nowMinute, periodLabel, pickNow, questKind, systemLine } from '../lib/focus';
-import { dayMinute } from '../lib/game';
+import { isAllDay, isMissed, nowMinute, pickNow, questKind, systemLine } from '../lib/focus';
 
 const MOODS = ['😞', '😕', '😐', '🙂', '😄'];
 
@@ -111,7 +110,7 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
             <span className="q-name">{q.name}</span>
             {q.when && !done && mode !== 'compact' && <span className="q-when">⏰ {q.when}</span>}
             <span className="q-meta">
-              {mode === 'compact' && !done && <span className="q-per">{missed.includes(q) ? 'Ratée' : allDay.includes(q) ? 'Journée' : periodLabel(dayMinute(q))}</span>}
+              {mode === 'compact' && !done && missed.includes(q) && <span className="q-per">Ratée</span>}
               <span style={{ color: st.color }}>{st.short}</span>
               <span>+{RANK_XP[q.rank]} XP</span>
               {qs && qs.streak > 1 && <span>🔥 {qs.streak}j</span>}

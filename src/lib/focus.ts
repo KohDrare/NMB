@@ -33,11 +33,10 @@ export type Scored = { q: Quest; score: number; why: string; m: number };
 export function scoreQuest(state: State, c: Computed, q: Quest, now: number): Scored {
   const m = dayMinute(q);
   const d = now - m;
-  const when = m < 600 ? 'ce matin' : m < 750 ? 'à midi' : m < 1080 ? 'cet après-midi' : 'ce soir';
   let time: number, why: string;
-  if (d < -120) { time = Math.max(5, 40 - (-d - 120) / 15); why = `Prévu ${when}`; }
+  if (d < -120) { time = Math.max(5, 40 - (-d - 120) / 15); why = 'À faire aujourd’hui'; }
   else if (d <= 150) { time = 100; why = 'C’est le moment'; }
-  else { time = Math.max(25, 85 - (d - 150) / 12); why = `Pas encore fait, prévu ${when}`; }
+  else { time = Math.max(25, 85 - (d - 150) / 12); why = 'Pas encore fait aujourd’hui'; }
   // ce qui compte le plus pour toi : ta racine, puis les 9 bases
   const root = !!q.libKey && (state.profile.focus || []).includes(q.libKey);
   const base = !!q.libKey && BASE.includes(q.libKey);
@@ -74,8 +73,10 @@ export function systemLine(state: State, c: Computed, left: number, total: numbe
 /* ---- Quêtes avec une heure limite (se lever avant 8h…) ----
    Une heure après la limite, si elle n'est pas cochée, elle est ratée : elle se barre toute seule. */
 export function deadline(q: Quest): number | null {
-  const txt = `${q.name} ${q.when || ''}`.toLowerCase();
-  const wake = q.libKey === 'reveil' || /r[ée]veil|se lever|lever t[oô]t/.test(txt);
+  // seulement le NOM de la quête : « Méditer, juste après le réveil » n'est pas une quête de réveil
+  const txt = q.name.toLowerCase();
+  const wake = q.libKey === 'reveil' || /^(se )?r[ée]veil|se lever|lever t[oô]t/.test(txt);
+  if (!wake && !/avant\s+\d{1,2}\s*h/.test(txt)) return null;          // pas d'heure limite : jamais ratée avant demain
   const m = txt.match(/avant\s+(\d{1,2})\s*h\s*(\d{2})?/) || (wake ? txt.match(/\b(\d{1,2})\s*h\s*(\d{2})?\b/) : null);
   if (m && +m[1] < 24) return +m[1] * 60 + (+(m[2] || 0));
   return wake ? 10 * 60 : null;   // se lever sans heure précise : limite 10h
