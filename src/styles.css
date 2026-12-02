@@ -2023,3 +2023,16 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 /* hauteur fixe pendant le zoom : le contenu ne peut plus pousser la grille (plus de sautillement) */
 .ap-grid.zs .ap-cell { height: var(--ch, 74px); min-height: 0 !important; }
 .ap-grid.zs.pinching { touch-action: none; }
+/* 5 · une semaine plein écran : blocs détaillés, heure de fin, quêtes de la journée */
+.ap-grid.zs-4 .ap-chips { flex-direction: column; gap: 5px; }
+.ap-grid.zs-4 .ap-chip { display: flex !important; flex-direction: column !important; min-height: calc(34px + var(--cl, 1) * 16px) !important; max-height: 160px !important; padding: 4px 5px !important; border-radius: 8px !important; font-size: 12.5px !important; line-height: 15px; white-space: normal; }
+.ap-grid.zs-4 .ap-chip > span { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; hyphens: auto; }
+.ap-grid.zs-4 .ap-chip > em { display: block; margin-top: 3px; font-size: 11px; }
+.ap-grid.zs-4 .ap-chip.w-discret { min-height: 26px !important; }
+.ap-grid.zs-4 .ap-qchips { display: flex; margin-top: 4px; }
+.ap-grid.zs-4 .ap-qchip { font-size: 11px; line-height: 14px; }
+.ap-grid.zs-4 .ap-qdots { display: none; }
+.ap-grid.zs-4 .ap-n { font-size: 22px; }
+.ap-grid.zs-3 .ap-qchips, .ap-grid.zs-4 .ap-qchips { opacity: 1 !important; max-height: none !important; flex: none !important; flex-direction: column; gap: 3px; }
+.ap-grid.zs-3 .ap-qchip, .ap-grid.zs-4 .ap-qchip { flex: none !important; min-height: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ap-grid.zs-4 .ap-qchip { white-space: normal; }

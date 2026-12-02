@@ -80,26 +80,28 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
      on change seulement une variable CSS (--z) à chaque image, et le point
      sous les doigts reste à sa place. */
   /* zoom du mois en 4 paliers, comme Calendrier d'Apple : points → barres → titres → blocs */
-  const zoomRef = useRef((() => { try { return Math.max(0, Math.min(3, Math.round(Number(localStorage.getItem('nmb.calStage')) || 0))); } catch { return 0; } })());
+  const zoomRef = useRef((() => { try { return Math.max(0, Math.min(4, Math.round(Number(localStorage.getItem('nmb.calStage')) || 0))); } catch { return 0; } })());
   const gridRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = gridRef.current; if (!el) return;
     /* hauteur d'une ligne à chaque palier ; entre deux paliers on interpole, pour suivre les doigts */
-    const H = [74, 100, 124, 176];
-    const hAt = (z: number) => { const i = Math.min(2, Math.floor(z)), f = z - i; return H[i] + (H[i + 1] - H[i]) * f; };
+    const H = [74, 100, 124, 176, 0];
+    const fit = () => { H[4] = Math.max(260, Math.round((window.visualViewport?.height || innerHeight) - 250)); };   // 5e palier : une semaine remplit l'écran
+    fit(); const onRs = () => { fit(); render(); }; addEventListener('resize', onRs);
+    const hAt = (z: number) => { const i = Math.min(3, Math.floor(z)), f = z - i; return H[i] + (H[i + 1] - H[i]) * f; };
     let z = zoomRef.current, shown = -1, raf = 0, snapRaf = 0, d0 = 0, z0 = 0, midY = 0, anchor = 0;
     const render = () => {
       raf = 0;
       el.style.setProperty('--ch', hAt(z).toFixed(1) + 'px');
       // hystérésis : on ne change d'affichage qu'après avoir bien dépassé la moitié (pas de clignotement)
       let st = shown < 0 ? Math.round(z) : shown;
-      if (z > st + .62) st = Math.min(3, Math.round(z)); else if (z < st - .62) st = Math.max(0, Math.round(z));
+      if (z > st + .62) st = Math.min(4, Math.round(z)); else if (z < st - .62) st = Math.max(0, Math.round(z));
       if (!d0 && Math.abs(z - Math.round(z)) < .001) st = Math.round(z);
-      if (st !== shown) { for (let i = 0; i < 4; i++) el.classList.toggle('zs-' + i, i === st); if (shown >= 0) buzz(6); shown = st; }
+      if (st !== shown) { for (let i = 0; i < 5; i++) el.classList.toggle('zs-' + i, i === st); if (shown >= 0) buzz(6); shown = st; }
     };
     const setZ = (v: number, y: number) => {
       midY = y; anchor = 0;
-      z = Math.max(0, Math.min(3, v)); if (!raf) raf = requestAnimationFrame(render);
+      z = Math.max(0, Math.min(4, v)); if (!raf) raf = requestAnimationFrame(render);
     };
     const snap = () => {      // relâché : glisse en douceur jusqu'au palier le plus proche
       const to = Math.round(z), from = z, t0 = performance.now();
@@ -114,7 +116,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     const tm = (e: TouchEvent) => {
       if (e.touches.length === 2 && d0) {
         e.preventDefault();
-        z = Math.max(0, Math.min(3, z0 + Math.log2(dist(e.touches) / d0) * 1.7));
+        z = Math.max(0, Math.min(4, z0 + Math.log2(dist(e.touches) / d0) * 1.7));
         if (!raf) raf = requestAnimationFrame(render);
       }
     };
@@ -124,7 +126,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     const wh = (e: WheelEvent) => { if (e.ctrlKey) { e.preventDefault(); cancelAnimationFrame(snapRaf); setZ(z - e.deltaY * .012, e.clientY); clearTimeout(wt); wt = window.setTimeout(snap, 160); } }; // trackpad
     el.addEventListener('touchstart', ts, { passive: false }); el.addEventListener('touchmove', tm, { passive: false }); el.addEventListener('touchend', te); el.addEventListener('touchcancel', te);
     el.addEventListener('gesturestart', gs); el.addEventListener('gesturechange', gs); el.addEventListener('wheel', wh, { passive: false });
-    return () => { cancelAnimationFrame(raf); cancelAnimationFrame(snapRaf); clearTimeout(wt); el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); el.removeEventListener('touchcancel', te); el.removeEventListener('gesturestart', gs); el.removeEventListener('gesturechange', gs); el.removeEventListener('wheel', wh); };
+    return () => { removeEventListener('resize', onRs); cancelAnimationFrame(raf); cancelAnimationFrame(snapRaf); clearTimeout(wt); el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); el.removeEventListener('touchcancel', te); el.removeEventListener('gesturestart', gs); el.removeEventListener('gesturechange', gs); el.removeEventListener('wheel', wh); };
   }, [view, part, monthOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   const [impOpen, setImpOpen] = useState(false);
 
