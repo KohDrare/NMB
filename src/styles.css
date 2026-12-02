@@ -2236,3 +2236,17 @@ html.cahier .tl-wave-w.b { background: none; border-top: 2px solid var(--ink); o
 html.cahier .tl-orb { background: transparent; border: 2.5px solid var(--ink); box-shadow: inset 0 0 0 10px color-mix(in srgb, var(--ink) 6%, transparent); }
 html.cahier .tl-breath-t { color: var(--ink); text-shadow: none; }
 html.cahier .tl-tips { background: transparent !important; border: 2px dashed var(--pencil); border-radius: var(--sk) !important; }
+
+/* plus de barre de couleur sur la gauche des cartes (quêtes, « à tenir », stats) */
+.quest { border-left-width: 1px !important; }
+html:not(.glass) .quest { border-left: 1px solid color-mix(in srgb, var(--stat) 50%, transparent) !important; }
+html.vice .quests .quest.quest, html.vice .quests .quest.quest.done { box-shadow: none !important; }
+html.vice .hold, .hold { box-shadow: none !important; }
+html.vice .qh-card { border-left: 0 !important; }
+.rule, html.vice .rule, html.glass .rule { box-shadow: none !important; border-left: 0 !important; }
+html.glass.vice .quests .quest.quest, html.glass.vice .quests .quest.quest.done, html.glass .quests .quest.quest { box-shadow: none !important; border-left: 0 !important; }
+html.glass.vice .quests .quest.quest { border-left: 0 !important; }
+.sys-line, .sys-line.warn, .sys-line.good, html.vice .sys-line, html.glass .sys-line { box-shadow: none !important; border-left: 0 !important; }
+.rule.on { box-shadow: none !important; }
+/* aucune barre de couleur à gauche, nulle part */
+html.vice .me-hero, html.vice .wk-next, .me-in.good, .me-in.warn, html.vice .parole-day { box-shadow: none !important; border-left: 0 !important; }

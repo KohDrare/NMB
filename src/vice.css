@@ -77,10 +77,10 @@ html.glass.vice {
     border-radius: var(--r); border: 0;
     background: var(--v-row) !important;
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    box-shadow: inset 3px 0 0 var(--stat) !important; animation: v-in .3s ease-out both; }
+    box-shadow: none !important; animation: v-in .3s ease-out both; }
   & .quests .quest:nth-child(2) { animation-delay: .04s; } & .quests .quest:nth-child(3) { animation-delay: .08s; }
   & .quests .quest:nth-child(4) { animation-delay: .12s; } & .quests .quest:nth-child(5) { animation-delay: .16s; }
-  & .quests .quest.quest.done { background: rgba(24, 6, 34, .25) !important; box-shadow: inset 3px 0 0 rgba(255, 255, 255, .25) !important; }
+  & .quests .quest.quest.done { background: rgba(24, 6, 34, .25) !important; box-shadow: none !important; }
   & .quest.done .q-name { color: var(--tertiary); text-decoration: line-through; text-decoration-thickness: 1.5px; }
   & .q-name { font-family: var(--display); font-weight: 600; font-size: 20px; text-transform: uppercase; letter-spacing: .01em; }
   & .q-meta { font-family: var(--display); font-weight: 500; text-transform: uppercase; letter-spacing: .04em; font-size: 13px; }
@@ -427,3 +427,4 @@ html.vice[data-vbg="braise"] { --vb1: #1a0606; --vb2: #4a0f12; --vb3: #8c1f1c; -
 
 /* fond uni : sans les palmiers ni la ville */
 html.vice[data-vdeco="uni"] .bg-fx::after { display: none; }
+html.glass.vice .me-hero, html.glass.vice .parole-day { box-shadow: none !important; border-left: 0 !important; }
