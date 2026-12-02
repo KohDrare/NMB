@@ -16,7 +16,7 @@ import { QuestEditor } from '../components/QuestEditor';
 import { WhyCards } from '../components/WhyCards';
 import { whyCards } from '../lib/why';
 import { uid } from '../lib/store';
-import { nowMinute, periodLabel, pickNow, questKind, systemLine } from '../lib/focus';
+import { isAllDay, isMissed, nowMinute, periodLabel, pickNow, questKind, systemLine } from '../lib/focus';
 import { dayMinute } from '../lib/game';
 
 const MOODS = ['😞', '😕', '😐', '🙂', '😄'];
@@ -90,8 +90,10 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
   const doneOf = (q: Quest) => isDone(q, log[q.id]);
   const holds = sorted.filter(q => questKind(q) === 'hold');
   const actions = sorted.filter(q => questKind(q) !== 'hold');
-  const todo = actions.filter(q => !doneOf(q));
-  const doneList = actions.filter(doneOf);
+  const allDay = live ? actions.filter(isAllDay) : [];              // compteurs de toute la journée : l'eau…
+  const missed = live ? actions.filter(q => !doneOf(q) && !isAllDay(q) && isMissed(q, now)) : [];   // heure limite passée
+  const todo = actions.filter(q => !doneOf(q) && !allDay.includes(q) && !missed.includes(q));
+  const doneList = actions.filter(q => doneOf(q) && !allDay.includes(q));
   const focus = live ? pickNow(state, c, todo, now) : null;
   const next = todo.filter(q => q.id !== focus?.q.id);
   const evening = now >= 20 * 60;
@@ -103,13 +105,13 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
     const st = STATS[q.stat];
     const qs = c.questStats[q.id];
     return (
-      <div key={q.id} className={`quest ${done ? 'done' : ''} ${mode}`} style={{ ['--stat' as string]: st.color }}>
+      <div key={q.id} className={`quest ${done ? 'done' : ''} ${!done && missed.includes(q) ? 'missed' : ''} ${mode}`} style={{ ['--stat' as string]: st.color }}>
         <div role="button" tabIndex={0} className="quest-main" onClick={e => q.kind === 'check' ? setVal(q, done ? 0 : 1, e.currentTarget) : setVal(q, done ? 0 : q.target || 1, e.currentTarget)}>
           <span className="q-body">
             <span className="q-name">{q.name}</span>
             {q.when && !done && mode !== 'compact' && <span className="q-when">⏰ {q.when}</span>}
             <span className="q-meta">
-              {mode === 'compact' && !done && <span className="q-per">{periodLabel(dayMinute(q))}</span>}
+              {mode === 'compact' && !done && <span className="q-per">{missed.includes(q) ? 'Ratée' : allDay.includes(q) ? 'Journée' : periodLabel(dayMinute(q))}</span>}
               <span style={{ color: st.color }}>{st.short}</span>
               <span>+{RANK_XP[q.rank]} XP</span>
               {qs && qs.streak > 1 && <span>🔥 {qs.streak}j</span>}
@@ -139,7 +141,7 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
 
   const holdStrip = holds.length > 0 && (
     <div className={`holds ${evening && live ? 'eve' : ''}`}>
-      <div className="holds-h"><b>À tenir aujourd’hui</b><small>{evening || !live ? 'Tu as tenu ? Valide' : 'Valide-les ce soir'}</small></div>
+      <div className="holds-h"><b>À tenir</b><small>{evening || !live ? 'Tu as tenu ? Valide' : 'Valide-les ce soir'}</small></div>
       <div className="holds-row">
         {holds.map(q => {
           const done = doneOf(q);
@@ -254,12 +256,15 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
           <h3 className="day-h">Ensuite</h3>
           <div className="quests compact">{next.map(q => card(q, 'compact'))}</div>
         </>)}
+        {(allDay.length > 0 || (!evening && holds.length > 0)) && <h3 className="day-h">Toute la journée</h3>}
+        {allDay.length > 0 && <div className="quests compact">{allDay.map(q => card(q, 'compact'))}</div>}
         {!evening && holdStrip}
-        {doneList.length > 0 && (<>
+        {(doneList.length > 0 || missed.length > 0) && (<>
           <button className="done-fold" onClick={() => setShowDone(v => !v)}>
-            <span>✓ {doneList.length} faite{doneList.length > 1 ? 's' : ''}</span><span className="chev">{showDone ? '⌃' : '⌄'}</span>
+            <span>{doneList.length > 0 && `✓ ${doneList.length} faite${doneList.length > 1 ? 's' : ''}`}{doneList.length > 0 && missed.length > 0 && '  ·  '}{missed.length > 0 && <em>✗ {missed.length} ratée{missed.length > 1 ? 's' : ''}</em>}</span>
+            <span className="chev">{showDone ? '⌃' : '⌄'}</span>
           </button>
-          {showDone && <div className="quests compact">{doneList.map(q => card(q, 'compact'))}</div>}
+          {showDone && <div className="quests compact">{[...doneList, ...missed].map(q => card(q, 'compact'))}</div>}
         </>)}
       </>) : (<>
         <div className="quests">{actions.map(q => card(q, 'full'))}</div>

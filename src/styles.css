@@ -1577,3 +1577,9 @@ html:not(.glass) .hold-ck, html:not(.glass) .q-plus { border-radius: 2px; }
 html:not(.glass) .quest.now { box-shadow: 0 0 26px -2px color-mix(in srgb, var(--stat) 55%, transparent), inset 0 0 22px -6px color-mix(in srgb, var(--stat) 35%, transparent); }
 html:not(.glass) .quest.compact .quest-main { min-height: 64px; }
 html:not(.glass) .quest.compact .q-ill { width: 50px; height: 50px; padding: 5px; }
+.quest.missed { opacity: .5; }
+.quest.missed .q-name { text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 2px; }
+.quest.missed .q-per { color: var(--bad); opacity: 1; }
+.done-fold em { font-style: normal; color: var(--bad); }
+.holds-h b { font-size: 12px; }
+html.vice .holds-h b { font-size: 15px; color: var(--muted); }

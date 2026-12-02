@@ -70,3 +70,22 @@ export function systemLine(state: State, c: Computed, left: number, total: numbe
   if (now < 11 * 60 && total > 0 && left === total) return { icon: '⚔️', text: `${total} quête${total > 1 ? 's' : ''} aujourd’hui. On commence par la première.`, tone: 'info' };
   return null;
 }
+
+/* ---- Quêtes avec une heure limite (se lever avant 8h…) ----
+   Une heure après la limite, si elle n'est pas cochée, elle est ratée : elle se barre toute seule. */
+export function deadline(q: Quest): number | null {
+  const txt = `${q.name} ${q.when || ''}`.toLowerCase();
+  const wake = q.libKey === 'reveil' || /r[ée]veil|se lever|lever t[oô]t/.test(txt);
+  const m = txt.match(/avant\s+(\d{1,2})\s*h\s*(\d{2})?/) || (wake ? txt.match(/\b(\d{1,2})\s*h\s*(\d{2})?\b/) : null);
+  if (m && +m[1] < 24) return +m[1] * 60 + (+(m[2] || 0));
+  return wake ? 10 * 60 : null;   // se lever sans heure précise : limite 10h
+}
+export const isMissed = (q: Quest, now: number) => { const d = deadline(q); return d !== null && now > d + 60; };
+
+/** Compteur de toute la journée (boire de l'eau, pauses…) : pas une action « maintenant ». */
+export function isAllDay(q: Quest): boolean {
+  if (q.kind !== 'count') return false;
+  if (q.libKey === 'eau' || q.libKey === 'pauses') return true;
+  if (/toute la journ[ée]e|chaque repas|verre|gourde/i.test(`${q.name} ${q.when || ''}`)) return true;
+  return !q.slot || q.slot === 'any';
+}
