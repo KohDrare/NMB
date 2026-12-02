@@ -1971,3 +1971,7 @@ html:not(.glass) .imp-wb { border-radius: 0; }
 .tw-pill.w-fort { box-shadow: inset 0 0 0 2px #ffcc4d, 0 0 10px rgba(255,204,77,.35) !important; }
 .wk-ev.w-fort span { font-weight: 800; }
 .dv-ev.w-fort { box-shadow: inset 0 0 0 2px #ffcc4d; }
+
+/* pas de barre de défilement visible, nulle part */
+html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none; width: 0; height: 0; background: transparent; }
