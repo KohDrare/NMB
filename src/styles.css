@@ -1877,3 +1877,5 @@ html.vice .mo-hint { font-family: var(--display); text-transform: uppercase; let
 .tw-pill.miss b, .tw-pill.miss .pill-t, .td-row.miss .td-card b, .ap-qchip.miss, .dv-m.miss b, .pk-title.miss { text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 2px; }
 .tw-pill.miss::after { content: ''; position: absolute; left: 12%; right: 12%; top: 50%; height: 2px; background: var(--bad); transform: rotate(-35deg); border-radius: 2px; opacity: .85; pointer-events: none; }
 .tw-pill.miss { position: relative; }
+/* le tiroir capte tout le geste : on peut le tirer de n'importe où, la page derrière ne bouge plus */
+.tm-back, .tm-sheet, .tm-sheet * { touch-action: none; overscroll-behavior: contain; }

@@ -61,6 +61,13 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
   /* tiroir du mois : le tirer vers le haut ouvre le mois en grand (avec le zoom), vers le bas le ferme */
   const [pull, setPull] = useState(0);
   const pullRef = useRef<{ y: number; id: number } | null>(null);
+  const dragged = useRef(false);
+  useEffect(() => {   // tiroir ouvert : la page derrière ne défile plus
+    if (!monthOpen) return;
+    const h = document.documentElement, b = document.body, o1 = h.style.overflow, o2 = b.style.overflow;
+    h.style.overflow = 'hidden'; b.style.overflow = 'hidden';
+    return () => { h.style.overflow = o1; b.style.overflow = o2; };
+  }, [monthOpen]);
   const bigMonth = () => { setMonthOpen(false); setPull(0); setView('mois'); scrollTo(0, 0); buzz([8, 30, 8]); };
   const [wmode, setWmode] = useState<'carte' | 'liste'>(() => { try { return localStorage.getItem('nmb.weekView') === 'liste' ? 'liste' : 'carte'; } catch { return 'carte'; } });
   const pickMode = (m: 'carte' | 'liste') => { setWmode(m); try { localStorage.setItem('nmb.weekView', m); } catch { /* */ } buzz(6); };
@@ -479,10 +486,11 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
       {monthOpen && (
         <div className="tm-back" onClick={() => setMonthOpen(false)}>
           <div className="tm-sheet" onClick={e => e.stopPropagation()} style={{ transform: pull ? `translateY(${Math.max(-80, pull) * (pull < 0 ? 0.35 : 1)}px)` : undefined, transition: pull ? 'none' : undefined }}
-            onPointerDown={e => { const t = e.target as HTMLElement; if (!t.closest('.tm-grab, .tm-top') || t.closest('button')) return; pullRef.current = { y: e.clientY, id: e.pointerId }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
-            onPointerMove={e => { if (pullRef.current) setPull(e.clientY - pullRef.current.y); }}
+            onClickCapture={e => { if (dragged.current) { e.stopPropagation(); e.preventDefault(); dragged.current = false; } }}
+            onPointerDown={e => { pullRef.current = { y: e.clientY, id: e.pointerId }; dragged.current = false; }}
+            onPointerMove={e => { const r = pullRef.current; if (!r) return; const dy = e.clientY - r.y; if (!dragged.current && Math.abs(dy) > 8) { dragged.current = true; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* */ } } if (dragged.current) setPull(dy); }}
             onPointerUp={() => { const d = pull; pullRef.current = null; if (d < -40) bigMonth(); else if (d > 90) { setMonthOpen(false); setPull(0); } else setPull(0); }}
-            onPointerCancel={() => { pullRef.current = null; setPull(0); }}>
+            onPointerCancel={() => { pullRef.current = null; dragged.current = false; setPull(0); }}>
             <button className="tm-grab" aria-label="Agrandir le mois" onClick={bigMonth} />
             <div className="tm-top">
               <b>{MONTHS[month.m]} <em>{month.y}</em></b>
