@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore, applyTheme, buzz } from './lib/store';
 import { publish } from './lib/social';
 import { PageWheel } from './components/PageWheel';
+import { setMusic } from './lib/music';
 import { setUiStyle, tabbarExpand } from './glassfx';
 import { ACHIEVEMENTS, compute, hunterRank, type Achievement } from './lib/game';
 import { Onboarding } from './screens/Onboarding';
@@ -112,6 +113,8 @@ export default function App() {
   const ui = state.ui || 'glass';        // Liquid Glass par défaut
   const glass = ui !== 'pixel';
   useEffect(() => setUiStyle(ui), [ui]);
+  // musique de fond : seulement en style Vice
+  useEffect(() => { setMusic(ui === 'vice' && !!state.music?.on, state.music?.track); }, [ui, state.music?.on, state.music?.track]);
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
 
   // Level up
@@ -162,8 +165,9 @@ export default function App() {
       <div className="scroll-edge" />
       <div className="nav-compact"><span className="nav-compact-in">{TABS.find(t => t.k === tab)?.label || 'Réglages'}</span></div>
       {ui === 'vice' ? (
+        <><button className={`vw-music ${state.music?.on ? 'on' : ''}`} aria-label="Musique" onClick={() => { update(s => ({ ...s, music: { ...s.music, on: !s.music?.on } })); buzz(8); }}>{state.music?.on ? '♫' : '♪'}</button>
         <PageWheel current={tab} onGo={k => go(k as Tab)}
-          items={TABS.map(t => ({ k: t.k, label: t.label, sub: WHEEL_SUB[t.k], icon: IC[t.k] }))} />
+          items={TABS.map(t => ({ k: t.k, label: t.label, sub: WHEEL_SUB[t.k], icon: IC[t.k] }))} /></>
       ) : glass ? (
         <nav className="tabbar">
           <div className="tabbar-pill" ref={pillRef} onPointerDown={scrubStart} onPointerMove={scrubMove} onPointerUp={scrubEnd} onPointerCancel={scrubCancel}>

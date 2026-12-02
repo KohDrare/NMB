@@ -98,6 +98,7 @@ export interface State {
   whyChains?: WhyChain[];           // chaînes des pourquoi
   ui?: 'pixel' | 'glass' | 'vice';
   social?: { handle?: string; shareQuests?: boolean; shareWhy?: boolean };
+  music?: { on?: boolean; track?: string };   // musique de fond (style Vice), morceaux gardés sur l'appareil
   mode?: 'dark' | 'light' | 'auto';  // mode nuit / jour           // style de l'interface
   space?: ArcSpace;                 // page Arc (ex Spring Fucking Arc)
 }

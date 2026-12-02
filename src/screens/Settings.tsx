@@ -10,6 +10,7 @@ import { QuestEditor } from '../components/QuestEditor';
 import { QuestDetail } from '../components/QuestDetail';
 import { ProgramBuilder } from '../components/ProgramBuilder';
 import { AccountPanel } from '../components/AccountPanel';
+import { MusicPanel } from '../components/MusicPanel';
 import type { Who } from '../lib/account';
 import type { SyncState } from '../lib/store';
 
@@ -170,6 +171,8 @@ export function Settings({ state, c, update, replace, acct, part }: {
         </div>
         <p className="muted small" style={{ marginTop: 6 }}>Auto suit le réglage de ton téléphone.</p>
       </Panel>
+
+      {state.ui === 'vice' && <MusicPanel state={state} update={update} />}
 
       {state.ui !== 'vice' && <Panel label="THÈME">
         <div className="themes">
