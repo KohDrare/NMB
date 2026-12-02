@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { buzz } from '../lib/store';
 
 /* Style Vice : la barre d'onglets devient une « roue d'armes » de pages.
-   Toucher le bouton ouvre la roue ; garder le doigt appuyé et glisser vers une page, puis relâcher, y va directement. */
+   Il faut garder le doigt appuyé : glisser vers une page puis relâcher y va ; relâcher sans glisser referme la roue. */
 
 export type WheelItem = { k: string; label: string; sub: string; icon: ReactElement };
 
@@ -60,8 +60,8 @@ export function PageWheel({ items, current, onGo }: { items: WheelItem[]; curren
   };
   const up = () => {
     const d = drag.current; drag.current = null;
-    if (d?.moved) { if (hoverRef.current >= 0) choose(hoverRef.current); else close(); }
-    // simple toucher : la roue reste ouverte, on choisit en touchant une case
+    // lâcher = la roue se referme ; on ne change de page que si le doigt a glissé vers une case
+    if (d?.moved && hoverRef.current >= 0) choose(hoverRef.current); else close();
   };
 
   const show = hover >= 0 ? hover : cur;
