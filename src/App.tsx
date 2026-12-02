@@ -86,13 +86,14 @@ export default function App() {
   const c = useMemo(() => compute(state), [state]);
 
   useEffect(() => {
-    applyTheme(state.theme, state.mode || 'dark');
+    applyTheme(state.theme, state.mode || 'dark', state.ui);
     if (state.mode !== 'auto') return;
-    const mq = matchMedia('(prefers-color-scheme: light)'), on = () => applyTheme(state.theme, 'auto');
+    const mq = matchMedia('(prefers-color-scheme: light)'), on = () => applyTheme(state.theme, 'auto', state.ui);
     mq.addEventListener('change', on); return () => mq.removeEventListener('change', on);
-  }, [state.theme, state.mode]);
-  const glass = state.ui !== 'pixel';   // Liquid Glass par défaut
-  useEffect(() => setUiStyle(glass ? 'glass' : 'pixel'), [glass]);
+  }, [state.theme, state.mode, state.ui]);
+  const ui = state.ui || 'glass';        // Liquid Glass par défaut
+  const glass = ui !== 'pixel';
+  useEffect(() => setUiStyle(ui), [ui]);
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
 
   // Level up

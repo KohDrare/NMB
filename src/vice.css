@@ -1,0 +1,176 @@
+/* =====================================================================
+   NMB · Vice
+   Un coucher de soleil sur une ville de palmiers : rose néon, corail, or,
+   violet profond. Titres en capitales condensées, comme un écran de jeu.
+   S'ajoute par-dessus la mise en page « glass » (html.glass.vice).
+   ===================================================================== */
+
+@keyframes v-sun { from { transform: translate(-50%, 6px); } to { transform: translate(-50%, -6px); } }
+@keyframes v-pass { 0% { opacity: 0; transform: scale(1.35); letter-spacing: .2em; } 60% { opacity: 1; } 100% { opacity: 1; transform: none; letter-spacing: .02em; } }
+
+html.glass.vice {
+  --v-pink: #ff4f9a; --v-coral: #ff7a5c; --v-gold: #ffc65c; --v-purple: #7b3fe4; --v-teal: #3fe0d0; --v-ink: #1a0629;
+  --v-sunset: linear-gradient(95deg, #ff4f9a, #ff7a5c 55%, #ffc65c);
+  --v-edge: linear-gradient(135deg, rgba(255, 79, 154, .6), rgba(255, 198, 92, .22) 45%, rgba(123, 63, 228, .5));
+  --display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+
+  --text: #fff4fa;
+  --muted: rgba(255, 228, 242, .68);
+  --tertiary: rgba(255, 220, 240, .36);
+  --sep: rgba(255, 120, 190, .2);
+  --fill: rgba(255, 130, 200, .14);
+  --fill2: rgba(255, 130, 200, .08);
+  --group: rgba(30, 9, 46, .9);
+  --group2: rgba(46, 14, 66, .94);
+  --panel: var(--group);
+  --good: #3fe0a0; --warn: #ffb347; --bad: #ff4f6a;
+
+  & body { background: var(--v-ink); }
+
+  /* ---------- Le ciel ---------- */
+  & .bg-fx { opacity: 1; background:
+      linear-gradient(180deg, #1b0733 0%, #4a1257 30%, #a2276f 55%, #ff6a6a 74%, #ffb36b 92%, #ffc98a 100%); }
+  & .bg-fx::before { content: ''; position: absolute; left: 50%; top: calc(88vh - 230px); width: 230px; height: 230px; border-radius: 50%; filter: none; opacity: .95;
+    background: linear-gradient(180deg, #ffe27a, #ff9a5c 55%, #ff4f9a);
+    -webkit-mask-image: linear-gradient(180deg, #000 48%, transparent 48% 53%, #000 53% 62%, transparent 62% 66%, #000 66% 74%, transparent 74% 77%, #000 77% 84%, transparent 84%);
+    mask-image: linear-gradient(180deg, #000 48%, transparent 48% 53%, #000 53% 62%, transparent 62% 66%, #000 66% 74%, transparent 74% 77%, #000 77% 84%, transparent 84%);
+    box-shadow: none; animation: v-sun 9s ease-in-out infinite alternate; transform: translateX(-50%); }
+  & .bg-fx::after { content: ''; position: absolute; inset: auto 0 0 0; width: auto; height: 40vh; top: auto; left: 0; border-radius: 0; filter: none; opacity: 1; animation: none;
+    background: #170524;
+    -webkit-mask: url('./vice-sil.svg') center bottom / cover no-repeat; mask: url('./vice-sil.svg') center bottom / cover no-repeat; }
+
+  /* ---------- Titres façon écran de jeu ---------- */
+  & .ap-title { font-family: var(--display); font-weight: 400; font-size: 44px; letter-spacing: .02em; text-transform: uppercase; color: #fff;
+    filter: drop-shadow(0 3px 0 var(--v-ink)); }
+  & .ap-cell.today .ap-n { background: var(--v-sunset); }
+  & .screen-title, & .code-h, & .quest-head h3, & .modal-head, & .ph-name, & .onb-title, & .sys-big, & .q-title {
+    font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .02em; }
+  & .screen-title { font-size: 44px; line-height: 1; display: inline-block; transform: skewX(-7deg); transform-origin: left bottom;
+    background: var(--v-sunset); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 0 var(--v-ink)) drop-shadow(0 0 18px rgba(255, 79, 154, .35)); }
+  & .screen-title em, & .screen-title em:only-child { color: transparent; }
+  & .code-h { font-size: 24px; color: var(--v-gold); }
+  & .modal-head { font-size: 24px; }
+  & .modal-head > span:first-child { text-transform: uppercase; }
+  & .panel-label span:first-child, & .lg-title, & .field > span, & .qd-sec h5, & .why-today > small {
+    font-family: var(--display); font-weight: 400; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--v-pink); }
+  & .nav-compact-in { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .04em; }
+
+  /* ---------- Cartes : verre fumé violet, liseré coucher de soleil ---------- */
+  & .panel, & .preset, & .gg, & .mode-step, & .hmap, & .hdetail, & .mantra-card, & .opt, & .teaser, & .today-cal, & .tune,
+  & .help-card, & .r, & .sheet-btn, & .kpi, & .ach, & .insight, & .qstat, & .status-win, & .phase-note, & .parole-day,
+  & .master, & .rx, & .fold, & .duel, & .compass, & .creed, & .algo, & .insight-box, & .chain-box, & .breath, & .tieback, & .socle-bar,
+  & .whyc-face, & .ms-lesson, & .lg-rows, & .arc-hero, & .tour, & .sys {
+    border: 1px solid transparent;
+    background: linear-gradient(var(--group), var(--group)) padding-box, var(--v-edge) border-box;
+    backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: 0 14px 34px -18px rgba(0, 0, 0, .7);
+  }
+  & .parole-day { background: linear-gradient(150deg, rgba(120, 30, 90, .82), var(--group) 70%) padding-box, var(--v-edge) border-box; }
+
+  /* ---------- Quêtes du jour ---------- */
+  & .quests .quest.quest {
+    border: 1px solid transparent;
+    background: linear-gradient(100deg, var(--group) 38%, color-mix(in srgb, var(--stat) 22%, var(--group))) padding-box,
+      linear-gradient(120deg, color-mix(in srgb, var(--stat) 70%, transparent), rgba(255, 79, 154, .35) 60%, rgba(255, 198, 92, .3)) border-box !important;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 0 26px -6px color-mix(in srgb, var(--stat) 55%, transparent), 0 14px 30px -16px rgba(0, 0, 0, .8); }
+  & .quests .quest.quest.done { box-shadow: none; opacity: .75; }
+  & .q-name { font-weight: 800; letter-spacing: -.005em; }
+  & .quest.done .q-check { background: var(--v-sunset); border-color: transparent; }
+
+  /* ---------- Barre d'onglets : bandeau du jeu ---------- */
+  & .tabbar-pill { border: 1px solid transparent;
+    background: linear-gradient(rgba(24, 7, 38, .9), rgba(24, 7, 38, .9)) padding-box, var(--v-edge) border-box;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+  & .tb-ind, & .tb-ind.scrub { background: var(--v-sunset); box-shadow: 0 0 18px rgba(255, 79, 154, .55); }
+  & .tabbar button { font-weight: 700; }
+  & .tabbar button.on, & .tabbar button.hover { color: #fff; }
+  & .tabbar button.on svg { filter: drop-shadow(0 1px 0 rgba(26, 6, 41, .6)); }
+  &.tb-min .tabbar button.on { color: var(--v-pink); }
+  & .tabbar::before { background: linear-gradient(to top, rgba(20, 6, 31, .8), transparent); }
+  & .scroll-edge { background: linear-gradient(to bottom, rgba(20, 6, 31, .85), transparent); }
+
+  /* ---------- Contrôles ---------- */
+  & .btn.ghost, & .chip, & .seg, & .day-tabs, & .icon-btn, & .g-btn, & .pill, & .whyc-nav button, & .q-step button, & .mh-btn, & .nav-compact-in, & .toast {
+    background: rgba(40, 12, 62, .72); box-shadow: inset 0 0 0 1px rgba(255, 120, 190, .28), 0 6px 18px rgba(0, 0, 0, .3);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  & .btn { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .03em; font-size: 16px; }
+  & .btn.sm { font-size: 15px; }
+  & .btn.primary, & .chip.on, & .modal .chip.on { color: #fff; background: var(--v-sunset); text-shadow: 0 1px 0 rgba(26, 6, 41, .45);
+    box-shadow: 0 8px 24px -6px rgba(255, 79, 154, .6), inset 0 1px 0 rgba(255, 255, 255, .45); }
+  & .seg button.on, & .day-tab.on, & .modal .seg button.on { background: var(--v-sunset); color: #fff; box-shadow: 0 4px 14px -4px rgba(255, 79, 154, .6); }
+  & .bar-fill, & .arc-fill { background: var(--v-sunset); }
+  & .link-btn, & .quest-head .mono { color: var(--v-pink); }
+  & .field input:focus, & .field textarea:focus { box-shadow: 0 0 0 2px var(--v-pink); }
+
+  /* ---------- Feuilles ---------- */
+  & .modal { background: linear-gradient(180deg, rgba(70, 18, 82, .9), rgba(22, 7, 36, .96));
+    box-shadow: inset 0 1px 0 rgba(255, 120, 190, .5), 0 -20px 60px rgba(0, 0, 0, .5); }
+  & .modal .btn.ghost, & .modal .seg, & .modal .icon-btn, & .modal .g-btn, & .modal .chip { background: var(--fill); box-shadow: none; }
+  & .modal .panel, & .modal .preset, & .modal .opt { background: var(--group2); border: 0; }
+
+  /* ---------- Chiffres ---------- */
+  & .arc-num, & .sw-lvl-n, & .kpi b, & .lu-n, & .ring-big { font-family: var(--display); font-weight: 400; letter-spacing: 0;
+    background: var(--v-sunset); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* ---------- « Mission accomplie » ---------- */
+  & .perfect-fx { background: radial-gradient(circle at 50% 45%, rgba(20, 6, 31, .86), rgba(20, 6, 31, .55) 75%); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  & .pf-box { background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; gap: 4px; }
+  & .pf-box small { font-size: 0; }
+  & .pf-box small::before { content: 'Mission accomplie'; display: block; font-family: var(--display); font-size: 42px; line-height: 1; white-space: nowrap; text-transform: uppercase;
+    background: linear-gradient(180deg, #fff3b0, #ffc65c 50%, #ff8a3c); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 0 var(--v-ink)); animation: v-pass .9s cubic-bezier(.2, .9, .2, 1) both; }
+  & .pf-box b { font-size: 17px; color: #fff; text-shadow: 0 2px 8px #000; }
+  & .pf-box span { color: var(--v-teal); text-shadow: 0 2px 8px #000; }
+
+  /* ---------- Niveau supérieur ---------- */
+  & .levelup { background: radial-gradient(circle at 50% 40%, rgba(162, 39, 111, .75), rgba(20, 6, 31, .94) 70%); }
+  & .lu-rays { background: repeating-conic-gradient(from 0deg, rgba(255, 150, 90, .18) 0 6deg, transparent 6deg 18deg); }
+  & .lu-box small { font-family: var(--display); letter-spacing: .1em; color: var(--v-teal); }
+  & .lu-title { font-family: var(--display); font-weight: 400; font-style: normal; font-size: 72px; transform: skewX(-7deg);
+    background: var(--v-sunset); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
+    filter: drop-shadow(0 4px 0 var(--v-ink)); }
+  & .lu-n span { -webkit-text-fill-color: var(--v-teal); }
+  & .lu-n b { -webkit-text-fill-color: #fff; }
+
+  /* ---------- Notifications ---------- */
+  & .sys-notif { background: linear-gradient(rgba(36, 10, 56, .9), rgba(36, 10, 56, .9)) padding-box, var(--v-edge) border-box; border: 1px solid transparent; }
+}
+
+/* ---------- Vice en journée : Ocean Drive, pastels art déco ---------- */
+html.light.glass.vice {
+  --v-ink: #3a0d4a;
+  --v-edge: linear-gradient(135deg, rgba(232, 53, 125, .45), rgba(255, 170, 80, .25) 45%, rgba(63, 200, 210, .45));
+  --text: #2b0b3c; --muted: rgba(70, 25, 90, .64); --tertiary: rgba(70, 25, 90, .34);
+  --sep: rgba(200, 50, 120, .18); --fill: rgba(232, 53, 125, .1); --fill2: rgba(232, 53, 125, .06);
+  --group: rgba(255, 255, 255, .8); --group2: #fff; --panel: var(--group);
+  --v-pink: #e0307a;
+
+  & body { background: #ffe3ee; }
+  & .bg-fx { opacity: 1; background: linear-gradient(180deg, #8fdcf0 0%, #c9e9f6 28%, #ffd6e6 58%, #ffc9a8 85%, #ffb98f 100%); }
+  & .ap-title { color: var(--text); filter: none; }
+  & .bg-fx::before { opacity: .8; background: linear-gradient(180deg, #fff6c8, #ffc65c 60%, #ff8fb5); }
+  & .bg-fx::after { background: #f19ac0; opacity: .55; }
+  & .screen-title { filter: drop-shadow(0 2px 0 rgba(58, 13, 74, .35)); }
+  & .tabbar-pill { background: linear-gradient(rgba(255, 255, 255, .86), rgba(255, 255, 255, .86)) padding-box, var(--v-edge) border-box; box-shadow: 0 10px 30px rgba(120, 30, 80, .18); }
+  & .tabbar::before { background: linear-gradient(to top, rgba(255, 227, 238, .8), transparent); }
+  & .scroll-edge { background: linear-gradient(to bottom, rgba(255, 227, 238, .9), transparent); }
+  & .btn.ghost, & .chip, & .seg, & .day-tabs, & .icon-btn, & .g-btn, & .pill, & .whyc-nav button, & .q-step button, & .mh-btn, & .nav-compact-in, & .toast {
+    background: rgba(255, 255, 255, .78); box-shadow: inset 0 0 0 1px rgba(232, 53, 125, .22), 0 6px 18px rgba(120, 30, 80, .1); }
+  & .quests .quest.quest {
+    background: linear-gradient(100deg, #fff 38%, color-mix(in srgb, var(--stat) 14%, #fff)) padding-box,
+      linear-gradient(120deg, color-mix(in srgb, var(--stat) 60%, transparent), rgba(232, 53, 125, .3) 60%, rgba(255, 170, 80, .3)) border-box !important;
+    box-shadow: 0 0 22px -8px color-mix(in srgb, var(--stat) 50%, transparent), 0 12px 26px -16px rgba(120, 30, 80, .4); }
+  & .parole-day { background: linear-gradient(150deg, #ffe0ec, #fff 70%) padding-box, var(--v-edge) border-box; }
+  & .modal { background: linear-gradient(180deg, #fff5f9, #fff); box-shadow: inset 0 1px 0 rgba(232, 53, 125, .35), 0 -20px 60px rgba(120, 30, 80, .2); }
+  & .sys-notif { background: linear-gradient(rgba(255, 255, 255, .92), rgba(255, 255, 255, .92)) padding-box, var(--v-edge) border-box; }
+  & .levelup { background: radial-gradient(circle at 50% 40%, rgba(255, 170, 190, .85), rgba(255, 227, 238, .96) 70%); }
+}
+
+/* ---------- Aperçu dans les Réglages ---------- */
+.ui-styles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ui-vice .ui-prev { background: linear-gradient(180deg, #2a0b4a 0%, #a2276f 50%, #ff7a5c 72%, #ffc65c 86%, #1a0629 86.5%); }
+.ui-vice .ui-prev i { border-radius: 6px; background: rgba(30, 9, 46, .85); box-shadow: inset 0 0 0 1px rgba(255, 79, 154, .6); }
+.ui-vice .ui-prev i:nth-child(3) { border-radius: 99px; background: linear-gradient(95deg, #ff4f9a, #ff7a5c, #ffc65c); box-shadow: none; }
+.ui-vice b { font-family: 'Anton', Impact, sans-serif; font-weight: 400; letter-spacing: .03em; text-transform: uppercase; }

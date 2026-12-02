@@ -91,16 +91,17 @@ function install() {
   }, { passive: true });
 }
 
-export type UiStyle = 'pixel' | 'glass';
+export type UiStyle = 'pixel' | 'glass' | 'vice';
 
 /** Applique le style de l'interface choisi dans les Réglages. */
 export function setUiStyle(style: UiStyle) {
   install();
   const root = document.documentElement;
-  const glass = style === 'glass';
+  const glass = style !== 'pixel';          // Vice garde la mise en page du verre
   root.classList.toggle('glass', glass);
+  root.classList.toggle('vice', style === 'vice');
   // La lentille SVG dans backdrop-filter ne marche que sur Chromium (pas Safari / iPhone)
   const reduce = matchMedia('(prefers-reduced-transparency: reduce)').matches;
-  if (glass && chromium && !reduce) { if (!lensReady) { injectLens(); lensReady = true; } root.classList.add('lens'); }
+  if (style === 'glass' && chromium && !reduce) { if (!lensReady) { injectLens(); lensReady = true; } root.classList.add('lens'); }
   else root.classList.remove('lens');
 }

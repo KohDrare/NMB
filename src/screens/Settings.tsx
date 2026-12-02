@@ -148,11 +148,12 @@ export function Settings({ state, c, update, replace, acct, part }: {
       </Panel>
 
       <Panel label="STYLE DE L’INTERFACE">
-        <p className="muted small">Choisis l’apparence qui te met le plus à l’aise. Ça ne change que l’interface : tes quêtes et ta progression restent les mêmes.</p>
+        <p className="muted small">Ça ne change que l’apparence.</p>
         <div className="ui-styles">
           {([
-            ['pixel', 'Pixel', 'Le Système façon Solo Leveling : néons, fenêtres de jeu, police tech.', '⚔️'],
-            ['glass', 'Liquid Glass', 'Épuré façon Apple : verre, listes claires, animations douces.', '🫧'],
+            ['glass', 'Liquid Glass', 'Épuré façon Apple, verre et douceur.', '🫧'],
+            ['vice', 'Vice', 'Coucher de soleil à Vice City, néons et palmiers.', '🌴'],
+            ['pixel', 'Pixel', 'Le Système façon Solo Leveling.', '⚔️'],
           ] as const).map(([k, name, desc, ic]) => (
             <button key={k} className={`ui-style ${(state.ui || 'glass') === k ? 'on' : ''} ui-${k}`} onClick={() => update(s => ({ ...s, ui: k }))}>
               <span className="ui-prev"><i /><i /><i /></span>
@@ -170,7 +171,7 @@ export function Settings({ state, c, update, replace, acct, part }: {
         <p className="muted small" style={{ marginTop: 6 }}>Auto suit le réglage de ton téléphone.</p>
       </Panel>
 
-      <Panel label="THÈME">
+      {state.ui !== 'vice' && <Panel label="THÈME">
         <div className="themes">
           {(Object.keys(THEMES) as ThemeKey[]).map(k => (
             <button key={k} className={`theme ${state.theme === k ? 'on' : ''}`} onClick={() => update(s => ({ ...s, theme: k }))}
@@ -180,7 +181,7 @@ export function Settings({ state, c, update, replace, acct, part }: {
             </button>
           ))}
         </div>
-      </Panel>
+      </Panel>}
 
       <Panel label="ARC">
         <p className="muted small">{state.arc.name}, jour {Math.min(c.arcDay, state.arc.length)} / {state.arc.length}</p>
