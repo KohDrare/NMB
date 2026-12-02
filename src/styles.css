@@ -1192,3 +1192,13 @@ html.glass .ap-title { font-family: var(--body); }
 .ap-grid.z-full .ap-chip em { display: block; margin: 0; }
 .cv-item { align-items: center; }
 .cv-item.k-event, .cv-item.k-imp { background: linear-gradient(180deg, color-mix(in srgb, var(--ic) 16%, var(--panel)), var(--panel)); }
+
+/* Fenêtres : jamais de défilement de gauche à droite */
+.modal { overflow-x: hidden; overflow-y: auto; touch-action: pan-y; overscroll-behavior-x: none; }
+.modal-body, .modal-body > * { max-width: 100%; min-width: 0; }
+.modal input, .modal textarea, .modal select { max-width: 100%; min-width: 0; box-sizing: border-box; }
+.modal input[type=date], .modal input[type=time] { width: 100%; display: block; -webkit-appearance: none; appearance: none; text-align: left; }
+.modal .row2 > * { min-width: 0; }
+.obj-tpl { width: 100%; max-width: 100%; white-space: normal; }
+.obj-tpl span { min-width: 0; overflow-wrap: anywhere; }
+.chips { flex-wrap: wrap; max-width: 100%; }

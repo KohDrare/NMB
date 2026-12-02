@@ -35,12 +35,27 @@ function scroller(el: Element | null): HTMLElement | null {
   return null;
 }
 
-let startY = 0;
-function onTouchStart(e: TouchEvent) { startY = e.touches[0]?.clientY ?? 0; }
+let startY = 0, startX = 0;
+function onTouchStart(e: TouchEvent) { startY = e.touches[0]?.clientY ?? 0; startX = e.touches[0]?.clientX ?? 0; }
+/* un vrai carrousel horizontal (fait exprès) sous le doigt ? */
+function hScroller(el: Element | null): boolean {
+  while (el && el !== document.body) {
+    if (el instanceof HTMLElement) {
+      if (el.matches(OVERLAY)) return false;
+      const st = getComputedStyle(el);
+      if (/(auto|scroll)/.test(st.overflowX) && el.scrollWidth > el.clientWidth + 1) return true;
+    }
+    el = el.parentElement;
+  }
+  return false;
+}
 function onTouchMove(e: TouchEvent) {
   if (!locked) return;
   const t = e.target as Element;
   if (!t.closest?.(OVERLAY)) { e.preventDefault(); return; }
+  // geste de gauche à droite dans une fenêtre : bloqué (sauf vrai carrousel)
+  const dx = (e.touches[0]?.clientX ?? 0) - startX, dy0 = (e.touches[0]?.clientY ?? 0) - startY;
+  if (Math.abs(dx) > Math.abs(dy0) && !hScroller(t)) { e.preventDefault(); return; }
   const sc = scroller(t);
   if (!sc) { e.preventDefault(); return; }
   // au bord haut / bas de la fenêtre : on empêche le geste de « passer » à la page
