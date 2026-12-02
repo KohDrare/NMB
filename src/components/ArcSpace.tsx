@@ -427,7 +427,7 @@ function bubblePath(ctx: CanvasRenderingContext2D, b: B, r: number, t: number) {
 /* Thème Cahier : la bulle dessinée au crayon (double trait, hachures, écriture à la main) */
 function sketch(ctx: CanvasRenderingContext2D, b: B, r: number, t: number) {
   const light = document.documentElement.classList.contains('light');
-  const ink = light ? '#1d1f24' : '#ecebe5', paper = light ? '#fbf9f2' : '#19191b';
+  const ink = light ? '#1d1f24' : '#ecebe5', paper = light ? '#f6f1e4' : '#1c1b19';
   ctx.save();
   ctx.rotate(b.ang); ctx.scale(1 + b.sq, 1 - b.sq * .8); ctx.rotate(-b.ang);
   bubblePath(ctx, b, r, t * .3);

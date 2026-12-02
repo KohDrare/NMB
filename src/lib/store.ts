@@ -143,7 +143,7 @@ export function applyTheme(t: ThemeKey, mode: 'dark' | 'light' | 'auto' = 'dark'
   r.setProperty('--accent', ui === 'cahier' ? (light ? th.accent : '#8fb0ff') : light ? deepen(th.accent, .32) : th.accent);
   r.setProperty('--accent2', light ? deepen(th.accent2, .25) : th.accent2);
   r.setProperty('--glow', 'transparent');   // pas de halos décoratifs
-  const bg = light ? (ui === 'vice' ? '#fde3ef' : ui === 'cahier' ? '#fbf9f2' : '#f2f2f7') : th.bg;
+  const bg = light ? (ui === 'vice' ? '#fde3ef' : ui === 'cahier' ? '#f6f1e4' : '#f2f2f7') : th.bg;
   r.setProperty('--bg', bg);
   r.setProperty('color-scheme', light ? 'light' : 'dark');
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', bg);

@@ -10,7 +10,7 @@
 @keyframes ck-in { from { opacity: 0; transform: translateY(6px) rotate(-.4deg); } }
 
 html.glass.cahier {
-  --paper: #fbf9f2; --ink: #1d1f24; --pencil: #5d5f64; --rule: #d3e1ef; --margin: #ef9f9f;
+  --paper: #f6f1e4; --ink: #1d1f24; --pencil: #5d5f64; --rule: #d3e1ef; --margin: #ef9f9f;
   --hl: #fff27a; --red: #c0392b; --blue: #2346b8;
   --sk: 255px 14px 225px 14px / 14px 225px 14px 255px;    /* bord tracé à la main */
   --sk2: 14px 225px 14px 255px / 255px 14px 225px 14px;
@@ -33,10 +33,14 @@ html.glass.cahier {
   /* ---------- La feuille ---------- */
   & body {
     background-color: var(--paper);
+    /* papier épais : grain fin + fibres + légère ombre sur les bords, sans lignes */
     background-image:
-      linear-gradient(90deg, transparent 26px, var(--margin) 26px, var(--margin) 27.5px, transparent 27.5px),
-      repeating-linear-gradient(180deg, transparent 0 31px, var(--rule) 31px 32px);
-    background-attachment: local;
+      radial-gradient(ellipse at 50% 40%, transparent 55%, color-mix(in srgb, var(--ink) 6%, transparent) 100%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .32  0 0 0 0 .27  0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .05' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4  0 0 0 0 .36  0 0 0 0 .3  0 0 0 .14 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+    background-size: 100% 100%, 220px 220px, 600px 600px;
+    background-attachment: fixed, scroll, scroll;
+    background-blend-mode: normal, multiply, multiply;
   }
   & .bg-fx, & .scroll-edge { display: none !important; }
   & body, & input, & textarea, & button, & select { font-family: var(--hand); }
@@ -116,7 +120,8 @@ html.glass.cahier {
   /* ---------- Feuilles (fenêtres) : une page arrachée ---------- */
   & .modal-back { background: color-mix(in srgb, var(--ink) 25%, transparent) !important; backdrop-filter: none !important; }
   & .modal { background-color: var(--paper) !important;
-    background-image: repeating-linear-gradient(180deg, transparent 0 31px, var(--rule) 31px 32px) !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .32  0 0 0 0 .27  0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E") !important;
+    background-blend-mode: multiply;
     border: 2px solid var(--ink) !important; border-bottom: 0 !important; border-radius: 22px 30px 0 0 / 14px 22px 0 0 !important; box-shadow: 0 -4px 0 color-mix(in srgb, var(--ink) 10%, transparent) !important;
     backdrop-filter: none !important; color: var(--ink); }
   & .modal-head { border-bottom: 0 !important; }
@@ -177,15 +182,17 @@ html.glass.cahier {
 
 /* ---------- Nuit : cahier noir, crayon blanc ---------- */
 html.glass.cahier:not(.light) {
-  --paper: #19191b; --ink: #ecebe5; --pencil: #a9a8a2; --rule: rgba(255, 255, 255, .07); --margin: rgba(239, 120, 120, .4);
+  --paper: #1c1b19; --ink: #ecebe5; --pencil: #a9a8a2; --rule: rgba(255, 255, 255, .07); --margin: rgba(239, 120, 120, .4);
   --hl: rgba(255, 236, 90, .38); --red: #ff7a6b; --blue: #8fb0ff;
   & img, & .q-blip, & .pill-blip { filter: grayscale(1) invert(.88) contrast(1.2); }
   & .q-ill img { mix-blend-mode: screen; }
   & .quest.done .q-name { color: var(--ink); }
+  & body { background-blend-mode: normal, soft-light, soft-light !important; }
+  & .modal { background-blend-mode: soft-light !important; }
 }
 
 /* aperçu dans les réglages */
-.ui-cahier .ui-prev { background-color: #fbf9f2; background-image: linear-gradient(90deg, transparent 12px, #ef9f9f 12px 13px, transparent 13px), repeating-linear-gradient(180deg, transparent 0 9px, #d3e1ef 9px 10px); }
+.ui-cahier .ui-prev { background: #f6f1e4 radial-gradient(ellipse at 50% 40%, transparent 50%, rgba(0,0,0,.08)); }
 .ui-cahier .ui-prev i { border: 1.5px solid #1d1f24; border-radius: 30px 6px 26px 8px / 8px 26px 6px 30px; background: transparent; }
 .ui-cahier .ui-prev i:nth-child(3) { border-color: #2346b8; }
 
