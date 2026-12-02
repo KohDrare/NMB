@@ -424,3 +424,6 @@ html.vice[data-vbg="braise"] { --vb1: #1a0606; --vb2: #4a0f12; --vb3: #8c1f1c; -
 .vbg { position: relative; height: 74px; border: 0; border-radius: 3px; padding: 0; cursor: pointer; overflow: hidden; color: #fff; font-family: var(--display, sans-serif); text-transform: uppercase; letter-spacing: .05em; font-size: 12px; font-weight: 600; display: flex; align-items: flex-end; }
 .vbg span { position: relative; width: 100%; padding: 4px 6px; background: rgba(0,0,0,.35); text-align: left; }
 .vbg.on { box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px var(--v-pink, #ff6fb5); }
+
+/* fond uni : sans les palmiers ni la ville */
+html.vice[data-vdeco="uni"] .bg-fx::after { display: none; }

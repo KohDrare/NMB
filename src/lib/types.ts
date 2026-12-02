@@ -99,7 +99,8 @@ export interface State {
   ui?: 'pixel' | 'glass' | 'vice' | 'cahier';
   social?: { handle?: string; shareQuests?: boolean; shareWhy?: boolean };
   music?: { on?: boolean; track?: string };
-  viceBg?: string;   // fond du style Vice (couchant, minuit, néon, plage, océan)   // musique de fond (style Vice), morceaux gardés sur l'appareil
+  viceBg?: string;
+  viceDeco?: 'design' | 'uni';   // Vice : avec les palmiers et la ville, ou fond uni   // fond du style Vice (couchant, minuit, néon, plage, océan)   // musique de fond (style Vice), morceaux gardés sur l'appareil
   mode?: 'dark' | 'light' | 'auto';  // mode nuit / jour           // style de l'interface
   space?: ArcSpace;                 // page Arc (ex Spring Fucking Arc)
 }

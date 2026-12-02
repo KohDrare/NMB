@@ -172,6 +172,10 @@ export function Settings({ state, c, update, replace, acct, part }: {
                 ['plage', 'Plage', '#3b1530,#d4664a,#f2a65a'], ['ocean', 'Océan', '#061b2c,#127475,#2fa39a'], ['braise', 'Braise', '#1a0606,#8c1f1c,#c4432a']] as const).map(([k, l, g]) =>
                 <button key={k} className={`vbg ${(state.viceBg || 'couchant') === k ? 'on' : ''}`} style={{ background: `linear-gradient(155deg, ${g})` }} onClick={() => update(s => ({ ...s, viceBg: k }))}><span>{l}</span></button>)}
             </div>
+            <div className="seg" style={{ marginTop: 10 }}>
+              {([['design', '🌴 Design'], ['uni', 'Uni']] as const).map(([k, l]) =>
+                <button key={k} className={(state.viceDeco || 'design') === k ? 'on' : ''} onClick={() => update(s => ({ ...s, viceDeco: k }))}>{l}</button>)}
+            </div>
           </div>
         ) : <>
         <div className="field" style={{ marginTop: 14 }}><span>Mode</span>
