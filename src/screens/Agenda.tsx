@@ -86,13 +86,13 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
       if (e.touches.length === 2 && d0) {
         e.preventDefault();
         const k = dist(e.touches) / d0;
-        setZ(z0 + Math.log2(k) * .6, (e.touches[0].clientY + e.touches[1].clientY) / 2);
+        setZ(z0 + Math.log2(k) * .35, (e.touches[0].clientY + e.touches[1].clientY) / 2);
       }
     };
     const te = (e: TouchEvent) => { if (e.touches.length < 2 && d0) { d0 = 0; el.classList.remove('pinching'); save(); } };
     const gs = (e: Event) => e.preventDefault();              // Safari : pas de zoom de la page
     let wt = 0;
-    const wh = (e: WheelEvent) => { if (e.ctrlKey) { e.preventDefault(); setZ(target - e.deltaY * .008, e.clientY); clearTimeout(wt); wt = window.setTimeout(save, 300); } }; // trackpad
+    const wh = (e: WheelEvent) => { if (e.ctrlKey) { e.preventDefault(); setZ(target - e.deltaY * .005, e.clientY); clearTimeout(wt); wt = window.setTimeout(save, 300); } }; // trackpad
     el.addEventListener('touchstart', ts, { passive: false }); el.addEventListener('touchmove', tm, { passive: false }); el.addEventListener('touchend', te); el.addEventListener('touchcancel', te);
     el.addEventListener('gesturestart', gs); el.addEventListener('gesturechange', gs); el.addEventListener('wheel', wh, { passive: false });
     return () => { removeEventListener('resize', wk); cancelAnimationFrame(raf); el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); el.removeEventListener('touchcancel', te); el.removeEventListener('gesturestart', gs); el.removeEventListener('gesturechange', gs); el.removeEventListener('wheel', wh); };
