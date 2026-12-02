@@ -2020,3 +2020,6 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 .ap-grid.zs.zs-0 .ap-chips, .ap-grid.zs.zs-1 .ap-chips, .ap-grid.zs.zs-2 .ap-chips, .ap-grid.zs.zs-3 .ap-chips { animation-name: zs-fade; }
 @keyframes zs-fade { from { opacity: .35; } }
 .ap-grid.zs .ap-cell { contain: layout paint; will-change: min-height; }
+/* hauteur fixe pendant le zoom : le contenu ne peut plus pousser la grille (plus de sautillement) */
+.ap-grid.zs .ap-cell { height: var(--ch, 74px); min-height: 0 !important; }
+.ap-grid.zs.pinching { touch-action: none; }

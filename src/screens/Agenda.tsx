@@ -91,13 +91,14 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     const render = () => {
       raf = 0;
       el.style.setProperty('--ch', hAt(z).toFixed(1) + 'px');
-      const st = Math.round(z);
+      // hystérésis : on ne change d'affichage qu'après avoir bien dépassé la moitié (pas de clignotement)
+      let st = shown < 0 ? Math.round(z) : shown;
+      if (z > st + .62) st = Math.min(3, Math.round(z)); else if (z < st - .62) st = Math.max(0, Math.round(z));
+      if (!d0 && Math.abs(z - Math.round(z)) < .001) st = Math.round(z);
       if (st !== shown) { for (let i = 0; i < 4; i++) el.classList.toggle('zs-' + i, i === st); if (shown >= 0) buzz(6); shown = st; }
-      const r = el.getBoundingClientRect(); const off = r.top + anchor * r.height - midY;     // le point pincé reste sous les doigts
-      if (Math.abs(off) > .5) window.scrollBy(0, off);
     };
     const setZ = (v: number, y: number) => {
-      if (y !== midY || !raf) { const r = el.getBoundingClientRect(); midY = y; anchor = Math.max(0, Math.min(1, (y - r.top) / r.height)); }
+      midY = y; anchor = 0;
       z = Math.max(0, Math.min(3, v)); if (!raf) raf = requestAnimationFrame(render);
     };
     const snap = () => {      // relâché : glisse en douceur jusqu'au palier le plus proche
@@ -109,12 +110,11 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     };
     midY = innerHeight / 2; anchor = 0; render();
     const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-    const ts = (e: TouchEvent) => { if (e.touches.length === 2) { cancelAnimationFrame(snapRaf); d0 = dist(e.touches); z0 = z; const r = el.getBoundingClientRect(); midY = (e.touches[0].clientY + e.touches[1].clientY) / 2; anchor = Math.max(0, Math.min(1, (midY - r.top) / r.height)); el.classList.add('pinching'); e.preventDefault(); } };
+    const ts = (e: TouchEvent) => { if (e.touches.length === 2) { cancelAnimationFrame(snapRaf); d0 = dist(e.touches); z0 = z; el.classList.add('pinching'); e.preventDefault(); } };
     const tm = (e: TouchEvent) => {
       if (e.touches.length === 2 && d0) {
         e.preventDefault();
         z = Math.max(0, Math.min(3, z0 + Math.log2(dist(e.touches) / d0) * 1.7));
-        midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
         if (!raf) raf = requestAnimationFrame(render);
       }
     };
