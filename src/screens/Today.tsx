@@ -5,7 +5,7 @@ import { QuestDetail } from '../components/QuestDetail';
 import { Modal } from '../components/ui';
 import type { Quest, State } from '../lib/types';
 import type { Computed } from '../lib/game';
-import { MILESTONES, RANK_XP, STATS, changesOn, evalDay, isDone, nextUnlock, questsForDay, systemMessage } from '../lib/game';
+import { MILESTONES, RANK_XP, STATS, byDayOrder, changesOn, evalDay, isDone, nextUnlock, questsForDay, systemMessage } from '../lib/game';
 import { PHASES, phaseOf } from '../lib/program';
 import { citationOfDate } from '../lib/code';
 import { addDays, prettyDate } from '../lib/dates';
@@ -78,7 +78,7 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
     update(s => ({ ...s, journal: { ...s.journal, [day]: { ...s.journal[day], ...p } } }));
 
   const arcPct = Math.min(1, c.arcDay / state.arc.length);
-  const sorted = quests;
+  const sorted = byDayOrder(quests);   // dans l'ordre de la journée : du réveil au coucher
 
   return (
     <div className="screen">

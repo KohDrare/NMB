@@ -1507,3 +1507,9 @@ html:not(.glass) .quest.done::after { opacity: .4; }
 html.light:not(.glass) .quest { background: linear-gradient(100deg, #fff 40%, color-mix(in srgb, var(--stat) 12%, #fff)) !important; box-shadow: 0 0 12px -4px color-mix(in srgb, var(--stat) 45%, transparent); }
 html.light:not(.glass) .q-name { text-shadow: none; }
 html.light:not(.glass) .q-ill, html.light:not(.glass) .q-check { background: color-mix(in srgb, var(--stat) 10%, #fff) !important; }
+
+/* Rise : les 4 maîtres en grille 2 × 2 (plus de défilement de côté) */
+.rcarousel, html.glass .rcarousel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; overflow: visible; margin: 0; padding: 0; scroll-snap-type: none; }
+.rcarousel .rmaster { width: auto; min-height: 150px; }
+.rcarousel .rm-ic { margin-bottom: 10px; }
+html.vice .rmaster, html.vice .rcard, html.vice .rduel, html.vice .rhero { border-radius: 3px; }

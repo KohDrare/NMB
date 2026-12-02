@@ -389,3 +389,29 @@ export function systemMessage(state: State, c: Computed): { title: string; text:
   const seed = c.arcDay + state.profile.name.length;
   return { title: 'MESSAGE DU SYSTÈME', text: LINES[seed % LINES.length], tone: 'info' };
 }
+
+
+/* ---------- Ordre des quêtes dans la journée ----------
+   Une heure approximative (en minutes) pour chaque quête : heure écrite dans le nom ou le conseil,
+   sinon les mots-clés (réveil, repas, dormir…), sinon le moment de la journée choisi. */
+const SLOT_MIN: Record<string, number> = { matin: 480, journee: 840, soir: 1200, any: 660 };
+const KEY_MIN: Record<string, number> = {
+  reveil: 360, soleil: 390, froid: 400, meditation: 410, pompes: 430, mobilite: 440, preparer: 450,
+  manger: 720, pauses: 900, deepwork: 600, etudier: 870, lecture: 1290, journal: 1260, gratitude: 1270, ecran: 1380, coucher: 1400,
+};
+export function dayMinute(q: Quest): number {
+  const txt = `${q.name} ${q.when || ''}`.toLowerCase();
+  if (/r[ée]veil|se lever|lever t[oô]t|au lever/.test(txt)) return 360;   // le réveil ouvre toujours la journée
+  const t = txt.match(/\b(\d{1,2})\s*h\s*(\d{2})?\b/);
+  if (t && +t[1] < 24) return +t[1] * 60 + (+(t[2] || 0));
+  if (/avant de dormir|coucher|dodo|\bnuit\b|\bgn\b|dort|au lit/.test(txt)) return 1380;
+  if (/avant midi|le matin|\bmatin\b/.test(txt)) return 500;
+  if (/\bsoir\b|ce soir/.test(txt)) return 1200;
+  if (/midi|repas|d[ée]jeuner/.test(txt)) return 720;
+  const base = SLOT_MIN[q.slot || 'any'];
+  const k = q.libKey && KEY_MIN[q.libKey];
+  // l'heure type de la quête du catalogue, si elle tombe dans le même moment de la journée que celui choisi
+  if (k && (q.slot === undefined || q.slot === 'any' || Math.abs(k - base) <= 360)) return k;
+  return base;
+}
+export const byDayOrder = (qs: Quest[]) => qs.map((q, i) => ({ q, i, m: dayMinute(q) })).sort((a, b) => a.m - b.m || a.i - b.i).map(x => x.q);

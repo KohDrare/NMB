@@ -80,13 +80,6 @@ html.glass.vice {
     box-shadow: inset 3px 0 0 var(--stat) !important; animation: v-in .3s ease-out both; }
   & .quests .quest:nth-child(2) { animation-delay: .04s; } & .quests .quest:nth-child(3) { animation-delay: .08s; }
   & .quests .quest:nth-child(4) { animation-delay: .12s; } & .quests .quest:nth-child(5) { animation-delay: .16s; }
-  /* la prochaine mission = la ligne sélectionnée du menu */
-  & .quests .quest.quest:not(.done):not(.quest:not(.done) ~ .quest) {
-    background: linear-gradient(90deg, var(--v-hi) 50%, rgba(255, 255, 255, .72)) !important;
-    box-shadow: inset 3px 0 0 var(--stat), 0 8px 24px -10px rgba(0, 0, 0, .5) !important; }
-  & .quests .quest:not(.done):not(.quest:not(.done) ~ .quest) :is(.q-name, .q-meta, .q-meta span) { color: var(--v-hi-ink); }
-  & .quests .quest:not(.done):not(.quest:not(.done) ~ .quest) .q-meta span:first-child { color: color-mix(in srgb, var(--stat) 65%, #000); }
-  & .quests .quest:not(.done):not(.quest:not(.done) ~ .quest) .q-check { border-color: var(--v-hi-ink); }
   & .quests .quest.quest.done { background: rgba(24, 6, 34, .25) !important; box-shadow: inset 3px 0 0 rgba(255, 255, 255, .25) !important; }
   & .quest.done .q-name { color: var(--tertiary); text-decoration: line-through; text-decoration-thickness: 1.5px; }
   & .q-name { font-family: var(--display); font-weight: 600; font-size: 20px; text-transform: uppercase; letter-spacing: .01em; }
@@ -235,9 +228,6 @@ html.light.glass.vice {
   & .bg-fx { background: linear-gradient(155deg, #fde3ef 0%, #f7cde2 45%, #eab7dc 100%); }
   & .bg-fx::after { background: rgba(200, 110, 170, .28); }
   & .screen-title, & .ap-title, & .code-h, & .panel-label span:first-child, & .lg-title { color: var(--text); text-shadow: none; }
-  & .quests .quest.quest:not(.done):not(.quest:not(.done) ~ .quest) { background: linear-gradient(90deg, #2b0b3c 50%, rgba(43, 11, 60, .78)) !important; }
-  & .quests .quest:not(.done):not(.quest:not(.done) ~ .quest) .q-meta span:first-child { color: color-mix(in srgb, var(--stat) 60%, #fff); }
-  & .quests .quest:not(.done):not(.quest:not(.done) ~ .quest) .q-check { border-color: #fff; }
   & .quests .quest.quest.done { background: rgba(255, 255, 255, .3) !important; }
   & .q-check { border-color: rgba(43, 11, 60, .55); }
   & .preset.on, & .bq-lv.on, & .opt.on { background: linear-gradient(90deg, #2b0b3c 55%, rgba(43, 11, 60, .75)); }
