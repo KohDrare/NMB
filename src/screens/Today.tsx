@@ -138,19 +138,23 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
     );
   };
 
+  const heldN = holds.filter(doneOf).length;
   const holdStrip = holds.length > 0 && (
-    <div className={`holds ${evening && live ? 'eve' : ''}`}>
-      <div className="holds-h"><b>À tenir</b><small>{evening || !live ? 'Tu as tenu ? Valide' : 'Valide-les ce soir'}</small></div>
-      <div className="holds-row">
-        {holds.map(q => {
-          const done = doneOf(q);
-          return (
-            <button key={q.id} className={`hold ${done ? 'on' : ''}`} style={{ ['--stat' as string]: STATS[q.stat].color }} onClick={e => setVal(q, done ? 0 : 1, e.currentTarget)}>
-              <span className="hold-ck">{done ? '✓' : ''}</span>{q.name}
-            </button>
-          );
-        })}
+    <div className={`rules ${evening && live && heldN < holds.length ? 'eve' : ''}`}>
+      <div className="rules-h">
+        <b>🛡️ À tenir aujourd’hui</b>
+        <small>{heldN === holds.length ? 'Tout tenu ✓' : evening || !live ? 'Valide ce que tu as tenu' : `${heldN} / ${holds.length} validée${heldN > 1 ? 's' : ''}`}</small>
       </div>
+      {holds.map(q => {
+        const done = doneOf(q);
+        return (
+          <div key={q.id} role="button" tabIndex={0} className={`rule ${done ? 'on' : ''}`} style={{ ['--stat' as string]: STATS[q.stat].color }} onClick={e => setVal(q, done ? 0 : 1, e.currentTarget)}>
+            <QuestArt q={q} vice={state.ui === 'vice'} onClick={e => { e.stopPropagation(); setDetail(q); }} />
+            <span className="rule-name">{q.name}</span>
+            <span className="rule-st">{done ? 'Tenu ✓' : evening || !live ? 'Valider' : 'En cours'}</span>
+          </div>
+        );
+      })}
     </div>
   );
 
@@ -244,7 +248,7 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
       )}
 
       {live ? (<>
-        {evening && holdStrip}
+        {holdStrip}
         {focus && (
           <div className="now-box">
             <div className="now-h"><b>Maintenant</b><small>{focus.why}</small></div>
@@ -255,9 +259,8 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
           <h3 className="day-h">Ensuite</h3>
           <div className="quests compact">{next.map(q => card(q, 'compact'))}</div>
         </>)}
-        {(allDay.length > 0 || (!evening && holds.length > 0)) && <h3 className="day-h">Toute la journée</h3>}
+        {allDay.length > 0 && <h3 className="day-h">Toute la journée</h3>}
         {allDay.length > 0 && <div className="quests compact">{allDay.map(q => card(q, 'compact'))}</div>}
-        {!evening && holdStrip}
         {(doneList.length > 0 || missed.length > 0) && (<>
           <button className="done-fold" onClick={() => setShowDone(v => !v)}>
             <span>{doneList.length > 0 && `✓ ${doneList.length} faite${doneList.length > 1 ? 's' : ''}`}{doneList.length > 0 && missed.length > 0 && '  ·  '}{missed.length > 0 && <em>✗ {missed.length} ratée{missed.length > 1 ? 's' : ''}</em>}</span>

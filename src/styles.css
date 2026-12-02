@@ -1583,3 +1583,34 @@ html:not(.glass) .quest.compact .q-ill { width: 50px; height: 50px; padding: 5px
 .done-fold em { font-style: normal; color: var(--bad); }
 .holds-h b { font-size: 12px; }
 html.vice .holds-h b { font-size: 15px; color: var(--muted); }
+
+/* Règles « à tenir » : un bloc en haut, toute la journée */
+.rules { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 18px; background: var(--panel);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent); }
+.rules.eve { box-shadow: 0 0 0 2px var(--warn), 0 0 24px -6px var(--warn); }
+.rules-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 0 4px 4px; }
+.rules-h b { font-size: 14px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.rules-h small { font-size: 13px; color: var(--muted); }
+.rules.eve .rules-h small { color: var(--warn); font-weight: 700; }
+.rule { display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 8px; border-radius: 12px; cursor: pointer;
+  background: color-mix(in srgb, var(--stat) 9%, transparent); box-shadow: inset 3px 0 0 var(--stat); transition: transform .15s, background .2s; }
+.rule:active { transform: scale(.98); }
+.rule .q-ill { width: 40px; height: 40px; }
+.rule-name { flex: 1; font-size: 15.5px; font-weight: 600; }
+.rule-st { flex: none; padding: 5px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 700; color: var(--muted); background: var(--fill, rgba(255,255,255,.08)); white-space: nowrap; }
+.rules.eve .rule:not(.on) .rule-st { color: #000; background: var(--warn); }
+.rule.on { background: color-mix(in srgb, var(--good) 12%, transparent); box-shadow: inset 3px 0 0 var(--good); }
+.rule.on .rule-st { color: #fff; background: var(--good); }
+html.glass .rules { background: var(--group); }
+html.vice .rules { border-radius: 3px; background: var(--v-row); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+html.vice .rules.eve { box-shadow: inset 0 0 0 2px var(--v-gold); }
+html.vice .rules-h b { font-family: var(--display); font-weight: 600; font-size: 18px; letter-spacing: .03em; }
+html.vice .rules-h small, html.vice .rule-st { font-family: var(--display); text-transform: uppercase; letter-spacing: .05em; font-weight: 500; }
+html.vice .rule, html.vice .rule-st { border-radius: 3px; }
+html.vice .rule-name { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: .02em; font-size: 16px; }
+html.vice .rule .q-blip { width: 38px; height: 38px; }
+html.vice .rules.eve .rule:not(.on) .rule-st { background: var(--v-gold); }
+html.vice .rule.on .rule-st { background: var(--v-pink); }
+html:not(.glass) .rules, html:not(.glass) .rule, html:not(.glass) .rule-st { border-radius: 2px; }
+html:not(.glass) .rules-h b, html:not(.glass) .rule-st { font-family: var(--mono); letter-spacing: .12em; font-size: 11px; }
+html:not(.glass) .rule .q-ill { width: 40px; height: 40px; padding: 3px; }
