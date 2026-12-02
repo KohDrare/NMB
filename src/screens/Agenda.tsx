@@ -6,7 +6,7 @@ import { MILESTONES, RANK_XP, STATS, STAT_KEYS, changesOn, evalDay, isDone, ques
 import { PHASES, phaseOf, phaseStarts } from '../lib/program';
 import { useRef } from 'react';
 import { addDays, diffDays, fromKey, prettyDate, toKey, weekday, DAY_LONG } from '../lib/dates';
-import { CAL_COLORS, fetchIcs, parseIcs, type ImportedItem } from '../lib/icsimport';
+import { CAL_COLORS, WEIGHTS, fetchIcs, parseIcs, type CalWeight, type ImportedItem } from '../lib/icsimport';
 import { OBJECTIVES, OBJ, TIERS, influence } from '../lib/objectives';
 import { LIB } from '../lib/library';
 import { questFromLib } from '../lib/program';
@@ -197,10 +197,10 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     for (const cal of state.calendars || []) if (cal.url && Date.now() - (cal.syncedAt || 0) > 3 * 3600e3) syncSub(cal.url, true).catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(''), 6000); };
-  const calsOn = (d: string): (ImportedItem & { color: string; cal: string })[] =>
-    (state.calendars || []).flatMap(cal => cal.items.filter(i => i.date === d).map(i => ({ ...i, color: cal.color, cal: cal.name })));
+  const calsOn = (d: string): (ImportedItem & { color: string; cal: string; w: CalWeight })[] =>
+    (state.calendars || []).flatMap(cal => cal.items.filter(i => i.date === d).map(i => ({ ...i, color: cal.color, cal: cal.name, w: cal.weight || 'normal' })));
 
-  type Item = { key: string; slot: SlotK; time?: string; min?: number; q?: Quest; icon: string; title: string; sub?: string; state?: 'ok' | 'miss' | 'todo'; color?: string; kind: 'quest' | 'event' | 'imp' | 'obj'; onClick?: () => void };
+  type Item = { key: string; slot: SlotK; time?: string; min?: number; q?: Quest; icon: string; title: string; sub?: string; state?: 'ok' | 'miss' | 'todo'; color?: string; kind: 'quest' | 'event' | 'imp' | 'obj'; w?: CalWeight; onClick?: () => void };
   const itemsOn = (d: string): Item[] => {
     const off = diffDays(state.arc.start, d);
     const arc = off >= 0 && d <= arcEnd;
@@ -214,7 +214,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     for (const e of eventsOn(state, d)) out.push({ key: 'e' + e.id, kind: 'event', slot: slotOfTime(e.time), time: e.time, min: e.dur || 60, icon: CATS[guessCat(e.title, e.cat)].icon, title: e.title,
       sub: [e.time, e.repeat === 'daily' ? 'tous les jours' : e.repeat === 'weekly' ? 'chaque semaine' : ''].filter(Boolean).join(', '), color: CATS[guessCat(e.title, e.cat)].color, onClick: () => setEvEdit(e) });
     for (const [i, e] of calsOn(d).entries()) out.push({ key: 'c' + i, kind: 'imp', slot: e.allDay ? 'any' : slotOfTime(e.time), time: e.time, min: e.allDay ? 0 : spanMin(e.time, e.end), icon: CATS[guessCat(e.title + ' ' + e.cal)].icon, title: e.title,
-      sub: [e.allDay ? 'toute la journée' : e.time && (e.end ? `${e.time} → ${e.end}` : e.time), e.loc, e.cal].filter(Boolean).join(', '), color: e.color });
+      sub: [e.allDay ? 'toute la journée' : e.time && (e.end ? `${e.time} → ${e.end}` : e.time), e.loc, e.cal].filter(Boolean).join(', '), color: e.color, w: e.w });
     for (const o of state.objectives.filter(o => o.date === d)) out.push({ key: 'o' + o.id, kind: 'obj', slot: 'any', icon: '🎯', title: o.title,
       sub: o.done ? 'objectif atteint ✓' : 'échéance de ton objectif', color: 'var(--accent2)', state: o.done ? 'ok' : 'todo', onClick: () => setObEdit(o) });
     return out.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
@@ -237,17 +237,17 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     return r.scheduled ? (r.perfect ? 'perfect' : r.held ? 'held' : r.done ? 'partial' : d < c.today ? 'missed' : '') : '';
   };
   /* ---- Emploi du temps : rendez-vous, cours, entraînements, rappels, objectifs ---- */
-  type SItem = { key: string; title: string; time?: string; end?: string; min: number; allDay: boolean; color: string; icon: string; label: string; obj?: boolean; onClick?: () => void };
+  type SItem = { w?: CalWeight; imp?: boolean; cat?: string; key: string; title: string; time?: string; end?: string; min: number; allDay: boolean; color: string; icon: string; label: string; obj?: boolean; onClick?: () => void };
   const schedOn = (d: string): SItem[] => {
     const out: SItem[] = [];
     for (const e of eventsOn(state, d)) {
       const k = guessCat(e.title, e.cat), C = CATS[k];
       const end = e.time ? (() => { const t = toMin(e.time) + (e.dur || 60); return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; })() : undefined;
-      out.push({ key: 'e' + e.id, title: e.title, time: e.time, end, min: e.dur || 60, allDay: !e.time, color: C.color, icon: C.icon, label: C.label, onClick: () => setEvEdit(e) });
+      out.push({ key: 'e' + e.id, cat: k, title: e.title, time: e.time, end, min: e.dur || 60, allDay: !e.time, color: C.color, icon: C.icon, label: C.label, onClick: () => setEvEdit(e) });
     }
     for (const [i, e] of calsOn(d).entries()) {
       const k = guessCat(e.title + ' ' + e.cal), C = CATS[k];
-      out.push({ key: 'c' + i, title: e.title, time: e.allDay ? undefined : e.time, end: e.end, min: e.allDay ? 0 : spanMin(e.time, e.end), allDay: !!e.allDay || !e.time, color: k === 'perso' ? e.color || C.color : C.color, icon: C.icon, label: e.loc || e.cal });
+      out.push({ key: 'c' + i, imp: true, w: e.w, cat: k, title: e.title, time: e.allDay ? undefined : e.time, end: e.end, min: e.allDay ? 0 : spanMin(e.time, e.end), allDay: !!e.allDay || !e.time, color: k === 'perso' ? e.color || C.color : C.color, icon: C.icon, label: e.loc || e.cal });
     }
     for (const o of state.objectives.filter(o => o.date === d && !o.done)) out.push({ key: 'o' + o.id, title: o.title, min: 0, allDay: true, color: STATS[o.stat || 'discipline'].color, icon: '🎯', label: 'Objectif', obj: true, onClick: () => setObEdit(o) });
     return out.sort((x, y) => Number(y.allDay) - Number(x.allDay) || (x.time || '').localeCompare(y.time || ''));
@@ -281,7 +281,8 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
   const nextUp = (() => {
     for (let i = 0; i < 14; i++) {
       const d = addDays(c.today, i);
-      const it = schedOn(d).find(x => !x.obj && !x.allDay && (i > 0 || toMin(x.time) >= nowMin - 15)) || (i > 0 ? schedOn(d).find(x => !x.obj) : undefined);
+      const imp = schedOn(d).filter(x => !x.obj && (x.imp ? x.w === 'fort' : x.cat !== 'cours'));   // rappels et trucs importants, pas les cours
+      const it = imp.find(x => !x.allDay && (i > 0 || toMin(x.time) >= nowMin - 15)) || (i > 0 ? imp[0] : undefined);
       if (it) return { d, it };
     }
     return null;
@@ -351,8 +352,8 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
                   return (
                     <div key={d} className={`tw-col ${d === c.today ? 'today' : ''} ${d > c.today ? 'future' : ''}`}>
                       {pills.map(it => (
-                        <button key={it.key} className={`tw-pill k-${it.kind} ${it.state || ''} ${it.key === nextKey ? 'next' : ''} ${it.prio ? 'prio' : ''} ${it.allDay ? 'allday' : ''} ${peek?.key === it.key && peek.d === d ? 'peeked' : ''}`}
-                          style={{ ['--ic' as string]: it.color, height: it.allDay ? 34 : pillH(it) }} onClick={() => { setPeek({ d, key: it.key }); buzz(6); }} aria-label={it.title}>{pillIcon(it)}</button>
+                        <button key={it.key} className={`tw-pill k-${it.kind} w-${it.w || 'normal'} ${it.state || ''} ${it.key === nextKey ? 'next' : ''} ${it.prio ? 'prio' : ''} ${it.allDay ? 'allday' : ''} ${peek?.key === it.key && peek.d === d ? 'peeked' : ''}`}
+                          style={{ ['--ic' as string]: it.color, height: it.allDay ? 34 : it.w === 'discret' ? Math.max(26, Math.round(pillH(it) * .55)) : pillH(it) }} onClick={() => { setPeek({ d, key: it.key }); buzz(6); }} aria-label={it.title}>{pillIcon(it)}</button>
                       ))}
                       {pills.length === 0 && inArcD && <span className="tw-pill rest">💤</span>}
                       {holds.length > 0 && <span className={`tw-hold ${holds.every(h => h.state === 'ok') ? 'ok' : ''}`}>🛡 {holds.filter(h => h.state === 'ok').length}/{holds.length}</span>}
@@ -371,7 +372,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
                       <span className="wk-list">
                         {its.length === 0 && <span className="wk-free">Libre</span>}
                         {its.slice(0, 4).map(x => (
-                          <span key={x.key} className={`wk-ev ${x.obj ? 'is-obj' : ''}`} style={{ ['--ic' as string]: x.color }}>
+                          <span key={x.key} className={`wk-ev ${x.obj ? 'is-obj' : ''} w-${x.w || 'normal'}`} style={{ ['--ic' as string]: x.color }}>
                             <i />{x.time ? <em>{x.time}</em> : x.obj ? null : <em>Journée</em>}<span>{x.obj ? '🎯 ' : ''}{x.title}</span>
                           </span>
                         ))}
@@ -496,7 +497,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
                 {timed.map((x, i) => {
                   const top = (toMin(x.time) - startH * 60) * PX, h = Math.max(30, x.min * PX - 3);
                   return (
-                    <button key={x.key} className={`dv-ev ${h < 50 ? 'short' : ''}`} onClick={x.onClick}
+                    <button key={x.key} className={`dv-ev ${h < 50 ? 'short' : ''} w-${x.w || 'normal'}`} onClick={x.onClick}
                       style={{ ['--ic' as string]: x.color, top, height: h, left: `calc(52px + (100% - 52px) * ${lane[i] / nL})`, width: `calc((100% - 52px) / ${nL} - 4px)` }}>
                       <b>{x.icon} {x.title}</b><small>{x.time}{x.end ? ` – ${x.end}` : ''} · {x.label}</small>
                     </button>
@@ -595,6 +596,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
         {(state.calendars || []).map(cal => (
           <div key={cal.id} className="imp-cal" style={{ borderLeftColor: cal.color }}>
             <div><b>{cal.name}</b><small>{cal.items.length} événements, {cal.url ? `abonné · à jour ${cal.syncedAt ? new Date(cal.syncedAt).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' }) : ''}` : `importé le ${prettyDate(cal.importedAt)}`}</small></div>
+            <div className="imp-w">{WEIGHTS.map(w => <button key={w.k} className={`imp-wb ${(cal.weight || 'normal') === w.k ? 'on' : ''}`} onClick={() => update(s => ({ ...s, calendars: (s.calendars || []).map(x => x.id === cal.id ? { ...x, weight: w.k } : x) }))}>{w.label}</button>)}</div>
             {cal.url && <button className="btn ghost" aria-label="Actualiser" onClick={() => { setSubBusy(true); syncSub(cal.url!).catch(e => flash((e as Error).message)).finally(() => setSubBusy(false)); }}>⟳</button>}
             <button className="btn ghost danger" onClick={() => update(s => ({ ...s, calendars: (s.calendars || []).filter(x => x.id !== cal.id) }))}>Retirer</button>
           </div>
