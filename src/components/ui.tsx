@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import type { ReactNode } from 'react';
 import type { Rank } from '../lib/types';
 
@@ -46,14 +47,16 @@ export function Ring({ value, size = 64, stroke = 5, children }: { value: number
 
 export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: string; children: ReactNode }) {
   if (!open) return null;
-  return (
+  // rendu au niveau de l'écran : un parent avec transform / filtre ne peut plus le coincer dans la page
+  return createPortal(
     <div className="modal-back" onClick={onClose}>
       <div className="modal" onClick={e => e.stopPropagation()}>
         <i className="corner tl" /><i className="corner tr" /><i className="corner bl" /><i className="corner br" />
         {title && <header className="modal-head"><span>{title}</span><button className="icon-btn" onClick={onClose} aria-label="Fermer">✕</button></header>}
         <div className="modal-body">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

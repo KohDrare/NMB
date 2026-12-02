@@ -1951,7 +1951,7 @@ html:not(.glass) .qh-c.ok { box-shadow: 0 0 6px color-mix(in srgb, var(--qc) 60%
 html:not(.glass) .qh-today { border-radius: 0; }
 html:not(.glass) .qh-bar span { border-radius: 0; box-shadow: 0 0 8px color-mix(in srgb, var(--qc) 50%, transparent); }
 .qh-grid { max-width: calc(var(--wk) * 30px); }
-html.vice .qh-ic.q-blip { width: 34px; height: 34px; }
+html.vice .qh-ic.q-blip, html.vice .qh-ic { width: 34px !important; height: 34px !important; }
 
 /* Importance d'un calendrier importé */
 .imp-cal { flex-wrap: wrap; }
