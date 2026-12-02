@@ -1172,7 +1172,7 @@ button.ap-pill { padding: 0 16px; cursor: pointer; font: inherit; font-size: 17p
 .ap-cell.today .ap-n { background: #ff453a; color: #fff; font-weight: 700; }
 .ap-dot { position: absolute; top: 9px; right: 6px; width: 5px; height: 5px; border-radius: 50%; }
 .ap-dot.perfect { background: var(--good); } .ap-dot.held, .ap-dot.partial { background: var(--accent); } .ap-dot.missed { background: var(--bad); }
-.ap-chip { display: block; overflow: hidden; white-space: nowrap; text-overflow: clip; font-size: 10.5px; font-weight: 600; line-height: 1.5; padding: 0 4px; border-radius: 5px; color: color-mix(in srgb, var(--ic) 75%, #fff); background: color-mix(in srgb, var(--ic) 22%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); mask-image: linear-gradient(90deg, #000 80%, transparent); }
+.ap-chip { display: block; overflow: hidden; font-size: 10.5px; font-weight: 600; line-height: 1.5; padding: 0 4px; border-radius: 5px; color: color-mix(in srgb, var(--ic) 75%, #fff); background: color-mix(in srgb, var(--ic) 22%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); mask-image: linear-gradient(90deg, #000 80%, transparent); }
 .ap-more { font-size: 10px; color: var(--muted); text-align: center; }
 .ap-empty { color: var(--muted); text-align: center; padding: 40px 0; font-size: 15px; }
 .ap-slot-h { font-size: 13px; font-weight: 600; color: var(--muted); margin: 4px 4px 8px; text-transform: none; letter-spacing: 0; }
@@ -1182,14 +1182,20 @@ html.glass .ap-pill { background: var(--fill); border-color: transparent; box-sh
 html.glass .ap-wd, html.glass .ap-cell { border-color: var(--sep); }
 html.glass .ap-title { font-family: var(--body); }
 
-/* zoom du mois : plus on écarte les doigts, plus les jours s'allongent et se détaillent */
-.ap-grid { touch-action: pan-y; }
-.ap-chip em { font-style: normal; opacity: .75; margin-right: 3px; font-variant-numeric: tabular-nums; }
-.ap-chip.k-quest { color: #fff; background: color-mix(in srgb, var(--ic) 38%, transparent); }
-.ap-chip.k-quest.ok { opacity: .55; text-decoration: line-through; }
-.ap-grid.z-time .ap-chip { font-size: 10px; }
-.ap-grid.z-full .ap-chip { white-space: normal; word-break: break-word; line-height: 1.25; padding: 3px 4px; min-height: calc(var(--cz, 1) * 18px); -webkit-mask-image: none; mask-image: none; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-.ap-grid.z-full .ap-chip em { display: block; margin: 0; }
+/* zoom du mois : tout est piloté par --z (0 → 1), en continu, sans saut */
+.ap-grid { --z: 0; touch-action: pan-y; }
+.ap-cell { min-height: calc(92px + var(--z) * 190px); transition: none; overflow: hidden; }
+.ap-grid:not(.pinching) .ap-cell { transition: min-height .25s cubic-bezier(.2,.8,.2,1); }
+.ap-qdots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 0 2px; min-height: 5px; }
+.ap-qdots i { width: 5px; height: 5px; border-radius: 50%; border: 1px solid var(--ic); opacity: .9; }
+.ap-qdots i.ok { background: var(--ic); }
+.ap-qdots i.miss { opacity: .35; }
+.ap-chips { display: flex; flex-direction: column; gap: 2px; min-height: 0; flex: 1; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 10px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 10px), transparent); }
+.ap-chip { flex: none; display: flex; flex-direction: column; text-align: left; white-space: normal; overflow: hidden; word-break: break-word;
+  line-height: 15px; padding: 1px 4px; max-height: calc(17px + var(--z) * (var(--cl, 1) * 15px + 20px));
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 5px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 5px), transparent); }
+.ap-chip > span, .ap-chip > em { flex: none; color: inherit; }
+.ap-chip em { display: block; font-style: normal; font-size: 9.5px; line-height: 14px; opacity: .8; font-variant-numeric: tabular-nums; }
 .cv-item { align-items: center; }
 .cv-item.k-event, .cv-item.k-imp { background: linear-gradient(180deg, color-mix(in srgb, var(--ic) 16%, var(--panel)), var(--panel)); }
 

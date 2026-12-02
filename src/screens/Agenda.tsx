@@ -53,24 +53,48 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
   const [msg, setMsg] = useState('');
   const [view, setView] = useState<'jour' | 'mois'>('mois');
   const [addOpen, setAddOpen] = useState(false);
-  /* zoom du mois au pincement (0 = compact, 1 = détaillé) */
-  const [zoom, setZoom] = useState(() => { try { return Math.max(0, Math.min(1, Number(localStorage.getItem('nmb.calZoom')) || 0)); } catch { return 0; } });
-  useEffect(() => { try { localStorage.setItem('nmb.calZoom', String(zoom)); } catch { /* */ } }, [zoom]);
+  /* Zoom du mois au pincement (0 = compact, 1 = détaillé).
+     Pour que ce soit fluide, on ne re-dessine pas React pendant le geste :
+     on change seulement une variable CSS (--z) à chaque image, et le point
+     sous les doigts reste à sa place. */
+  const zoomRef = useRef((() => { try { return Math.max(0, Math.min(1, Number(localStorage.getItem('nmb.calZoom')) || 0)); } catch { return 0; } })());
   const gridRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = gridRef.current; if (!el) return;
-    let d0 = 0, z0 = 0;
+    el.style.setProperty('--z', String(zoomRef.current));
+    let d0 = 0, z0 = 0, raf = 0, target = zoomRef.current, midY = 0, anchor = 0;
+    const apply = () => {
+      raf = 0;
+      el.style.setProperty('--z', target.toFixed(4));
+      zoomRef.current = target;
+      const r = el.getBoundingClientRect();                 // garde le point pincé sous les doigts
+      const off = r.top + anchor * r.height - midY;
+      if (Math.abs(off) > .5) window.scrollBy(0, off);
+    };
+    const setZ = (z: number, y: number) => {
+      const r = el.getBoundingClientRect();
+      midY = y; anchor = Math.max(0, Math.min(1, (y - r.top) / r.height));
+      target = Math.max(0, Math.min(1, z));
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    const save = () => { try { localStorage.setItem('nmb.calZoom', String(zoomRef.current)); } catch { /* */ } };
     const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-    const ts = (e: TouchEvent) => { if (e.touches.length === 2) { d0 = dist(e.touches); z0 = zoomRef.current; e.preventDefault(); } };
-    const tm = (e: TouchEvent) => { if (e.touches.length === 2 && d0) { e.preventDefault(); setZoom(Math.max(0, Math.min(1, z0 + (dist(e.touches) / d0 - 1) * .9))); } };
-    const te = (e: TouchEvent) => { if (e.touches.length < 2) d0 = 0; };
+    const ts = (e: TouchEvent) => { if (e.touches.length === 2) { d0 = dist(e.touches); z0 = zoomRef.current; el.classList.add('pinching'); e.preventDefault(); } };
+    const tm = (e: TouchEvent) => {
+      if (e.touches.length === 2 && d0) {
+        e.preventDefault();
+        const k = dist(e.touches) / d0;
+        setZ(z0 + Math.log2(k) * .85, (e.touches[0].clientY + e.touches[1].clientY) / 2);
+      }
+    };
+    const te = (e: TouchEvent) => { if (e.touches.length < 2 && d0) { d0 = 0; el.classList.remove('pinching'); save(); } };
     const gs = (e: Event) => e.preventDefault();              // Safari : pas de zoom de la page
-    const wh = (e: WheelEvent) => { if (e.ctrlKey) { e.preventDefault(); setZoom(z => Math.max(0, Math.min(1, z - e.deltaY * .01))); } }; // pincement au trackpad
-    el.addEventListener('touchstart', ts, { passive: false }); el.addEventListener('touchmove', tm, { passive: false }); el.addEventListener('touchend', te);
+    let wt = 0;
+    const wh = (e: WheelEvent) => { if (e.ctrlKey) { e.preventDefault(); setZ(target - e.deltaY * .008, e.clientY); clearTimeout(wt); wt = window.setTimeout(save, 300); } }; // trackpad
+    el.addEventListener('touchstart', ts, { passive: false }); el.addEventListener('touchmove', tm, { passive: false }); el.addEventListener('touchend', te); el.addEventListener('touchcancel', te);
     el.addEventListener('gesturestart', gs); el.addEventListener('gesturechange', gs); el.addEventListener('wheel', wh, { passive: false });
-    return () => { el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); el.removeEventListener('gesturestart', gs); el.removeEventListener('gesturechange', gs); el.removeEventListener('wheel', wh); };
+    return () => { cancelAnimationFrame(raf); el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); el.removeEventListener('touchcancel', te); el.removeEventListener('gesturestart', gs); el.removeEventListener('gesturechange', gs); el.removeEventListener('wheel', wh); };
   }, [view, part]); // eslint-disable-line react-hooks/exhaustive-deps
-  const zoomRef = useRef(zoom); zoomRef.current = zoom;
   const [impOpen, setImpOpen] = useState(false);
 
   const arcEnd = addDays(state.arc.start, state.arc.length - 1);
@@ -181,20 +205,22 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
       {view === 'mois' && <>
         <h1 className="ap-title">{MONTHS[month.m]}{month.y !== fromKey(c.today).getFullYear() ? ` ${month.y}` : ''}</h1>
         <div className="ap-wd">{WD.map((w, i) => <span key={i}>{w}</span>)}</div>
-        <div className={`ap-grid ${zoom > .35 ? 'z-time' : ''} ${zoom > .65 ? 'z-full' : ''}`} ref={gridRef} style={{ ['--ch' as string]: `${Math.round(92 + zoom * 170)}px` }}>
+        <div className="ap-grid" ref={gridRef} style={{ ['--z' as string]: String(zoomRef.current) }}>
           {cells.map((d, i) => {
             if (!d) return <span key={i} className="ap-cell empty" />;
             const all = itemsOn(d);
-            const its = zoom > .5 ? all : all.filter(x => x.kind !== 'quest');
-            const maxN = 2 + Math.floor(zoom * 7);
+            const its = all.filter(x => x.kind !== 'quest');
+            const qs = all.filter(x => x.kind === 'quest');
             const st = dayState(d);
             const wk = weekday(d) === 0 || weekday(d) === 6;
             return (
               <button key={i} className={`ap-cell ${wk ? 'we' : ''} ${d === c.today ? 'today' : ''} ${d === sel ? 'sel' : ''}`} onClick={() => { setSel(d); setView('jour'); scrollTo(0, 0); }}>
                 <span className="ap-n">{fromKey(d).getDate()}</span>
                 {st && <i className={`ap-dot ${st}`} />}
-                {its.slice(0, maxN).map(x => <span key={x.key} className={`ap-chip k-${x.kind} ${x.state || ''}`} style={{ ['--ic' as string]: x.color, ['--cz' as string]: zoom > .65 && x.min ? `${Math.max(1, Math.min(3, Math.round(x.min / 45)))}` : '1' }}>{zoom > .35 && x.time ? <em>{x.time}</em> : null}{x.title}</span>)}
-                {its.length > maxN && <span className="ap-more">+{its.length - maxN}</span>}
+                {qs.length > 0 && <span className="ap-qdots">{qs.map(x => <i key={x.key} className={x.state} style={{ ['--ic' as string]: x.color }} />)}</span>}
+                <span className="ap-chips">
+                  {its.map(x => <span key={x.key} className={`ap-chip k-${x.kind}`} style={{ ['--ic' as string]: x.color, ['--cl' as string]: String(Math.max(1, Math.min(4, Math.round((x.min || 60) / 45)))) }}><span>{x.title}</span>{x.time && <em>{x.time}</em>}</span>)}
+                </span>
               </button>
             );
           })}
