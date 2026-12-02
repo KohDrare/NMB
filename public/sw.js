@@ -1,6 +1,6 @@
 /* NMB : la page et version.json viennent toujours du réseau (jamais d'un vieux cache) ;
    le reste aussi, avec le cache seulement en secours hors ligne. */
-const CACHE = 'nmb-v4';
+const CACHE = 'nmb-v5';
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {

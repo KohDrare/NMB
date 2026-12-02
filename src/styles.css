@@ -1138,8 +1138,3 @@ html:not(.glass) .tabbar button { font-size: 8.5px; letter-spacing: -.02em; }
 html.glass .tabbar button { font-size: 9px; letter-spacing: -.02em; padding-left: 0; padding-right: 0; }
 html.glass .tabbar button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .as-attrs { margin-top: 18px; }
-.rise-title { display: inline-flex; align-items: center; gap: 10px; }
-.rise-title img { width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,.4)); }
-.tb-logo { width: 26px; height: 26px; object-fit: contain; display: block; opacity: .85; filter: saturate(.85); }
-.tabbar button.on .tb-logo { opacity: 1; filter: drop-shadow(0 0 6px var(--glow)); }
-html:not(.glass) .tb-ic .tb-logo { width: 20px; height: 20px; }

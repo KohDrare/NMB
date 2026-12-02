@@ -4,7 +4,6 @@ import type { Computed } from '../lib/game';
 import { MASTERS, citationOfDate, randomParole } from '../lib/code';
 import { buzz } from '../lib/store';
 import { PageHead } from '../components/PageHead';
-import riseLogo from '../rise-logo.png';
 import { Code, type RisePart } from './Code';
 import { GreatGoals, ModeEmploi, Revision, WhyChainTool } from '../components/Compass';
 import { Addiction, HabitMap } from '../components/Understand';
@@ -71,7 +70,7 @@ export function RiseHub({ state, c, update }: { state: State; c: Computed; updat
 
   return (
     <div className="screen rise-home">
-      <PageHead title={<span className="rise-title"><img src={riseLogo} alt="" />Rise</span>} sub="Ton manuel mental : quoi faire quand ça coince, et pourquoi tu fais tout ça." />
+      <PageHead title="Rise" sub="Ton manuel mental : quoi faire quand ça coince, et pourquoi tu fais tout ça." />
 
       {/* Le plus important en premier, en grand */}
       <button className="rhero" onClick={() => open('aide')}>
