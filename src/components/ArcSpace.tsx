@@ -188,7 +188,6 @@ export function ArcSpace({ state, c, update }: { state: State; c: Computed; upda
       </div>
 
       <Bubbles bubbles={view} onTap={id => { setConfirmDel(false); setOpen(id); }} />
-      <p className="as-hint">Chaque bulle grossit avec les quêtes que tu tiens dans son attribut. Touche-la pour te rappeler pourquoi.</p>
 
       {/* ---- progression ---- */}
       <div className="as-prog">
