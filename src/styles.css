@@ -2013,3 +2013,10 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 /* discret / important */
 .ap-chip.w-discret { opacity: .45; }
 .ap-grid.zs-3 .ap-chip.w-discret { min-height: 22px !important; }
+/* zoom fluide : la hauteur suit les doigts (--ch), le contenu change à mi-chemin en fondu */
+.ap-grid.zs .ap-cell { min-height: var(--ch, 74px) !important; transition: none !important; }
+.ap-grid.zs .ap-chip { transition: none !important; }
+.ap-grid.zs .ap-chips { animation: zs-fade .18s ease-out; }
+.ap-grid.zs.zs-0 .ap-chips, .ap-grid.zs.zs-1 .ap-chips, .ap-grid.zs.zs-2 .ap-chips, .ap-grid.zs.zs-3 .ap-chips { animation-name: zs-fade; }
+@keyframes zs-fade { from { opacity: .35; } }
+.ap-grid.zs .ap-cell { contain: layout paint; will-change: min-height; }

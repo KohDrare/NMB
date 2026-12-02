@@ -84,37 +84,47 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
   const gridRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = gridRef.current; if (!el) return;
-    const paint = (z: number) => { for (let i = 0; i < 4; i++) el.classList.toggle('zs-' + i, i === z); };
-    paint(zoomRef.current);
-    let d0 = 0, raf = 0;
-    const setStage = (z: number, y: number) => {
-      z = Math.max(0, Math.min(3, z)); if (z === zoomRef.current) return;
-      const r = el.getBoundingClientRect(); const anchor = Math.max(0, Math.min(1, (y - r.top) / r.height));
-      zoomRef.current = z; paint(z); buzz(8);
-      try { localStorage.setItem('nmb.calStage', String(z)); } catch { /* */ }
-      // garde le point pincé sous les doigts pendant que la grille change de taille
-      const t0 = performance.now();
-      const follow = () => { const rr = el.getBoundingClientRect(); const off = rr.top + anchor * rr.height - y; if (Math.abs(off) > .5) window.scrollBy(0, off); if (performance.now() - t0 < 380) raf = requestAnimationFrame(follow); };
-      cancelAnimationFrame(raf); raf = requestAnimationFrame(follow);
+    /* hauteur d'une ligne à chaque palier ; entre deux paliers on interpole, pour suivre les doigts */
+    const H = [74, 100, 124, 176];
+    const hAt = (z: number) => { const i = Math.min(2, Math.floor(z)), f = z - i; return H[i] + (H[i + 1] - H[i]) * f; };
+    let z = zoomRef.current, shown = -1, raf = 0, snapRaf = 0, d0 = 0, z0 = 0, midY = 0, anchor = 0;
+    const render = () => {
+      raf = 0;
+      el.style.setProperty('--ch', hAt(z).toFixed(1) + 'px');
+      const st = Math.round(z);
+      if (st !== shown) { for (let i = 0; i < 4; i++) el.classList.toggle('zs-' + i, i === st); if (shown >= 0) buzz(6); shown = st; }
+      const r = el.getBoundingClientRect(); const off = r.top + anchor * r.height - midY;     // le point pincé reste sous les doigts
+      if (Math.abs(off) > .5) window.scrollBy(0, off);
     };
+    const setZ = (v: number, y: number) => {
+      if (y !== midY || !raf) { const r = el.getBoundingClientRect(); midY = y; anchor = Math.max(0, Math.min(1, (y - r.top) / r.height)); }
+      z = Math.max(0, Math.min(3, v)); if (!raf) raf = requestAnimationFrame(render);
+    };
+    const snap = () => {      // relâché : glisse en douceur jusqu'au palier le plus proche
+      const to = Math.round(z), from = z, t0 = performance.now();
+      cancelAnimationFrame(snapRaf);
+      const step = () => { const p = Math.min(1, (performance.now() - t0) / 220), e = 1 - Math.pow(1 - p, 3); z = from + (to - from) * e; render(); if (p < 1) snapRaf = requestAnimationFrame(step); };
+      snapRaf = requestAnimationFrame(step);
+      zoomRef.current = to; try { localStorage.setItem('nmb.calStage', String(to)); } catch { /* */ }
+    };
+    midY = innerHeight / 2; anchor = 0; render();
     const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-    const mid = (t: TouchList) => (t[0].clientY + t[1].clientY) / 2;
-    const ts = (e: TouchEvent) => { if (e.touches.length === 2) { d0 = dist(e.touches); e.preventDefault(); } };
+    const ts = (e: TouchEvent) => { if (e.touches.length === 2) { cancelAnimationFrame(snapRaf); d0 = dist(e.touches); z0 = z; const r = el.getBoundingClientRect(); midY = (e.touches[0].clientY + e.touches[1].clientY) / 2; anchor = Math.max(0, Math.min(1, (midY - r.top) / r.height)); el.classList.add('pinching'); e.preventDefault(); } };
     const tm = (e: TouchEvent) => {
       if (e.touches.length === 2 && d0) {
         e.preventDefault();
-        const k = dist(e.touches) / d0;
-        if (k > 1.32) { setStage(zoomRef.current + 1, mid(e.touches)); d0 = dist(e.touches); }
-        else if (k < .76) { setStage(zoomRef.current - 1, mid(e.touches)); d0 = dist(e.touches); }
+        z = Math.max(0, Math.min(3, z0 + Math.log2(dist(e.touches) / d0) * 1.7));
+        midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        if (!raf) raf = requestAnimationFrame(render);
       }
     };
-    const te = (e: TouchEvent) => { if (e.touches.length < 2) d0 = 0; };
+    const te = (e: TouchEvent) => { if (e.touches.length < 2 && d0) { d0 = 0; el.classList.remove('pinching'); snap(); } };
     const gs = (e: Event) => e.preventDefault();              // Safari : pas de zoom de la page
-    let acc = 0;
-    const wh = (e: WheelEvent) => { if (e.ctrlKey) { e.preventDefault(); acc -= e.deltaY; if (Math.abs(acc) > 60) { setStage(zoomRef.current + Math.sign(acc), e.clientY); acc = 0; } } }; // trackpad
+    let wt = 0;
+    const wh = (e: WheelEvent) => { if (e.ctrlKey) { e.preventDefault(); cancelAnimationFrame(snapRaf); setZ(z - e.deltaY * .012, e.clientY); clearTimeout(wt); wt = window.setTimeout(snap, 160); } }; // trackpad
     el.addEventListener('touchstart', ts, { passive: false }); el.addEventListener('touchmove', tm, { passive: false }); el.addEventListener('touchend', te); el.addEventListener('touchcancel', te);
     el.addEventListener('gesturestart', gs); el.addEventListener('gesturechange', gs); el.addEventListener('wheel', wh, { passive: false });
-    return () => { cancelAnimationFrame(raf); el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); el.removeEventListener('touchcancel', te); el.removeEventListener('gesturestart', gs); el.removeEventListener('gesturechange', gs); el.removeEventListener('wheel', wh); };
+    return () => { cancelAnimationFrame(raf); cancelAnimationFrame(snapRaf); clearTimeout(wt); el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); el.removeEventListener('touchcancel', te); el.removeEventListener('gesturestart', gs); el.removeEventListener('gesturechange', gs); el.removeEventListener('wheel', wh); };
   }, [view, part, monthOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   const [impOpen, setImpOpen] = useState(false);
 
