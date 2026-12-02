@@ -40,7 +40,7 @@ function injectLens() {
 let installed = false, chromium = false, lensReady = false;
 
 /** Installe les effets (une seule fois). Ils ne font quelque chose que quand le style Liquid Glass est actif. */
-/* Barre d'onglets : s'ouvre au toucher, se rétracte 1 s après le dernier toucher
+/* Barre d'onglets : s'ouvre au toucher, se rétracte 2,5 s après le dernier toucher
    (jamais pendant qu'on fait glisser le doigt dessus, ni quand une fenêtre est ouverte). */
 let idle = 0;
 function scheduleCollapse() {
@@ -49,7 +49,7 @@ function scheduleCollapse() {
     const root = document.documentElement;
     if (root.classList.contains('tb-scrub') || document.querySelector('.modal-back')) return scheduleCollapse();
     root.classList.add('tb-min');
-  }, 1000);
+  }, 2500);
 }
 export function tabbarExpand() { document.documentElement.classList.remove('tb-min'); scheduleCollapse(); }
 
