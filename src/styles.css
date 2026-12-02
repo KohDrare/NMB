@@ -1365,3 +1365,10 @@ html.light .as {
   --lg-bg: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04) 60%, rgba(255,255,255,.07));
 }
 html.light .as .panel, html.light .as .btn.ghost { color: var(--text); }
+
+/* zoom fort : les événements et les quêtes remplissent toute la hauteur du jour,
+   en proportion de leur durée (plus c'est long, plus c'est grand) */
+.ap-chips { flex: 1 1 auto; min-height: 0; }
+.ap-chip { max-height: none !important; min-height: 17px !important; flex: max(0, calc(var(--z) * var(--cl, 1))) 1 17px; }
+.ap-qchips { flex: max(0, calc((var(--z) - .6) * 8)) 1 0px; max-height: none !important; min-height: 0; }
+.ap-qchip { flex: 1 1 15px; min-height: 0; overflow: hidden; }
