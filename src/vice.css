@@ -301,6 +301,6 @@ html.light.vice .vw-btn { background: rgba(43, 11, 60, .9); }
   font-family: 'Oswald', sans-serif; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .45); }
 
 .vw-rail { position: absolute; pointer-events: none; overflow: visible; }
-.vw-rail path { fill: none; stroke: rgba(255, 255, 255, .14); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; }
+.vw-rail path { display: none; }
 .vw-rail line { stroke: rgba(255, 255, 255, .35); stroke-width: 2; stroke-linecap: round; }
 .vw-arc { display: none; }
