@@ -283,7 +283,7 @@ html.light.vice .vw-btn { background: rgba(43, 11, 60, .9); }
 .vw-top { position: absolute; top: calc(18px + var(--safe-t, 0px)); left: 0; right: 0; display: flex; justify-content: center; }
 .vw-top b { padding: 5px 16px; background: #fff; color: #1c0828; border-radius: 2px; transform: skewX(-8deg);
   font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 17px; letter-spacing: .06em; text-transform: uppercase; }
-.vw-tile { position: absolute; width: 74px; height: 66px; transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 2px;
+.vw-tile { position: absolute; width: 72px; height: 64px; transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 2px;
   display: flex; flex-direction: column; overflow: hidden; color: #fff; cursor: pointer;
   background: linear-gradient(180deg, rgba(150, 150, 150, .34), rgba(90, 90, 90, .3)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
   animation: vw-pop .28s cubic-bezier(.2, .9, .25, 1.2) both; transition: transform .14s, box-shadow .14s, background .14s; }
@@ -299,3 +299,8 @@ html.light.vice .vw-btn { background: rgba(43, 11, 60, .9); }
 .vw-center small { font-family: 'Oswald', sans-serif; font-weight: 500; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: rgba(255, 255, 255, .62); }
 .vw-hint { position: absolute; left: 0; right: 0; bottom: calc(86px + var(--safe-b, 0px)); text-align: center; margin: 0;
   font-family: 'Oswald', sans-serif; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .45); }
+
+.vw-rail { position: absolute; pointer-events: none; overflow: visible; }
+.vw-rail path { fill: none; stroke: rgba(255, 255, 255, .14); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; }
+.vw-rail line { stroke: rgba(255, 255, 255, .35); stroke-width: 2; stroke-linecap: round; }
+.vw-arc { display: none; }

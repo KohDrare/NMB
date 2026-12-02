@@ -18,9 +18,10 @@ export function PageWheel({ items, current, onGo }: { items: WheelItem[]; curren
   const N = items.length;
 
   /* demi-roue : un arc au-dessus du bouton, de gauche (Day) à droite (Moi) */
-  const center = () => { const b = btn.current?.getBoundingClientRect(); return b ? { x: b.left + b.width / 2, y: b.top + b.height / 2 } : { x: innerWidth / 2, y: innerHeight - 50 }; };
-  const radius = () => ({ rx: Math.min(innerWidth / 2 - 46, 220), ry: Math.min(innerHeight * 0.34, 290) });
-  const angleOf = (i: number) => 168 - i * (156 / Math.max(1, N - 1));   // en degrés, 0 = droite, 90 = haut
+  // centre de la roue : un peu au-dessus du bouton, pour que les deux bouts de l'arc ne touchent pas le bas de l'écran
+  const center = () => { const b = btn.current?.getBoundingClientRect(); return b ? { x: b.left + b.width / 2, y: b.top - 14 } : { x: innerWidth / 2, y: innerHeight - 90 }; };
+  const radius = () => { const r = Math.min(innerWidth / 2 - 44, 190); return { rx: r, ry: r }; };   // vrai demi-cercle
+  const angleOf = (i: number) => 180 - i * (180 / Math.max(1, N - 1));   // en degrés, 0 = droite, 90 = haut
   const setH = (i: number) => { if (i !== hoverRef.current) { hoverRef.current = i; setHover(i); if (i >= 0) buzz(5); } };
 
   /* direction du doigt → case de la roue (0 = en haut, sens horaire) */
@@ -86,8 +87,11 @@ export function PageWheel({ items, current, onGo }: { items: WheelItem[]; curren
               </button>
             );
           })}
-          <div className="vw-arc" style={{ left: c.x, top: c.y, width: R.rx * 2 + 40, height: R.ry * 2 + 40 }} />
-          <div className="vw-center" style={{ top: c.y - R.ry * 0.42 }}>
+          <svg className="vw-rail" style={{ left: c.x - R.rx - 2, top: c.y - R.ry - 2 }} width={R.rx * 2 + 4} height={R.ry + 4}>
+            <path d={`M2 ${R.ry + 2} A${R.rx} ${R.ry} 0 0 1 ${R.rx * 2 + 2} ${R.ry + 2}`} />
+            {hover >= 0 && (() => { const a = angleOf(hover) * Math.PI / 180; return <line x1={R.rx + 2 + Math.cos(a) * R.rx * .72} y1={R.ry + 2 - Math.sin(a) * R.ry * .72} x2={R.rx + 2 + Math.cos(a) * (R.rx - 40)} y2={R.ry + 2 - Math.sin(a) * (R.ry - 40)} />; })()}
+          </svg>
+          <div className="vw-center" style={{ top: c.y - R.ry * 0.5 }}>
             <b>{items[show]?.label}</b>
             <small>{items[show]?.sub}</small>
           </div>
