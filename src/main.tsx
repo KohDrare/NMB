@@ -4,6 +4,8 @@ import App from './App';
 import './styles.css';
 import './glass.css';
 import { startUpdater } from './updater';
+import { initScrollLock } from './scrolllock';
+initScrollLock();
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
 
