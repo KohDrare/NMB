@@ -30,32 +30,65 @@ export async function addTracks(files: FileList | File[]) {
   }
 }
 
-/* ---- Lecteur unique pour toute l'app ---- */
-let audio: HTMLAudioElement | null = null;
-let url = '';
+/* ---- Lecteur unique pour toute l'app ----
+   Deux lecteurs qui se passent le relais : à la fin d'un morceau, le suivant monte
+   pendant que l'autre descend (fondu enchaîné). */
+const FADE = 4;                       // secondes de fondu entre deux morceaux
+let players: HTMLAudioElement[] = [];
+let cur = 0;                          // lecteur actif (0 ou 1)
+let urls: string[] = ['', ''];
 let queue: Track[] = [];
 let idx = 0;
 let wanted = false;
+let fading = 0;                       // minuterie du fondu en cours
+let vol = (() => { try { const v = Number(localStorage.getItem('nmb.musicVol')); return v > 0 && v <= 1 ? v : 0.18; } catch { return 0.18; } })();
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach(f => f());
 export const onMusic = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
-export const nowPlaying = () => (wanted && queue[idx] ? queue[idx].name : '');
-export const isPlaying = () => !!audio && !audio.paused;
 
-function load(i: number) {
+const P = () => {
+  if (!players.length) players = [0, 1].map(() => { const a = new Audio(); a.preload = 'auto'; a.ontimeupdate = tick; a.onended = () => { if (!fading) next(0.2); }; return a; });
+  return players;
+};
+const A = () => P()[cur];
+function setSrc(k: number, i: number) {
+  const a = P()[k];
+  if (urls[k]) URL.revokeObjectURL(urls[k]);
+  urls[k] = URL.createObjectURL(queue[i].blob);
+  a.src = urls[k];
+}
+function tick() {
+  const a = A();
+  if (!wanted || fading || queue.length < 1 || !a.duration) return;
+  if (a.duration - a.currentTime <= FADE) next(FADE);
+}
+/** Passe au morceau suivant (ou précédent) avec un fondu de `sec` secondes. */
+function next(sec: number, dir = 1) {
   if (!queue.length) return;
-  idx = (i + queue.length) % queue.length;
-  if (url) URL.revokeObjectURL(url);
-  url = URL.createObjectURL(queue[idx].blob);
-  audio ??= Object.assign(new Audio(), { volume: 0.35 });
-  audio.src = url;
-  audio.onended = () => { load(idx + 1); tryPlay(); };
+  clearInterval(fading);
+  const from = A(), k = 1 - cur;
+  idx = (idx + dir + queue.length) % queue.length;
+  setSrc(k, idx);
+  const to = P()[k];
+  to.volume = 0; to.currentTime = 0;
+  cur = k;
+  if (!wanted) { from.pause(); emit(); return; }
+  to.play().catch(() => {});
+  const t0 = performance.now(), dur = Math.max(0.15, sec) * 1000, v0 = from.volume;
+  fading = window.setInterval(() => {
+    const t = Math.min(1, (performance.now() - t0) / dur);
+    to.volume = vol * t; from.volume = v0 * (1 - t);
+    if (t >= 1) { clearInterval(fading); fading = 0; from.pause(); }
+  }, 50);
+  emit();
 }
 function tryPlay() {
-  if (!audio || !wanted) return;
-  audio.play().then(emit).catch(() => {
-    // le navigateur attend un toucher de l'utilisateur : on relance au prochain
-    const go = () => { removeEventListener('pointerdown', go); if (wanted) audio?.play().then(emit).catch(() => {}); };
+  const a = A();
+  if (!wanted || !a.src) return;
+  a.volume = vol;
+  a.play().then(emit).catch(() => {
+    // le navigateur attend un toucher : on relance au prochain
+    const go = () => { if (wanted) A().play().then(emit).catch(() => {}); };
     addEventListener('pointerdown', go, { once: true });
   });
 }
@@ -63,11 +96,31 @@ function tryPlay() {
 /** Lance (ou arrête) la musique. `first` = id du morceau choisi pour commencer. */
 export async function setMusic(on: boolean, first?: string) {
   wanted = on;
-  if (!on) { audio?.pause(); emit(); return; }
+  if (!on) { clearInterval(fading); fading = 0; players.forEach(p => p.pause()); emit(); return; }
+  const old = queue[idx]?.id;
   queue = await listTracks();
-  if (!queue.length) { wanted = false; emit(); return; }
-  const start = Math.max(0, queue.findIndex(t => t.id === first));
-  if (!audio || !queue[idx] || queue[idx].id !== queue[start].id || !audio.src) load(start);
+  if (!queue.length) { emit(); return; }
+  const want = first && queue.some(t => t.id === first) ? first : old;
+  const i = Math.max(0, queue.findIndex(t => t.id === want));
+  if (!A().src || queue[i].id !== old) { idx = i; setSrc(cur, i); }
+  else idx = queue.findIndex(t => t.id === old);
   tryPlay(); emit();
 }
-export function skip() { if (!queue.length) return; load(idx + 1); tryPlay(); emit(); }
+/** Recharge la liste (après un ajout) et lance si la musique est voulue. */
+export async function refreshMusic() { const w = wanted; if (w) await setMusic(true); else { queue = await listTracks(); emit(); } }
+
+export const skip = () => next(1.2, 1);
+export const prev = () => { const a = A(); if (a.currentTime > 4) { a.currentTime = 0; emit(); } else next(1.2, -1); };
+export function seek(t: number) { const a = A(); if (a.duration) { a.currentTime = Math.max(0, Math.min(a.duration - 0.5, t)); emit(); } }
+export function setVolume(v: number) {
+  vol = Math.max(0, Math.min(1, v));
+  if (!fading) A().volume = vol;
+  try { localStorage.setItem('nmb.musicVol', String(vol)); } catch { /* */ }
+  emit();
+}
+export const musicInfo = () => {
+  const a = players.length ? A() : null;
+  return { name: wanted && queue[idx] ? queue[idx].name : '', time: a?.currentTime || 0, dur: a?.duration || 0, playing: !!a && !a.paused && wanted, vol, count: queue.length };
+};
+export const nowPlaying = () => (wanted && queue[idx] ? queue[idx].name : '');
+export const isPlaying = () => musicInfo().playing;

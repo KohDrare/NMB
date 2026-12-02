@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { State } from '../lib/types';
 import { Panel } from './ui';
-import { addTracks, listTracks, nowPlaying, onMusic, removeTrack, skip, type Track } from '../lib/music';
+import { addTracks, listTracks, nowPlaying, onMusic, refreshMusic, removeTrack, skip, type Track } from '../lib/music';
 
 /* Style Vice : choisir sa musique de fond (fichiers du téléphone, gardés sur l'appareil). */
 export function MusicPanel({ state, update }: { state: State; update: (fn: (s: State) => State) => void }) {
@@ -30,7 +30,7 @@ export function MusicPanel({ state, update }: { state: State; update: (fn: (s: S
           ))}
         </div>
       )}
-      <input ref={file} type="file" accept=".mp3,.m4a,.aac,.wav,.ogg,.flac,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/*" multiple hidden onChange={async e => { if (e.target.files?.length) { await addTracks(e.target.files); e.target.value = ''; reload(); } }} />
+      <input ref={file} type="file" accept=".mp3,.m4a,.aac,.wav,.ogg,.flac,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/*" multiple hidden onChange={async e => { if (e.target.files?.length) { await addTracks(e.target.files); e.target.value = ''; await reload(); if (m.on) await refreshMusic(); else set({ on: true }); } }} />
       <div className="row-btns" style={{ marginTop: 10 }}>
         <button className="btn ghost" onClick={() => file.current?.click()}>＋ Ajouter des musiques</button>
         {tracks.length > 0 && <button className="btn primary" onClick={() => set({ on: !m.on })}>{m.on ? 'Couper' : 'Lancer'}</button>}

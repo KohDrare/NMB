@@ -4,6 +4,7 @@ import { useStore, applyTheme, buzz } from './lib/store';
 import { publish } from './lib/social';
 import { PageWheel } from './components/PageWheel';
 import { setMusic } from './lib/music';
+import { MusicButton } from './components/MusicButton';
 import { setUiStyle, tabbarExpand } from './glassfx';
 import { ACHIEVEMENTS, compute, hunterRank, type Achievement } from './lib/game';
 import { Onboarding } from './screens/Onboarding';
@@ -165,7 +166,7 @@ export default function App() {
       <div className="scroll-edge" />
       <div className="nav-compact"><span className="nav-compact-in">{TABS.find(t => t.k === tab)?.label || 'Réglages'}</span></div>
       {ui === 'vice' ? (
-        <><button className={`vw-music ${state.music?.on ? 'on' : ''}`} aria-label="Musique" onClick={() => { update(s => ({ ...s, music: { ...s.music, on: !s.music?.on } })); buzz(8); }}>{state.music?.on ? '♫' : '♪'}</button>
+        <><MusicButton on={!!state.music?.on} toggle={() => update(s => ({ ...s, music: { ...s.music, on: !s.music?.on } }))} />
         <PageWheel current={tab} onGo={k => go(k as Tab)}
           items={TABS.map(t => ({ k: t.k, label: t.label, sub: WHEEL_SUB[t.k], icon: IC[t.k] }))} /></>
       ) : glass ? (
