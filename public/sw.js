@@ -1,6 +1,6 @@
 /* NMB : la page et version.json viennent toujours du réseau (jamais d'un vieux cache) ;
    le reste aussi, avec le cache seulement en secours hors ligne. */
-const CACHE = 'nmb-v6';
+const CACHE = 'nmb-v7';
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
@@ -24,7 +24,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { title: 'NMB', body: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(d.title || 'NMB', {
-    body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag,
+    body: d.body || undefined, tag: d.tag || undefined, renotify: !!d.tag,
     icon: 'icon-192.png', badge: 'icon-192.png', data: { url: d.url || './' },
   }));
 });
