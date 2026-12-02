@@ -3,6 +3,24 @@ import { createPortal } from 'react-dom';
 import { buzz } from '../lib/store';
 import { musicInfo, onMusic, prev, seek, setVolume, skip } from '../lib/music';
 
+/* Vinyle façon coucher de soleil : sillons, étiquette rose-orange, reflet */
+export const Vinyl = ({ size = 34 }: { size?: number }) => (
+  <svg className="vinyl" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+    <defs>
+      <radialGradient id="vnDisc" cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#2a1036" /><stop offset="1" stopColor="#0c0310" /></radialGradient>
+      <linearGradient id="vnLabel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff6fb5" /><stop offset=".6" stopColor="#ff9a5c" /><stop offset="1" stopColor="#ffc65c" /></linearGradient>
+      <linearGradient id="vnShine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".35" /><stop offset=".45" stopColor="#fff" stopOpacity="0" /></linearGradient>
+    </defs>
+    <circle cx="32" cy="32" r="31" fill="url(#vnDisc)" />
+    {[27, 24, 21, 18].map(r => <circle key={r} cx="32" cy="32" r={r} fill="none" stroke="#ffffff" strokeOpacity=".09" strokeWidth=".8" />)}
+    <path d="M32 3 A29 29 0 0 1 59 24" fill="none" stroke="#ff6fb5" strokeOpacity=".45" strokeWidth="1.4" strokeLinecap="round" />
+    <circle cx="32" cy="32" r="12" fill="url(#vnLabel)" />
+    <path d="M23 30 h18 M24.5 34 h15" stroke="#1c0828" strokeOpacity=".35" strokeWidth="1.2" />
+    <circle cx="32" cy="32" r="2.2" fill="#0c0310" />
+    <circle cx="32" cy="32" r="31" fill="url(#vnShine)" />
+  </svg>
+);
+
 const mmss = (t: number) => !isFinite(t) || t <= 0 ? '0:00' : `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 /* Bouton ♪ (style Vice) : un toucher coupe / relance, un appui long ouvre le mini lecteur. */
@@ -27,13 +45,13 @@ export function MusicButton({ on, toggle }: { on: boolean; toggle: () => void })
     <>
       <button className={`vw-music ${on ? 'on' : ''}`} aria-label="Musique (appui long : lecteur)"
         onPointerDown={down} onPointerUp={up} onPointerLeave={() => clearTimeout(timer.current)} onContextMenu={e => e.preventDefault()}>
-        {on ? '♫' : '♪'}
+        <Vinyl />
       </button>
       {open && createPortal(
         <div className="mm-back" onClick={() => setOpen(false)}>
           <div className="mm" onClick={e => e.stopPropagation()}>
             <div className="mm-top">
-              <span className={`mm-disc ${info.playing ? 'spin' : ''}`}>♫</span>
+              <span className={`mm-disc ${info.playing ? 'spin' : ''}`}><Vinyl size={46} /></span>
               <div className="mm-tx"><small>{info.playing ? 'En lecture' : on ? 'Touche l’écran pour lancer' : 'Musique coupée'}</small><b>{info.name || (info.count ? 'Prêt' : 'Aucun morceau')}</b></div>
               <button className="mm-x" aria-label="Fermer" onClick={() => setOpen(false)}>✕</button>
             </div>
