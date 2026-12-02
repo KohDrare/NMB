@@ -64,7 +64,7 @@ export interface CodeEntry {
 }
 
 export interface CalEvent {
-  id: string; title: string; date: string; time?: string;
+  id: string; title: string; date: string; time?: string; dur?: number;   // durée en minutes
   repeat: 'none' | 'daily' | 'weekly';
   note?: string;
 }

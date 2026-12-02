@@ -1165,7 +1165,7 @@ button.ap-pill { padding: 0 16px; cursor: pointer; font: inherit; font-size: 17p
 .ap-wd { display: grid; grid-template-columns: repeat(7, 1fr); padding-bottom: 6px; border-bottom: .5px solid var(--line); }
 .ap-wd span { text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); }
 .ap-grid { display: grid; grid-template-columns: repeat(7, 1fr); margin: 0 -4px; }
-.ap-cell { position: relative; min-width: 0; min-height: 92px; display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 8px 2px 6px; border: 0; border-bottom: .5px solid var(--line); background: none; color: var(--text); font: inherit; cursor: pointer; }
+.ap-cell { position: relative; min-width: 0; min-height: var(--ch, 92px); transition: min-height .12s; display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 8px 2px 6px; border: 0; border-bottom: .5px solid var(--line); background: none; color: var(--text); font: inherit; cursor: pointer; }
 .ap-cell.empty { cursor: default; }
 .ap-n { align-self: center; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .ap-cell.we .ap-n { color: var(--muted); }
@@ -1181,3 +1181,14 @@ button.ap-pill { padding: 0 16px; cursor: pointer; font: inherit; font-size: 17p
 html.glass .ap-pill { background: var(--fill); border-color: transparent; box-shadow: inset 1px 1px 0 -.5px rgba(255,255,255,.4); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 html.glass .ap-wd, html.glass .ap-cell { border-color: var(--sep); }
 html.glass .ap-title { font-family: var(--body); }
+
+/* zoom du mois : plus on écarte les doigts, plus les jours s'allongent et se détaillent */
+.ap-grid { touch-action: pan-y; }
+.ap-chip em { font-style: normal; opacity: .75; margin-right: 3px; font-variant-numeric: tabular-nums; }
+.ap-chip.k-quest { color: #fff; background: color-mix(in srgb, var(--ic) 38%, transparent); }
+.ap-chip.k-quest.ok { opacity: .55; text-decoration: line-through; }
+.ap-grid.z-time .ap-chip { font-size: 10px; }
+.ap-grid.z-full .ap-chip { white-space: normal; word-break: break-word; line-height: 1.25; padding: 3px 4px; min-height: calc(var(--cz, 1) * 18px); -webkit-mask-image: none; mask-image: none; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.ap-grid.z-full .ap-chip em { display: block; margin: 0; }
+.cv-item { align-items: center; }
+.cv-item.k-event, .cv-item.k-imp { background: linear-gradient(180deg, color-mix(in srgb, var(--ic) 16%, var(--panel)), var(--panel)); }

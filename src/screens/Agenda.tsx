@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { CalEvent, Objective, Quest, State, StatKey } from '../lib/types';
 import { QuestDetail } from '../components/QuestDetail';
 import type { Computed } from '../lib/game';
@@ -27,6 +27,10 @@ const SLOTS: { k: SlotK; label: string; icon: string; time?: string }[] = [
 ];
 const slotOfTime = (t?: string): SlotK => !t ? 'any' : t < '12:00' ? 'matin' : t < '18:00' ? 'aprem' : 'soir';
 const slotOfQuest = (q: Quest): SlotK => q.slot === 'matin' ? 'matin' : q.slot === 'journee' ? 'aprem' : q.slot === 'soir' ? 'soir' : 'any';
+const toMin = (t?: string) => { if (!t) return 0; const [h, m] = t.split(':').map(Number); return h * 60 + (m || 0); };
+const spanMin = (a?: string, b?: string) => { const d = toMin(b) - toMin(a); return d > 0 ? d : 60; };
+/** Hauteur d'un bloc de la vue Jour : plus c'est long, plus c'est grand. */
+const blockH = (min?: number) => !min ? undefined : Math.round(Math.max(64, Math.min(260, 40 + min * 1.4)));
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const WD_LETTER = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
 
@@ -49,6 +53,24 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
   const [msg, setMsg] = useState('');
   const [view, setView] = useState<'jour' | 'mois'>('mois');
   const [addOpen, setAddOpen] = useState(false);
+  /* zoom du mois au pincement (0 = compact, 1 = détaillé) */
+  const [zoom, setZoom] = useState(() => { try { return Math.max(0, Math.min(1, Number(localStorage.getItem('nmb.calZoom')) || 0)); } catch { return 0; } });
+  useEffect(() => { try { localStorage.setItem('nmb.calZoom', String(zoom)); } catch { /* */ } }, [zoom]);
+  const gridRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = gridRef.current; if (!el) return;
+    let d0 = 0, z0 = 0;
+    const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const ts = (e: TouchEvent) => { if (e.touches.length === 2) { d0 = dist(e.touches); z0 = zoomRef.current; e.preventDefault(); } };
+    const tm = (e: TouchEvent) => { if (e.touches.length === 2 && d0) { e.preventDefault(); setZoom(Math.max(0, Math.min(1, z0 + (dist(e.touches) / d0 - 1) * .9))); } };
+    const te = (e: TouchEvent) => { if (e.touches.length < 2) d0 = 0; };
+    const gs = (e: Event) => e.preventDefault();              // Safari : pas de zoom de la page
+    const wh = (e: WheelEvent) => { if (e.ctrlKey) { e.preventDefault(); setZoom(z => Math.max(0, Math.min(1, z - e.deltaY * .01))); } }; // pincement au trackpad
+    el.addEventListener('touchstart', ts, { passive: false }); el.addEventListener('touchmove', tm, { passive: false }); el.addEventListener('touchend', te);
+    el.addEventListener('gesturestart', gs); el.addEventListener('gesturechange', gs); el.addEventListener('wheel', wh, { passive: false });
+    return () => { el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); el.removeEventListener('gesturestart', gs); el.removeEventListener('gesturechange', gs); el.removeEventListener('wheel', wh); };
+  }, [view, part]); // eslint-disable-line react-hooks/exhaustive-deps
+  const zoomRef = useRef(zoom); zoomRef.current = zoom;
   const [impOpen, setImpOpen] = useState(false);
 
   const arcEnd = addDays(state.arc.start, state.arc.length - 1);
@@ -108,20 +130,20 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
   const calsOn = (d: string): (ImportedItem & { color: string; cal: string })[] =>
     (state.calendars || []).flatMap(cal => cal.items.filter(i => i.date === d).map(i => ({ ...i, color: cal.color, cal: cal.name })));
 
-  type Item = { key: string; slot: SlotK; time?: string; icon: string; title: string; sub?: string; state?: 'ok' | 'miss' | 'todo'; color?: string; kind: 'quest' | 'event' | 'imp' | 'obj'; onClick?: () => void };
+  type Item = { key: string; slot: SlotK; time?: string; min?: number; icon: string; title: string; sub?: string; state?: 'ok' | 'miss' | 'todo'; color?: string; kind: 'quest' | 'event' | 'imp' | 'obj'; onClick?: () => void };
   const itemsOn = (d: string): Item[] => {
     const off = diffDays(state.arc.start, d);
     const arc = off >= 0 && d <= arcEnd;
     const out: Item[] = [];
     if (arc) for (const q of questsForDay(state, d)) {
       const ok = isDone(q, state.log[d]?.[q.id]);
-      out.push({ key: 'q' + q.id, kind: 'quest', slot: slotOfQuest(q), icon: q.icon, title: q.name + (q.target ? ` ${q.target} ${q.unit || ''}` : ''),
+      out.push({ key: 'q' + q.id, kind: 'quest', slot: slotOfQuest(q), min: (q.libKey && LIB[q.libKey]?.minutes) || 15, icon: q.icon, title: q.name + (q.target ? ` ${q.target} ${q.unit || ''}` : ''),
         sub: `${STATS[q.stat].short} · +${RANK_XP[q.rank]} XP`, color: STATS[q.stat].color,
         state: ok ? 'ok' : d < c.today ? 'miss' : 'todo', onClick: () => setGuide(q) });
     }
-    for (const e of eventsOn(state, d)) out.push({ key: 'e' + e.id, kind: 'event', slot: slotOfTime(e.time), time: e.time, icon: '🔔', title: e.title,
+    for (const e of eventsOn(state, d)) out.push({ key: 'e' + e.id, kind: 'event', slot: slotOfTime(e.time), time: e.time, min: e.dur || 60, icon: '🔔', title: e.title,
       sub: [e.time, e.repeat === 'daily' ? 'tous les jours' : e.repeat === 'weekly' ? 'chaque semaine' : ''].filter(Boolean).join(' · '), color: 'var(--warn)', onClick: () => setEvEdit(e) });
-    for (const [i, e] of calsOn(d).entries()) out.push({ key: 'c' + i, kind: 'imp', slot: e.allDay ? 'any' : slotOfTime(e.time), time: e.time, icon: '📅', title: e.title,
+    for (const [i, e] of calsOn(d).entries()) out.push({ key: 'c' + i, kind: 'imp', slot: e.allDay ? 'any' : slotOfTime(e.time), time: e.time, min: e.allDay ? 0 : spanMin(e.time, e.end), icon: '📅', title: e.title,
       sub: [e.allDay ? 'toute la journée' : e.time && (e.end ? `${e.time} → ${e.end}` : e.time), e.cal].filter(Boolean).join(' · '), color: e.color });
     for (const o of state.objectives.filter(o => o.date === d)) out.push({ key: 'o' + o.id, kind: 'obj', slot: 'any', icon: '🎯', title: o.title,
       sub: o.done ? 'objectif atteint ✓' : 'échéance de ton objectif', color: 'var(--accent2)', state: o.done ? 'ok' : 'todo', onClick: () => setObEdit(o) });
@@ -159,18 +181,20 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
       {view === 'mois' && <>
         <h1 className="ap-title">{MONTHS[month.m]}{month.y !== fromKey(c.today).getFullYear() ? ` ${month.y}` : ''}</h1>
         <div className="ap-wd">{WD.map((w, i) => <span key={i}>{w}</span>)}</div>
-        <div className="ap-grid">
+        <div className={`ap-grid ${zoom > .35 ? 'z-time' : ''} ${zoom > .65 ? 'z-full' : ''}`} ref={gridRef} style={{ ['--ch' as string]: `${Math.round(92 + zoom * 170)}px` }}>
           {cells.map((d, i) => {
             if (!d) return <span key={i} className="ap-cell empty" />;
-            const its = itemsOn(d).filter(x => x.kind !== 'quest');
+            const all = itemsOn(d);
+            const its = zoom > .5 ? all : all.filter(x => x.kind !== 'quest');
+            const maxN = 2 + Math.floor(zoom * 7);
             const st = dayState(d);
             const wk = weekday(d) === 0 || weekday(d) === 6;
             return (
               <button key={i} className={`ap-cell ${wk ? 'we' : ''} ${d === c.today ? 'today' : ''} ${d === sel ? 'sel' : ''}`} onClick={() => { setSel(d); setView('jour'); scrollTo(0, 0); }}>
                 <span className="ap-n">{fromKey(d).getDate()}</span>
                 {st && <i className={`ap-dot ${st}`} />}
-                {its.slice(0, 2).map(x => <span key={x.key} className="ap-chip" style={{ ['--ic' as string]: x.color }}>{x.title}</span>)}
-                {its.length > 2 && <span className="ap-more">+{its.length - 2}</span>}
+                {its.slice(0, maxN).map(x => <span key={x.key} className={`ap-chip k-${x.kind} ${x.state || ''}`} style={{ ['--ic' as string]: x.color, ['--cz' as string]: zoom > .65 && x.min ? `${Math.max(1, Math.min(3, Math.round(x.min / 45)))}` : '1' }}>{zoom > .35 && x.time ? <em>{x.time}</em> : null}{x.title}</span>)}
+                {its.length > maxN && <span className="ap-more">+{its.length - maxN}</span>}
               </button>
             );
           })}
@@ -195,9 +219,9 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
               <section key={sl.k} className={`cv-slot s-${sl.k}`}>
                 <h3 className="ap-slot-h">{sl.label}</h3>
                 {items.filter(i => i.slot === sl.k).map(it => (
-                  <button key={it.key} className={`cv-item k-${it.kind} ${it.state || ''}`} style={{ ['--ic' as string]: it.color }} onClick={it.onClick} disabled={!it.onClick}>
+                  <button key={it.key} className={`cv-item k-${it.kind} ${it.state || ''}`} style={{ ['--ic' as string]: it.color, minHeight: blockH(it.min) }} onClick={it.onClick} disabled={!it.onClick}>
                     <span className="cv-ic">{it.icon}</span>
-                    <span className="cv-tx"><b>{it.title}</b>{it.kind !== 'quest' && it.time && <small>{it.time}</small>}</span>
+                    <span className="cv-tx"><b>{it.title}</b><small>{[it.time, it.min ? (it.min >= 60 ? `${Math.floor(it.min / 60)} h${it.min % 60 ? ` ${it.min % 60}` : ''}` : `${it.min} min`) : ''].filter(Boolean).join(' · ')}</small></span>
                     {it.kind === 'quest' && <span className={`cv-ck ${it.state}`}>{it.state === 'ok' ? '✓' : it.state === 'miss' ? '✕' : ''}</span>}
                   </button>
                 ))}
@@ -287,6 +311,9 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
           <div className="row2">
             <label className="field mini"><span>Date</span><input type="date" value={evEdit.date} onChange={e => setEvEdit({ ...evEdit, date: e.target.value })} /></label>
             <label className="field mini"><span>Heure</span><input type="time" value={evEdit.time || ''} onChange={e => setEvEdit({ ...evEdit, time: e.target.value || undefined })} /></label>
+          </div>
+          <div className="field" style={{ marginTop: 12 }}><span>Durée</span>
+            <div className="chips">{[15, 30, 60, 90, 120, 180, 240, 480].map(m => <Chip key={m} active={(evEdit.dur || 60) === m} onClick={() => setEvEdit({ ...evEdit, dur: m })}>{m < 60 ? `${m} min` : `${m / 60} h`}</Chip>)}</div>
           </div>
           <div className="field" style={{ marginTop: 12 }}><span>Répétition</span>
             <div className="chips">{([['none', 'Une fois'], ['daily', 'Tous les jours'], ['weekly', 'Chaque semaine']] as const).map(([k, l]) => <Chip key={k} active={evEdit.repeat === k} onClick={() => setEvEdit({ ...evEdit, repeat: k })}>{l}</Chip>)}</div>
