@@ -55,6 +55,11 @@ const STAT_KEY: Record<StatKey, string> = { force: 'seance', vitalite: 'eau', fo
 /* mêmes icônes en version néon coucher de soleil, pour le style Vice */
 const VICE_ICONS = import.meta.glob('../quest-icons-vice/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
+/* icônes en verre (style Apple, fond transparent) pour Liquid Glass et Épure */
+const GLASS_ICONS = import.meta.glob('../quest-icons-glass/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const GLASS_ALIAS: Record<string, string> = { gratitude: 'coeur', marche: 'coeur' };
+const glassIcon = (k: string) => GLASS_ICONS[`../quest-icons-glass/${GLASS_ALIAS[k] || k}.webp`];
+
 const VICE_SET = new Set(Object.values(VICE_ICONS));
 
 /** Icône Vice (tuile de carte du jeu) d'une quête, si elle existe. */
@@ -63,6 +68,7 @@ export function viceBlip(q: Quest): string | undefined { const u = questIcon(q, 
 export function questIcon(q: Quest, vice = false): string | undefined {
   const k = q.libKey && ICONS[`../quest-icons/${q.libKey}.webp`] ? q.libKey : (() => { const g = guess(q); return g === BY_STAT[q.stat] && !q.libKey ? STAT_KEY[q.stat] : BY_SCENE_KEY[g]; })();
   if (UI === 'cahier') { const sk = sketchUrl(k); if (sk) return sk; }
+  if (UI === 'glass' || UI === 'epure') { const gl = glassIcon(k); if (gl) return gl; }
   if (UI === 'epure') { const fl = flatUrl(k, EP[q.stat] || STATS[q.stat]?.color || '#5b5ff0'); if (fl) return fl; }
   return (vice && VICE_ICONS[`../quest-icons-vice/${k}.webp`]) || ICONS[`../quest-icons/${k}.webp`];
 }
