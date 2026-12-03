@@ -193,7 +193,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
       const cals = s.calendars || [];
       const old = cals.find(x => x.url === url);
       const calName = old?.name || (/ichec/i.test(url) ? 'ICHEC' : name.replace(/^HYP - /, '').split('(')[0].trim() || 'Abonnement');
-      const cal = { id: old?.id || uid(), name: calName, importedAt: c.today, color: old?.color || CAL_COLORS[cals.length % CAL_COLORS.length], items, url, syncedAt: Date.now() };
+      const cal = { id: old?.id || uid(), name: calName, importedAt: c.today, color: old?.color || CAL_COLORS[cals.length % CAL_COLORS.length], items, url, syncedAt: Date.now(), ...(old?.weight ? { weight: old.weight } : {}) };
       return { ...s, calendars: old ? cals.map(x => x.id === old.id ? cal : x) : [...cals, cal] };
     });
     if (!quiet) flash(`Abonné : ${items.length} événements. Il se met à jour tout seul.`);
