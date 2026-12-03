@@ -15,6 +15,7 @@ export function guessCat(title: string, cat?: string): CatK {
   if (cat && cat in CATS) return cat as CatK;
   const t = title.toLowerCase();
   if (/exam|examen|partiel|interro|test /.test(t)) return 'exam';
+  if (/r[ée]vision|blocus/.test(t)) return 'perso';
   if (/cours|ichec|néerl|neerl|math|td\b|tp\b|amphi|séminaire|seminaire|classe|école|ecole|fac|uni/.test(t)) return 'cours';
   if (/entra[iî]n|sport|match|basket|foot|muscu|salle|gym|course|run|boxe|natation|yoga/.test(t)) return 'sport';
   if (/chocolaterie|boulot|travail|shift|job|réunion|reunion|meeting|client|snack/.test(t)) return 'travail';

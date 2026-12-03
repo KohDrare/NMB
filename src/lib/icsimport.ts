@@ -2,7 +2,7 @@ import { addDays, toKey, fromKey, weekday } from './dates';
 
 /* Import d'un calendrier exporté depuis Calendrier Apple (fichier .ics) — récurrences simples gérées. */
 
-export interface ImportedItem { date: string; title: string; time?: string; end?: string; allDay?: boolean; loc?: string }
+export interface ImportedItem { date: string; title: string; time?: string; end?: string; allDay?: boolean; loc?: string; note?: string }
 export interface ImportedCal { id: string; name: string; importedAt: string; color: string; items: ImportedItem[]; url?: string; syncedAt?: number; weight?: CalWeight }
 export type CalWeight = 'fort' | 'normal' | 'discret';
 export const WEIGHTS: { k: CalWeight; label: string }[] = [{ k: 'fort', label: '★ Important' }, { k: 'normal', label: 'Normal' }, { k: 'discret', label: 'Discret' }];
@@ -28,7 +28,7 @@ function parseDT(params: string, v: string): { key: string; time?: string; allDa
   return { key: toKey(d), time: `${pad(d.getHours())}:${pad(d.getMinutes())}`, allDay: false, d };
 }
 
-interface Raw { loc?: string; title: string; start?: ReturnType<typeof parseDT>; end?: ReturnType<typeof parseDT>; rrule?: string; exdates: string[] }
+interface Raw { loc?: string; note?: string; title: string; start?: ReturnType<typeof parseDT>; end?: ReturnType<typeof parseDT>; rrule?: string; exdates: string[] }
 
 /** Horaires d'école (Hyperplanning…) : « BAC 1 Jour - PROF - 11UDR12-A / Fondements du droit » → « Fondements du droit ». */
 export function cleanTitle(t: string): string {
@@ -61,6 +61,7 @@ export function parseIcs(text: string, from: string, to: string): { name: string
     else if (prop === 'END' && value === 'VEVENT') { if (cur?.start) raws.push(cur); cur = null; }
     else if (cur) {
       if (prop === 'SUMMARY') cur.title = cleanTitle(unescape(value));
+      else if (prop === 'DESCRIPTION') cur.note = unescape(value).slice(0, 300) || undefined;
       else if (prop === 'LOCATION') cur.loc = unescape(value).split(',')[0].trim() || undefined;
       else if (prop === 'DTSTART') cur.start = parseDT(params, value);
       else if (prop === 'DTEND') cur.end = parseDT(params, value);
@@ -72,7 +73,7 @@ export function parseIcs(text: string, from: string, to: string): { name: string
   const items: ImportedItem[] = [];
   const push = (r: Raw, key: string) => {
     if (key < from || key > to || r.exdates.includes(key)) return;
-    items.push({ date: key, title: r.title || '(sans titre)', time: r.start!.time, end: r.end?.time, allDay: r.start!.allDay, ...(r.loc ? { loc: r.loc } : {}) });
+    items.push({ date: key, title: r.title || '(sans titre)', time: r.start!.time, end: r.end?.time, allDay: r.start!.allDay, ...(r.loc ? { loc: r.loc } : {}), ...(r.note ? { note: r.note } : {}) });
   };
 
   for (const r of raws) {

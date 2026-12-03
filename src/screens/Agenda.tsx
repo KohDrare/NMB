@@ -226,7 +226,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     for (const e of eventsOn(state, d)) out.push({ key: 'e' + e.id, kind: 'event', slot: slotOfTime(e.time), time: e.time, min: e.dur || 60, icon: CATS[guessCat(e.title, e.cat)].icon, title: e.title,
       sub: [e.time, e.repeat === 'daily' ? 'tous les jours' : e.repeat === 'weekly' ? 'chaque semaine' : ''].filter(Boolean).join(', '), color: CATS[guessCat(e.title, e.cat)].color, onClick: () => setEvEdit(e) });
     for (const [i, e] of calsOn(d).entries()) out.push({ key: 'c' + i, kind: 'imp', slot: e.allDay ? 'any' : slotOfTime(e.time), time: e.time, min: e.allDay ? 0 : spanMin(e.time, e.end), icon: CATS[guessCat(e.title + ' ' + e.cal)].icon, title: e.title,
-      sub: [e.allDay ? 'toute la journée' : e.time && (e.end ? `${e.time} → ${e.end}` : e.time), e.loc, e.cal].filter(Boolean).join(', '), color: guessCat(e.title + ' ' + e.cal) === 'perso' ? e.color : CATS[guessCat(e.title + ' ' + e.cal)].color, w: e.w });
+      sub: [e.allDay ? 'toute la journée' : e.time && (e.end ? `${e.time} → ${e.end}` : e.time), e.note, e.loc, e.cal].filter(Boolean).join(', '), color: guessCat(e.title + ' ' + e.cal) === 'perso' ? e.color : CATS[guessCat(e.title + ' ' + e.cal)].color, w: e.w });
     for (const o of state.objectives.filter(o => o.date === d)) out.push({ key: 'o' + o.id, kind: 'obj', slot: 'any', icon: '🎯', title: o.title,
       sub: o.done ? 'objectif atteint ✓' : 'échéance de ton objectif', color: 'var(--accent2)', state: o.done ? 'ok' : 'todo', onClick: () => setObEdit(o) });
     return out.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
@@ -259,7 +259,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     }
     for (const [i, e] of calsOn(d).entries()) {
       const k = guessCat(e.title + ' ' + e.cal), C = CATS[k];
-      out.push({ key: 'c' + i, imp: true, w: e.w, cat: k, title: e.title, time: e.allDay ? undefined : e.time, end: e.end, min: e.allDay ? 0 : spanMin(e.time, e.end), allDay: !!e.allDay || !e.time, color: k === 'perso' ? e.color || C.color : C.color, icon: C.icon, label: e.loc || e.cal });
+      out.push({ key: 'c' + i, imp: true, w: e.w, cat: k, title: e.title, time: e.allDay ? undefined : e.time, end: e.end, min: e.allDay ? 0 : spanMin(e.time, e.end), allDay: !!e.allDay || !e.time, color: k === 'perso' ? e.color || C.color : C.color, icon: C.icon, label: e.note || e.loc || e.cal });
     }
     for (const o of state.objectives.filter(o => o.date === d && !o.done)) out.push({ key: 'o' + o.id, title: o.title, min: 0, allDay: true, color: STATS[o.stat || 'discipline'].color, icon: '🎯', label: 'Objectif', obj: true, onClick: () => setObEdit(o) });
     return out.sort((x, y) => Number(y.allDay) - Number(x.allDay) || (x.time || '').localeCompare(y.time || ''));
