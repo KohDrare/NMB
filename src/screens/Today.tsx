@@ -188,17 +188,26 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
             <b className="ring-big">{res.done}<small>/{res.scheduled}</small></b>
           </Ring>
         </div>
+        {(() => {
+          const ev = (state.calendars || []).flatMap(cal => cal.items.filter(i => i.date === day).map(i => ({ ...i, color: cal.color })))
+            .sort((a, b) => (a.allDay ? '' : a.time || '').localeCompare(b.allDay ? '' : b.time || ''));
+          if (!sys && !ev.length) return null;
+          return (
+            <div className="hero-sub">
+              {sys && <p className={`hero-msg ${sys.tone}`}><span>{sys.icon}</span>{sys.text}</p>}
+              {ev.length > 0 && (
+                <div className="hero-cal" aria-label="Aujourd’hui dans ton calendrier">
+                  {ev.map((e, i) => (
+                    <span key={i} className="hc-ev" style={{ ['--ec' as string]: e.color }}>
+                      <b>{e.allDay ? 'Journée' : e.time}</b>{e.title}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })()}
       </div>
-
-      {(() => {
-        const ev = (state.calendars || []).flatMap(cal => cal.items.filter(i => i.date === day).map(i => ({ ...i, color: cal.color })));
-        return ev.length > 0 ? (
-          <div className="today-cal">
-            <small className="mono">📅 {offset === 0 ? 'AUJOURD’HUI' : prettyDate(day).toUpperCase()} DANS TON CALENDRIER</small>
-            {ev.map((e, i) => <p key={i}><i style={{ background: e.color }} />{e.allDay ? 'Toute la journée' : `${e.time}${e.end ? `–${e.end}` : ''}`}, <b>{e.title}</b></p>)}
-          </div>
-        ) : null;
-      })()}
 
       {ch.unlocked.length > 0 && (
         <Panel label="NOUVELLE QUÊTE DÉBLOQUÉE" className="unlock">
@@ -230,9 +239,6 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
         <Panel className="rest"><p className="center">🌙 Aucune quête prévue. <b>Jour de repos.</b><br /><span className="muted">La récupération fait aussi partie de l’entraînement.</span></p></Panel>
       )}
 
-      {sys && (
-        <div className={`sys-line ${sys.tone}`}><span>{sys.icon}</span><p>{sys.text}</p></div>
-      )}
 
       {live ? (<>
         {focus && (
@@ -243,17 +249,17 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
         )}
         {next.length > 0 && (<>
           <h3 className="day-h">Ensuite</h3>
-          <div className="quests compact">{next.map(q => card(q, 'compact'))}</div>
+          <div className="panel qgroup"><div className="quests compact">{next.map(q => card(q, 'compact'))}</div></div>
         </>)}
         {allDay.length > 0 && <h3 className="day-h">Toute la journée</h3>}
-        {allDay.length > 0 && <div className="quests compact">{allDay.map(q => card(q, 'compact'))}</div>}
+        {allDay.length > 0 && <div className="panel qgroup"><div className="quests compact">{allDay.map(q => card(q, 'compact'))}</div></div>}
         {holdStrip}
         {(doneList.length > 0 || missed.length > 0) && (<>
           <button className="done-fold" onClick={() => setShowDone(v => !v)}>
             <span>{doneList.length > 0 && `✓ ${doneList.length} faite${doneList.length > 1 ? 's' : ''}`}{doneList.length > 0 && missed.length > 0 && '  ·  '}{missed.length > 0 && <em>✗ {missed.length} ratée{missed.length > 1 ? 's' : ''}</em>}</span>
             <span className="chev">{showDone ? '⌃' : '⌄'}</span>
           </button>
-          {showDone && <div className="quests compact">{[...doneList, ...missed].map(q => card(q, 'compact'))}</div>}
+          {showDone && <div className="panel qgroup"><div className="quests compact">{[...doneList, ...missed].map(q => card(q, 'compact'))}</div></div>}
         </>)}
       </>) : (<>
         <div className="quests">{actions.map(q => card(q, 'full'))}</div>
