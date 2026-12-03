@@ -619,7 +619,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
         </div>
         <p className="muted small" style={{ margin: '6px 0 0' }}>Horaire d’école, planning de boulot, calendrier Google ou iCloud partagé : colle son lien, il se met à jour tout seul.</p>
         <button className="btn ghost" style={{ width: '100%', marginTop: 10 }} onClick={() => fileRef.current?.click()}> Importer un fichier (.ics)</button>
-        <input ref={fileRef} type="file" accept=".ics,text/calendar" hidden onChange={e => { const f = e.target.files?.[0]; if (f) importFile(f); e.target.value = ''; }} />
+        <input ref={fileRef} type="file" hidden onChange={e => { const f = e.target.files?.[0]; if (f) importFile(f); e.target.value = ''; }} />
         {msg && <p className="mono" style={{ marginTop: 10, color: 'var(--accent)' }}>{msg}</p>}
         <button className="link-btn" onClick={() => setShowHelp(!showHelp)}>{showHelp ? '▾' : '▸'} Comment exporter mon calendrier depuis Apple ?</button>
         {showHelp && (
