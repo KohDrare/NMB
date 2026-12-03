@@ -13,6 +13,7 @@ import { questFromLib } from '../lib/program';
 import { buzz, uid } from '../lib/store';
 import { dayMinute } from '../lib/game';
 import { isAllDay, isMissed, nowMinute, questKind } from '../lib/focus';
+import { blockOn, courseOf, fmtH, parseStudyHtml } from '../lib/study';
 import { CATS, CAT_KEYS, fmtDur, guessCat, impCat, type CatK } from '../lib/agenda';
 import { questIcon, viceBlip } from '../components/QuestArt';
 import { Chip, Modal, Panel, RankBadge, Portal } from '../components/ui';
@@ -129,6 +130,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     return () => { removeEventListener('resize', onRs); cancelAnimationFrame(raf); cancelAnimationFrame(snapRaf); clearTimeout(wt); el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); el.removeEventListener('touchcancel', te); el.removeEventListener('gesturestart', gs); el.removeEventListener('gesturechange', gs); el.removeEventListener('wheel', wh); };
   }, [view, part, monthOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   const [impOpen, setImpOpen] = useState(false);
+  const [courseInfo, setCourseInfo] = useState<string | null>(null);
 
   const arcEnd = addDays(state.arc.start, state.arc.length - 1);
   const starts = phaseStarts(state.arc.length);
@@ -172,6 +174,12 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
   const importFile = async (f: File) => {
     try {
       const text = await f.text();
+      const st = parseStudyHtml(text, f.name);
+      if (st) {
+        update(s => ({ ...s, study: { ...st, done: s.study?.done || {} } }));
+        flash(`Plan de session importé : ${st.plan.length} jours de révision, ${st.exams.length} examens.`);
+        return;
+      }
       const from = addDays(state.arc.start, -31), to = addDays(arcEnd, 90);
       const { name, items } = parseIcs(text, from, to);
       if (!items.length) { flash('Aucun événement trouvé dans ce fichier pour la période de ton arc.'); return; }
@@ -209,10 +217,19 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     for (const cal of state.calendars || []) if (cal.url && Date.now() - (cal.syncedAt || 0) > 3 * 3600e3) syncSub(cal.url, true).catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(''), 6000); };
-  const calsOn = (d: string): (ImportedItem & { color: string; cal: string; w: CalWeight; k: CatK })[] =>
+  const studyOn = (d: string): (ImportedItem & { color: string; cal: string; w: CalWeight; k: CatK; own?: boolean })[] => {
+    const st = state.study; if (!st) return [];
+    const out: (ImportedItem & { color: string; cal: string; w: CalWeight; k: CatK; own?: boolean })[] = [];
+    for (const b of st.plan.filter(b => b.d === d)) { const co = courseOf(st, b.c); if (co) out.push({ date: d, title: `📚 ${co.short} · ${fmtH(b.h)}`, allDay: true, note: b.note, color: co.color, cal: st.name, w: 'normal', k: 'etude', own: true }); }
+    for (const e of st.exams.filter(e => e.d === d)) { const co = courseOf(st, e.c); if (co) out.push({ date: d, title: `Examen · ${co.short}`, time: e.s, end: e.e, color: co.color, cal: st.name, w: 'fort', k: 'exam', own: true }); }
+    for (const w of (st.work || []).filter(w => w.d === d)) out.push({ date: d, title: `Chocolaterie · ${w.place}`, time: w.s, end: w.e, color: CATS.travail.color, cal: st.name, w: 'normal', k: 'travail' });
+    return out;
+  };
+  const calsOn = (d: string): (ImportedItem & { color: string; cal: string; w: CalWeight; k: CatK; own?: boolean })[] => [...studyOn(d), ...calsOnly(d)];
+  const calsOnly = (d: string): (ImportedItem & { color: string; cal: string; w: CalWeight; k: CatK; own?: boolean })[] =>
     (state.calendars || []).flatMap(cal => cal.items.filter(i => i.date === d).map(i => ({ ...i, color: cal.color, cal: cal.name, w: cal.weight || 'normal', k: impCat(i.title, cal.name, cal.cat as CatK | 'auto' | undefined) })));
 
-  type Item = { key: string; slot: SlotK; time?: string; min?: number; q?: Quest; icon: string; title: string; sub?: string; state?: 'ok' | 'miss' | 'todo'; color?: string; kind: 'quest' | 'event' | 'imp' | 'obj'; w?: CalWeight; ck?: CatK; onClick?: () => void };
+  type Item = { key: string; slot: SlotK; time?: string; min?: number; q?: Quest; icon: string; title: string; sub?: string; state?: 'ok' | 'miss' | 'todo'; color?: string; kind: 'quest' | 'event' | 'imp' | 'obj'; w?: CalWeight; ck?: CatK; own?: boolean; onClick?: () => void };
   const itemsOn = (d: string): Item[] => {
     const off = diffDays(state.arc.start, d);
     const arc = off >= 0 && d <= arcEnd;
@@ -225,8 +242,8 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     }
     for (const e of eventsOn(state, d)) out.push({ key: 'e' + e.id, kind: 'event', slot: slotOfTime(e.time), time: e.time, min: e.dur || 60, icon: CATS[guessCat(e.title, e.cat)].icon, title: e.title,
       sub: [e.time, e.repeat === 'daily' ? 'tous les jours' : e.repeat === 'weekly' ? 'chaque semaine' : ''].filter(Boolean).join(', '), color: CATS[guessCat(e.title, e.cat)].color, onClick: () => setEvEdit(e) });
-    for (const [i, e] of calsOn(d).entries()) out.push({ key: 'c' + i, kind: 'imp', slot: e.allDay ? 'any' : slotOfTime(e.time), time: e.time, min: e.allDay ? 0 : spanMin(e.time, e.end), icon: CATS[e.k].icon, title: e.title, ck: e.k,
-      sub: [e.allDay ? 'toute la journée' : e.time && (e.end ? `${e.time} → ${e.end}` : e.time), e.note, e.loc, e.cal].filter(Boolean).join(', '), color: e.k === 'perso' ? e.color : CATS[e.k].color, w: e.w });
+    for (const [i, e] of calsOn(d).entries()) out.push({ key: 'c' + i, kind: 'imp', slot: e.allDay ? 'any' : slotOfTime(e.time), time: e.time, min: e.allDay ? 0 : spanMin(e.time, e.end), icon: CATS[e.k].icon, title: e.title, ck: e.k, own: e.own,
+      sub: [e.allDay ? 'toute la journée' : e.time && (e.end ? `${e.time} → ${e.end}` : e.time), e.note, e.loc, e.cal].filter(Boolean).join(', '), color: e.k === 'perso' || e.own ? e.color : CATS[e.k].color, w: e.w });
     for (const o of state.objectives.filter(o => o.date === d)) out.push({ key: 'o' + o.id, kind: 'obj', slot: 'any', icon: '🎯', title: o.title,
       sub: o.done ? 'objectif atteint ✓' : 'échéance de ton objectif', color: 'var(--accent2)', state: o.done ? 'ok' : 'todo', onClick: () => setObEdit(o) });
     return out.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
@@ -259,7 +276,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     }
     for (const [i, e] of calsOn(d).entries()) {
       const k = e.k, C = CATS[k];
-      out.push({ key: 'c' + i, imp: true, w: e.w, cat: k, title: e.title, time: e.allDay ? undefined : e.time, end: e.end, min: e.allDay ? 0 : spanMin(e.time, e.end), allDay: !!e.allDay || !e.time, color: k === 'perso' ? e.color || C.color : C.color, icon: C.icon, label: e.note || e.loc || e.cal });
+      out.push({ key: 'c' + i, imp: true, w: e.w, cat: k, title: e.title, time: e.allDay ? undefined : e.time, end: e.end, min: e.allDay ? 0 : spanMin(e.time, e.end), allDay: !!e.allDay || !e.time, color: k === 'perso' || e.own ? e.color || C.color : C.color, icon: C.icon, label: e.note || e.loc || e.cal });
     }
     for (const o of state.objectives.filter(o => o.date === d && !o.done)) out.push({ key: 'o' + o.id, title: o.title, min: 0, allDay: true, color: STATS[o.stat || 'discipline'].color, icon: '🎯', label: 'Objectif', obj: true, onClick: () => setObEdit(o) });
     return out.sort((x, y) => Number(y.allDay) - Number(x.allDay) || (x.time || '').localeCompare(y.time || ''));
@@ -273,7 +290,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     if (!q) {
       const ck = it.ck || guessCat(it.title, it.kind === 'event' ? state.events.find(e => 'e' + e.id === it.key)?.cat : undefined), C = CATS[ck];
       const end = it.time ? (() => { const t = toMin(it.time) + (it.min || 60); return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; })() : undefined;
-      extra = { icon: C.icon, color: it.kind === 'imp' && ck === 'perso' ? it.color : C.color, label: C.label, end };
+      extra = { icon: C.icon, color: it.kind === 'imp' && (ck === 'perso' || it.own) ? it.color : C.color, label: C.label, end };
     }
     return { ...it, ...extra, m, hold: !!q && questKind(q) === 'hold', allDay: !!q && isAllDay(q), prio: !!q?.libKey && (state.profile.focus || []).includes(q.libKey) };
   }).sort((a, b) => a.m - b.m);
@@ -433,12 +450,39 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
           <span className="ap-pill ap-arrows"><button aria-label="Mois précédent" onClick={() => shift(-1)}>‹</button><button aria-label="Mois suivant" onClick={() => shift(1)}>›</button></span>
         </div>
         <p className="mo-hint">Pince pour changer d’affichage, touche un jour pour l’ouvrir.</p>
+        {state.study && (() => {
+          const st = state.study; const tot: Record<string, number> = {};
+          st.plan.forEach(b => { tot[b.c] = (tot[b.c] || 0) + b.h; });
+          const order = [...st.courses].sort((a, b) => (st.exams.find(e => e.c === a.id)?.d || '9').localeCompare(st.exams.find(e => e.c === b.id)?.d || '9'));
+          return (
+            <div className="ses-legend" aria-label="Plan de session">
+              {order.map(co => {
+                const ex = st.exams.find(e => e.c === co.id); const j = ex ? Math.round((fromKey(ex.d).getTime() - fromKey(c.today).getTime()) / 864e5) : null;
+                return <button key={co.id} className="ses-c" style={{ ['--ac' as string]: co.color }} onClick={() => setCourseInfo(co.id)}><i /><b>{co.short}</b><small>{fmtH(tot[co.id] || 0)}{j !== null && j >= 0 ? ` · J-${j}` : ''}</small></button>;
+              })}
+            </div>
+          );
+        })()}
         <div className="ap-wd">{WD.map((w, i) => <span key={i}>{w}</span>)}</div>
-        <div className={`ap-grid zs zs-${zoomRef.current}`} ref={gridRef}>
+        <div className={`ap-grid zs zs-${zoomRef.current} ${state.study ? 'has-arcs' : ''}`} ref={gridRef}>
+          {state.study && (() => {
+            // arcs : suites de jours consacrés au même cours, coupées à chaque fin de semaine
+            const st = state.study, segs: { r: number; c0: number; n: number; co: string; s: boolean; e: boolean; done: boolean }[] = [];
+            cells.forEach((d, i) => {
+              const b = d ? blockOn(st, d) : undefined; if (!d || !b) return;
+              const r = Math.floor(i / 7), col = i % 7, last = segs[segs.length - 1];
+              const prev = blockOn(st, addDays(d, -1));
+              if (last && last.r === r && last.c0 + last.n === col && prev?.c === b.c) { last.n++; last.e = blockOn(st, addDays(d, 1))?.c !== b.c; last.done = last.done && !!st.done?.[`${d}:${b.c}`]; }
+              else segs.push({ r, c0: col, n: 1, co: b.c, s: prev?.c !== b.c, e: blockOn(st, addDays(d, 1))?.c !== b.c, done: !!st.done?.[`${d}:${b.c}`] });
+            });
+            return <div className="ap-arcs" aria-hidden style={{ gridTemplateRows: `repeat(${Math.ceil(cells.length / 7)}, 1fr)` }}>
+              {segs.map((g, k) => { const co = courseOf(st, g.co); return co && <span key={k} className={`ap-arc ${g.s ? 'a-s' : ''} ${g.e ? 'a-e' : ''} ${g.done ? 'done' : ''}`} style={{ gridRow: g.r + 1, gridColumn: `${g.c0 + 1} / span ${g.n}`, ['--ac' as string]: co.color }}><b>{co.short}</b></span>; })}
+            </div>;
+          })()}
           {cells.map((d, i) => {
             if (!d) return <span key={i} className="ap-cell empty" />;
             const all = itemsOn(d);
-            const its = all.filter(x => x.kind !== 'quest');
+            const its = all.filter(x => x.kind !== 'quest' && !(x.own && x.ck === 'etude'));
             const qs = all.filter(x => x.kind === 'quest');
             const st = dayState(d);
             const wk = weekday(d) === 0 || weekday(d) === 6;
@@ -446,6 +490,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
               <button key={i} className={`ap-cell ${wk ? 'we' : ''} ${d === c.today ? 'today' : ''} ${d === sel ? 'sel' : ''}`} onClick={() => { setSel(d); setView('jour'); scrollTo(0, 0); }}>
                 <span className="ap-n">{fromKey(d).getDate()}</span>
                 {st && <i className={`ap-dot ${st}`} />}
+                {state.study?.exams.some(e => e.d === d) && <span className="ap-exam" style={{ ['--ac' as string]: courseOf(state.study!, state.study!.exams.find(e => e.d === d)!.c)?.color }}>📝</span>}
                 {qs.length > 0 && <span className="ap-qdots">{qs.map(x => <i key={x.key} className={x.state} style={{ ['--ic' as string]: x.color }} />)}</span>}
                 <span className="ap-chips">
                   {its.map(x => <span key={x.key} className={`ap-chip k-${x.kind} w-${x.w || 'normal'}`} style={{ ['--ic' as string]: x.color, ['--cl' as string]: String(Math.max(1, Math.min(4, Math.round((x.min || 60) / 45)))) }}><span>{x.title}</span>{x.time && <em>{x.time}</em>}</span>)}
@@ -541,7 +586,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
                 const its = schedOn(d);
                 const st = dayState(d);
                 return (
-                  <button key={i} className={`tm-cell ${d === c.today ? 'today' : ''} ${st}`} onClick={() => { setMonthOpen(false); openDay(d); }}>
+                  <button key={i} className={`tm-cell ${d === c.today ? 'today' : ''} ${st} ${blockOn(state.study, d) ? 'has-arc' : ''}`} style={{ ['--ac' as string]: (() => { const b = blockOn(state.study, d); return b ? courseOf(state.study!, b.c)?.color : undefined; })() }} onClick={() => { setMonthOpen(false); openDay(d); }}>
                     <b>{fromKey(d).getDate()}</b>
                     <span className="tm-dots">{its.slice(0, 6).map(it => <i key={it.key} className="ok" style={{ ['--ic' as string]: it.color }} />)}</span>
                   </button>
@@ -552,6 +597,33 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
           </div>
         </div></Portal>
       )}
+
+      {courseInfo && state.study && (() => {
+        const st = state.study, co = courseOf(st, courseInfo); if (!co) return null;
+        const bl = st.plan.filter(b => b.c === co.id), ex = st.exams.filter(e => e.c === co.id);
+        const tot = bl.reduce((a, b) => a + b.h, 0), done = bl.filter(b => st.done?.[`${b.d}:${b.c}`]).reduce((a, b) => a + b.h, 0);
+        return (
+          <Modal open onClose={() => setCourseInfo(null)} title={co.name.toUpperCase()}>
+            <div className="ses-info" style={{ ['--ac' as string]: co.color }}>
+              <div className="ses-head"><i /><div><b>{co.short}</b>{co.tier && <small>{co.tier}</small>}</div><span>{fmtH(done)} / {fmtH(tot)}</span></div>
+              <div className="ses-bar"><i style={{ width: `${tot ? done / tot * 100 : 0}%` }} /></div>
+              {ex.map((e, i) => <p key={i} className="ses-ex">📝 Examen {prettyDate(e.d)}, {e.s.replace(':', 'h')}–{e.e.replace(':', 'h')}</p>)}
+              {co.strat && <p className="ses-strat">{co.strat}</p>}
+              <div className="ses-blocks">
+                {bl.map(b => {
+                  const k = `${b.d}:${b.c}`, ok = !!st.done?.[k];
+                  return (
+                    <button key={k} className={`ses-b ${ok ? 'ok' : ''} ${b.d === c.today ? 'today' : ''} ${b.d < c.today && !ok ? 'past' : ''}`} onClick={() => update(s => ({ ...s, study: s.study && { ...s.study, done: { ...(s.study.done || {}), [k]: !ok } } }))}>
+                      <span className="ses-ck">{ok ? '✓' : ''}</span>
+                      <span className="ses-bt"><small>{prettyDate(b.d)} · {fmtH(b.h)}</small>{b.note}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </Modal>
+        );
+      })()}
 
       {addOpen && (
         <Modal open onClose={() => setAddOpen(false)} title="AJOUTER">
@@ -605,6 +677,12 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
       {/* ---- Import Calendrier Apple ---- */}
       {(part !== 'calendrier' || impOpen) && <Modal open onClose={() => setImpOpen(false)} title="CALENDRIERS"><div>
         <p className="muted small">Importe ton calendrier (boulot, cours, entraînements) pour voir tes journées chargées directement dans NMB, à côté de tes quêtes.</p>
+        {state.study && (
+          <div className="imp-cal" style={{ borderLeftColor: state.study.courses[0]?.color }}>
+            <div><b>📚 {state.study.name}</b><small>Plan de session · {state.study.plan.length} jours de révision, {state.study.exams.length} examens, {state.study.courses.length} cours</small></div>
+            <button className="btn ghost danger" onClick={() => update(s => ({ ...s, study: undefined }))}>Retirer</button>
+          </div>
+        )}
         {(state.calendars || []).map(cal => (
           <div key={cal.id} className="imp-cal" style={{ borderLeftColor: cal.color }}>
             <div><b>{cal.name}</b><small>{cal.items.length} événements, {cal.url ? `abonné · à jour ${cal.syncedAt ? new Date(cal.syncedAt).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' }) : ''}` : `importé le ${prettyDate(cal.importedAt)}`}</small></div>
@@ -619,7 +697,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
           <button className="btn primary" disabled={subBusy || !subUrl.trim()} onClick={subscribe}>{subBusy ? '…' : 'S’abonner'}</button>
         </div>
         <p className="muted small" style={{ margin: '6px 0 0' }}>Horaire d’école, planning de boulot, calendrier Google ou iCloud partagé : colle son lien, il se met à jour tout seul.</p>
-        <button className="btn ghost" style={{ width: '100%', marginTop: 10 }} onClick={() => fileRef.current?.click()}> Importer un fichier (.ics)</button>
+        <button className="btn ghost" style={{ width: '100%', marginTop: 10 }} onClick={() => fileRef.current?.click()}> Importer un fichier (.ics ou page de révision .html)</button>
         <input ref={fileRef} type="file" hidden onChange={e => { const f = e.target.files?.[0]; if (f) importFile(f); e.target.value = ''; }} />
         {msg && <p className="mono" style={{ marginTop: 10, color: 'var(--accent)' }}>{msg}</p>}
         <button className="link-btn" onClick={() => setShowHelp(!showHelp)}>{showHelp ? '▾' : '▸'} Comment exporter mon calendrier depuis Apple ?</button>

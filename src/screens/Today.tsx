@@ -14,6 +14,7 @@ import { Bar, Panel, RankBadge, Ring } from '../components/ui';
 import { ProgramBuilder } from '../components/ProgramBuilder';
 import { QuestEditor } from '../components/QuestEditor';
 import { WhyCards } from '../components/WhyCards';
+import { courseOf, fmtH, nextExam } from '../lib/study';
 import { InAppNotif, type Notice } from '../components/InAppNotif';
 import { whyCards } from '../lib/why';
 import { uid } from '../lib/store';
@@ -193,9 +194,21 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
           const ev = (state.calendars || []).flatMap(cal => cal.items.filter(i => i.date === day).map(i => ({ ...i, color: cal.color })))
             .sort((a, b) => (a.allDay ? '' : a.time || '').localeCompare(b.allDay ? '' : b.time || ''));
           const tune = props.length > 0 && offset === 0;
-          if (!sys && !ev.length && !tune) return null;
+          const st = state.study, sb = st?.plan.find(b => b.d === day), sco = st && sb ? courseOf(st, sb.c) : undefined;
+          const nx = nextExam(st, day), nco = st && nx ? courseOf(st, nx.c) : undefined;
+          const jx = nx ? Math.round((new Date(nx.d + 'T12:00').getTime() - new Date(day + 'T12:00').getTime()) / 864e5) : 0;
+          const sk = sb ? `${sb.d}:${sb.c}` : '', sok = !!(sk && st?.done?.[sk]);
+          if (!sys && !ev.length && !tune && !sb) return null;
           return (
             <div className="hero-sub">
+              {sb && sco && (
+                <button className={`hero-study ${sok ? 'ok' : ''}`} style={{ ['--ac' as string]: sco.color }} onClick={() => { buzz(12); update(s => ({ ...s, study: s.study && { ...s.study, done: { ...(s.study.done || {}), [sk]: !sok } } })); }}>
+                  <span className="hs-ck">{sok ? '✓' : ''}</span>
+                  <span className="hs-t"><b>📚 {sco.short} · {fmtH(sb.h)}</b><span>{sb.note}</span></span>
+                  {nx && nco && nx.c === sb.c && jx >= 0 && <span className="hs-x">{jx === 0 ? 'examen auj.' : `exam J-${jx}`}</span>}
+                </button>
+              )}
+              {nx && nco && (!sb || nx.c !== sb.c) && jx >= 0 && jx <= 45 && <p className="hero-msg"><span>📝</span>{jx === 0 ? `Examen de ${nco.short} aujourd’hui, ${nx.s.replace(':', 'h')}` : `Prochain examen : ${nco.short} dans ${jx} jour${jx > 1 ? 's' : ''}`}</p>}
               {sys && <p className={`hero-msg ${sys.tone}`}><span>{sys.icon}</span>{sys.text}</p>}
               {tune && <button className="hero-tune" onClick={() => setTuneOpen(true)}>⚙️ {props.length} ajustement{props.length > 1 ? 's' : ''} proposé{props.length > 1 ? 's' : ''} <span>›</span></button>}
               {ev.length > 0 && (

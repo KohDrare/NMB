@@ -2374,3 +2374,59 @@ html.gameboy .ian-ic { background: var(--l2); border-radius: 2px; }
 .imp-cb.on { background: color-mix(in srgb, var(--cc, var(--accent)) 22%, transparent); border-color: var(--cc, var(--accent)); color: var(--text); font-weight: 700; }
 html.gameboy .imp-cb { border-radius: 3px; border: 2px solid var(--l1); color: var(--l0); }
 html.gameboy .imp-cb.on { background: var(--l0); color: var(--l3); }
+
+/* =====================================================================
+   Plan de session : arcs de révision par cours dans le mois + légende
+   ===================================================================== */
+.ap-grid.has-arcs { position: relative; }
+.ap-grid.has-arcs .ap-cell { padding-top: 24px; }
+.ap-arcs { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, 1fr); pointer-events: none; z-index: 2; }
+.ap-arc { align-self: start; margin: 3px 0 0; height: 18px; display: flex; align-items: center; overflow: hidden; white-space: nowrap;
+  background: color-mix(in srgb, var(--ac) 32%, transparent); box-shadow: inset 0 2px 0 var(--ac); }
+.ap-arc.a-s { margin-left: 4px; border-top-left-radius: 9px; border-bottom-left-radius: 9px; }
+.ap-arc.a-e { margin-right: 4px; border-top-right-radius: 9px; border-bottom-right-radius: 9px; }
+.ap-arc b { padding: 1px 7px 0; font-size: 11px; font-weight: 800; color: var(--text); overflow: hidden; text-overflow: ellipsis; }
+.ap-arc.done { background: color-mix(in srgb, var(--ac) 62%, transparent); }
+.ap-exam { position: absolute; top: 26px; right: 3px; font-size: 11px; line-height: 1; padding: 2px; border-radius: 6px; background: color-mix(in srgb, var(--ac) 35%, transparent); box-shadow: 0 0 0 1.5px var(--ac); z-index: 3; }
+.tm-cell.has-arc { box-shadow: inset 0 -3px 0 var(--ac); }
+.ses-legend { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 4px -16px 12px; padding: 0 16px; }
+.ses-legend::-webkit-scrollbar { display: none; }
+.ses-c { flex: none; display: grid; grid-template-columns: auto auto; column-gap: 6px; align-items: center; text-align: left; padding: 7px 11px 7px 9px; border-radius: 12px; cursor: pointer; font: inherit; color: var(--text);
+  background: color-mix(in srgb, var(--ac) 14%, transparent); border: 1px solid color-mix(in srgb, var(--ac) 45%, transparent); }
+.ses-c i { grid-row: span 2; width: 10px; height: 10px; border-radius: 50%; background: var(--ac); }
+.ses-c b { font-size: 13px; }
+.ses-c small { font-size: 11px; opacity: .7; }
+
+.ses-info .ses-head { display: flex; align-items: center; gap: 10px; }
+.ses-head > i { width: 14px; height: 14px; border-radius: 50%; background: var(--ac); flex: none; }
+.ses-head > div { flex: 1; display: flex; flex-direction: column; }
+.ses-head b { font-size: 18px; }
+.ses-head small { font-size: 12.5px; opacity: .7; }
+.ses-head > span { font-weight: 700; font-variant-numeric: tabular-nums; }
+.ses-bar { height: 8px; border-radius: 6px; margin: 10px 0 12px; background: color-mix(in srgb, var(--ac) 18%, transparent); overflow: hidden; }
+.ses-bar i { display: block; height: 100%; background: var(--ac); border-radius: 6px; }
+.ses-ex { margin: 0 0 6px; font-weight: 600; }
+.ses-strat { font-size: 13.5px; line-height: 1.45; opacity: .8; margin: 6px 0 12px; }
+.ses-blocks { display: flex; flex-direction: column; gap: 6px; }
+.ses-b { display: flex; gap: 10px; align-items: flex-start; text-align: left; padding: 9px 10px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+.ses-b.today { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 10%, transparent); }
+.ses-b.past { opacity: .55; }
+.ses-b.ok { opacity: .6; }
+.ses-b.ok .ses-bt { text-decoration: line-through; }
+.ses-ck { flex: none; width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--ac); display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #111; }
+.ses-b.ok .ses-ck { background: var(--ac); }
+.ses-bt { display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.35; }
+.ses-bt small { font-size: 11.5px; opacity: .65; text-decoration: none; }
+
+/* Day : bloc de révision du jour */
+.hero-study { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; padding: 10px 12px; border-radius: 14px; cursor: pointer; font: inherit; color: var(--text);
+  background: color-mix(in srgb, var(--ac) 16%, transparent); border: 1px solid color-mix(in srgb, var(--ac) 50%, transparent); }
+.hero-study .hs-ck { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--ac); display: grid; place-items: center; font-weight: 800; color: #111; }
+.hero-study.ok .hs-ck { background: var(--ac); }
+.hero-study.ok .hs-t { opacity: .6; }
+.hs-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.hs-t b { font-size: 15px; }
+.hs-t span { font-size: 13px; opacity: .8; line-height: 1.35; }
+.hs-x { flex: none; font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 8px; background: color-mix(in srgb, var(--ac) 30%, transparent); }
+html.gameboy .ap-arc, html.gameboy .ses-c, html.gameboy .hero-study, html.gameboy .ses-b { border-radius: 2px !important; }
+html.cahier .ap-arc { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--ac) 45%, transparent) 0 2px, transparent 2px 6px); }
