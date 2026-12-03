@@ -464,11 +464,41 @@ function sketch(ctx: CanvasRenderingContext2D, b: B, r: number, t: number) {
   }
 }
 
+/* Thème Pixel : la bulle devient un nœud du Système (hexagone néon, texte en capitales) */
+function hexa(ctx: CanvasRenderingContext2D, b: B, r: number, t: number) {
+  const col = b.color;
+  ctx.save();
+  ctx.rotate(b.ang * .15);
+  const path = (k: number) => { ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; const x = Math.cos(a) * r * k, y = Math.sin(a) * r * k; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.closePath(); };
+  path(1); ctx.fillStyle = 'rgba(4, 10, 22, .82)'; ctx.fill();
+  const g = ctx.createLinearGradient(0, -r, 0, r); g.addColorStop(0, col + '33'); g.addColorStop(1, col + '08'); ctx.fillStyle = g; ctx.fill();
+  ctx.shadowColor = col; ctx.shadowBlur = 14 + Math.sin(t * 2 + b.ph[0]) * 4; ctx.lineWidth = 2; ctx.strokeStyle = col; ctx.stroke();
+  ctx.shadowBlur = 0; path(.86); ctx.lineWidth = 1; ctx.strokeStyle = col + '55'; ctx.stroke();
+  ctx.restore();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const mono = `'JetBrains Mono', ui-monospace, monospace`;
+  if (b.label.trim()) {
+    ctx.fillStyle = col; ctx.font = `700 ${Math.max(9, Math.min(12, r / 6))}px ${mono}`; ctx.fillText(`[${b.tag}]`, 0, -r * .5);
+    const fs = Math.max(11, Math.min(18, r / 3.6));
+    ctx.font = `700 ${fs}px 'Chakra Petch', ${mono}`; ctx.fillStyle = '#eaf6ff';
+    const words = b.label.toUpperCase().split(/\s+/), lines: string[] = []; let cur = '';
+    for (const w of words) { const tt = cur ? cur + ' ' + w : w; if (ctx.measureText(tt).width > r * 1.45 && cur) { lines.push(cur); cur = w; } else cur = tt; }
+    if (cur) lines.push(cur);
+    const shown = lines.slice(0, 2); if (lines.length > 2) shown[1] += '…';
+    const lh = fs * 1.1, y0 = -((shown.length - 1) * lh) / 2 - (b.sub ? fs * .2 : 0);
+    shown.forEach((l, i) => ctx.fillText(l, 0, y0 + i * lh, r * 1.6));
+    if (b.sub) { ctx.font = `600 ${Math.max(9, Math.min(12, r / 5.2))}px ${mono}`; ctx.fillStyle = 'rgba(200,230,255,.75)'; ctx.fillText(b.sub, 0, y0 + shown.length * lh + 2, r * 1.5); }
+  } else { ctx.fillStyle = col; ctx.font = `700 ${Math.max(12, Math.min(20, r / 3))}px ${mono}`; ctx.fillText(`[${b.tag}]`, 0, 0); }
+}
+
 function draw(ctx: CanvasRenderingContext2D, b: B, font: string, t: number) {
   const r = b.r * b.scale * b.spawn; if (r < 1) return;
   const y = b.y + (b.drag ? 0 : Math.sin(b.fp) * b.fa * .6);
   ctx.save(); ctx.translate(b.x, y);
-  if (document.documentElement.classList.contains('cahier')) { sketch(ctx, b, r, t); ctx.restore(); return; }
+  const rc = document.documentElement.classList;
+  if (rc.contains('cahier')) { sketch(ctx, b, r, t); ctx.restore(); return; }
+  if (!rc.contains('glass')) { hexa(ctx, b, r, t); ctx.restore(); return; }
+  const dayText = rc.contains('light') && !rc.contains('vice');   // Liquid Glass en mode jour : texte sombre
 
   /* halo coloré dans l'eau */
   const g = ctx.createRadialGradient(0, 0, r * .6, 0, 0, r * 1.6);
@@ -515,21 +545,21 @@ function draw(ctx: CanvasRenderingContext2D, b: B, font: string, t: number) {
 
   /* texte */
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 6;
+  ctx.shadowColor = dayText ? 'rgba(255,255,255,.6)' : 'rgba(0,0,0,.55)'; ctx.shadowBlur = 6;
   if (b.label.trim()) {
-    ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.font = `italic 500 ${Math.max(9, Math.min(13, r / 5.5))}px Georgia, 'Times New Roman', serif`;
+    ctx.fillStyle = dayText ? 'rgba(28,28,30,.55)' : 'rgba(255,255,255,.65)'; ctx.font = `italic 500 ${Math.max(9, Math.min(13, r / 5.5))}px Georgia, 'Times New Roman', serif`;
     ctx.fillText(`[ ${b.tag} ]`, 0, -r * .5);
     const fs = Math.max(11, Math.min(19, r / 3.4));
-    ctx.font = `700 ${fs}px ${font}`; ctx.fillStyle = '#fff';
+    ctx.font = `700 ${fs}px ${font}`; ctx.fillStyle = dayText ? '#1c1c1e' : '#fff';
     const words = b.label.split(/\s+/), lines: string[] = []; let cur = '';
     for (const w of words) { const tt = cur ? cur + ' ' + w : w; if (ctx.measureText(tt).width > r * 1.5 && cur) { lines.push(cur); cur = w; } else cur = tt; }
     if (cur) lines.push(cur);
     const shown = lines.slice(0, 2); if (lines.length > 2) shown[1] += '…';
     const lh = fs * 1.12, y0 = -((shown.length - 1) * lh) / 2 - (b.sub ? fs * .2 : 0);
     shown.forEach((l, i) => ctx.fillText(l, 0, y0 + i * lh, r * 1.7));
-    if (b.sub) { ctx.font = `600 ${Math.max(9, Math.min(13, r / 5))}px ${font}`; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillText(b.sub, 0, y0 + shown.length * lh + 2, r * 1.6); }
+    if (b.sub) { ctx.font = `600 ${Math.max(9, Math.min(13, r / 5))}px ${font}`; ctx.fillStyle = dayText ? 'rgba(28,28,30,.75)' : 'rgba(255,255,255,.85)'; ctx.fillText(b.sub, 0, y0 + shown.length * lh + 2, r * 1.6); }
   } else {
-    ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.font = `italic 400 ${Math.max(13, Math.min(24, r / 3))}px Georgia, 'Times New Roman', serif`;
+    ctx.fillStyle = dayText ? 'rgba(28,28,30,.7)' : 'rgba(255,255,255,.8)'; ctx.font = `italic 400 ${Math.max(13, Math.min(24, r / 3))}px Georgia, 'Times New Roman', serif`;
     ctx.fillText(`[ ${b.tag} ]`, 0, 0);
   }
   ctx.restore();

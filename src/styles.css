@@ -1357,14 +1357,14 @@ html.light .cell.partial { color: rgba(0,0,0,.65); }
 html.light .cell.missed { background: rgba(224,48,63,.14); color: #c0303d; }
 html.light .cell.today { border-color: var(--text); }
 html.light .cell.held, html.light .cell.perfect, html.light .cell.ms.perfect, html.light .cell.ms.held { color: #fff; }
-/* la page Arc reste toujours de nuit : on lui remet ses couleurs sombres */
-html.light .as {
+/* la page Arc reste de nuit en Pixel (ses nœuds néon) ; Liquid Glass a sa version de jour */
+html.light:not(.glass) .as {
   --text: #f5f5f7; --muted: rgba(235,235,245,.62); --tertiary: rgba(235,235,245,.32);
   --panel: rgba(28,28,30,.72); --group: rgba(28,28,30,.72); --group2: rgba(44,44,46,.9); --line: rgba(255,255,255,.1);
   --sep: rgba(84,84,88,.5); --fill: rgba(120,120,128,.24); color: var(--text);
   --lg-bg: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04) 60%, rgba(255,255,255,.07));
 }
-html.light .as .panel, html.light .as .btn.ghost { color: var(--text); }
+html.light:not(.glass) .as .panel, html.light:not(.glass) .as .btn.ghost { color: var(--text); }
 
 /* zoom fort : les événements et les quêtes remplissent toute la hauteur du jour,
    en proportion de leur durée (plus c'est long, plus c'est grand) */
@@ -2250,3 +2250,60 @@ html.glass.vice .quests .quest.quest { border-left: 0 !important; }
 .rule.on { box-shadow: none !important; }
 /* aucune barre de couleur à gauche, nulle part */
 html.vice .me-hero, html.vice .wk-next, .me-in.good, .me-in.warn, html.vice .parole-day { box-shadow: none !important; border-left: 0 !important; }
+
+/* =====================================================================
+   Finitions par thème (hors Vice)
+   ===================================================================== */
+
+/* ---------- Liquid Glass ---------- */
+html.glass:not(.vice):not(.cahier) .tune-banner { border: 0; border-radius: 22px; background: var(--group); box-shadow: inset 0 .5px 0 rgba(255,255,255,.12); backdrop-filter: none; -webkit-backdrop-filter: none; }
+html.glass.light:not(.vice):not(.cahier) .tune-banner { box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+html.glass.light:not(.vice):not(.cahier) .arc-num { background: linear-gradient(180deg, #1c1c1e 45%, rgba(28,28,30,.55)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* Arc en mode jour : ciel clair au lieu de la nuit étoilée */
+html.glass.light:not(.vice):not(.cahier) .as { color: var(--text); --as-light: #48484a; }
+html.glass.light:not(.vice):not(.cahier) .as-sky { background: radial-gradient(90% 55% at 50% 40%, color-mix(in srgb, var(--as-main) 22%, transparent), transparent 70%), linear-gradient(180deg, color-mix(in srgb, var(--as-main) 12%, #f2f2f7), #f2f2f7 75%) !important; }
+html.glass.light:not(.vice):not(.cahier) .as-stars { display: none; }
+html.glass.light:not(.vice):not(.cahier) .as-clock b, html.glass.light:not(.vice):not(.cahier) .as-prog-h b, html.glass.light:not(.vice):not(.cahier) .as-time-h b { color: var(--text); }
+html.glass.light:not(.vice):not(.cahier) .as .panel, html.glass.light:not(.vice):not(.cahier) .as-attrs .panel { background: rgba(255,255,255,.82); }
+html.glass.light:not(.vice):not(.cahier) .as .radar polygon[fill="none"], html.glass.light:not(.vice):not(.cahier) .radar polygon[fill="none"] { stroke: rgba(0,0,0,.1); }
+html.glass.light:not(.vice):not(.cahier) .radar line { stroke: rgba(0,0,0,.08); }
+
+/* ---------- Pixel : tout en fenêtres du Système ---------- */
+html:not(.glass) .rcard, html:not(.glass) .rmaster, html:not(.glass) .rduel, html:not(.glass) .parole-day {
+  border-radius: 2px !important; background: linear-gradient(160deg, color-mix(in srgb, var(--ic, var(--accent)) 14%, rgba(4,10,22,.9)), rgba(4,10,22,.85)) !important;
+  border: 1px solid color-mix(in srgb, var(--ic, var(--accent)) 55%, transparent) !important; box-shadow: 0 0 16px -6px var(--ic, var(--accent)), inset 0 0 0 1px rgba(0,0,0,.4) !important; }
+html:not(.glass) .rc-txt b, html:not(.glass) .rmaster b, html:not(.glass) .rsec { font-family: var(--display); text-transform: uppercase; letter-spacing: .04em; }
+html:not(.glass) .rhero { border-radius: 2px !important; background: rgba(40, 4, 8, .85) !important; border: 1px solid #ff453a !important; box-shadow: 0 0 22px -4px #ff453a, inset 0 0 18px -8px #ff453a !important; }
+html:not(.glass) .rhero b { font-family: var(--display); text-transform: uppercase; letter-spacing: .05em; color: #ff8a80; }
+html:not(.glass) .ap-pill { border-radius: 2px !important; background: rgba(4,10,22,.8) !important; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent) !important; box-shadow: 0 0 12px -6px var(--accent) !important; }
+html:not(.glass) .tw-pill { border-radius: 2px !important; }
+html:not(.glass) .tw-d.today b { border-radius: 2px; box-shadow: 0 0 12px var(--accent); }
+html:not(.glass) .wk-next { border-radius: 2px; border: 1px solid color-mix(in srgb, var(--ic) 50%, transparent); box-shadow: 0 0 14px -6px var(--ic); }
+html:not(.glass) .as-title { font-family: var(--display); text-transform: uppercase; letter-spacing: .04em; }
+html:not(.glass) .as-title em { font-family: var(--display); font-style: normal; }
+html:not(.glass) .as-why, html:not(.glass) .as-above, html:not(.glass) .as-below, html:not(.glass) .as-tip { font-family: var(--mono); font-style: normal; }
+html:not(.glass) .tl-ring .fg { filter: drop-shadow(0 0 8px var(--accent)); }
+html:not(.glass) .rcarousel .rmaster { min-width: 0; }
+
+/* ---------- Cahier : les derniers blocs « verre » passent au crayon ---------- */
+html.glass.cahier .tabbar::before { display: none !important; }
+html.glass.cahier .tune-banner, html.glass.cahier .rules { background: var(--paper) !important; border: 2px solid var(--ink) !important; border-radius: var(--sk) !important; box-shadow: 2px 3px 0 color-mix(in srgb, var(--ink) 14%, transparent) !important; backdrop-filter: none !important; }
+html.glass.cahier .rule { background: transparent !important; border-bottom: 1.5px dashed var(--pencil) !important; border-radius: 0 !important; }
+html.glass.cahier .rule:last-child { border-bottom: 0 !important; }
+html.glass.cahier .rule-st { background: transparent !important; color: var(--ink) !important; border: 1.5px solid var(--ink); border-radius: 30px 8px 26px 10px / 10px 26px 8px 30px; font-family: var(--hand); }
+html.glass.cahier .rule.on .rule-st { color: var(--blue) !important; border-color: var(--blue); }
+html.glass.cahier .ph-stats .pill { background: transparent !important; border: 1.5px solid var(--ink) !important; border-radius: 30px 8px 26px 10px / 10px 26px 8px 30px !important; box-shadow: none !important; color: var(--ink); backdrop-filter: none !important; }
+html.glass.cahier .ph-name { font-family: var(--title); font-size: 26px; }
+html.glass.cahier .radar text { fill: var(--ink) !important; font-family: var(--hand); }
+html.glass.cahier .radar polygon[fill="none"], html.glass.cahier .radar line { stroke: color-mix(in srgb, var(--ink) 25%, transparent); }
+html.glass.cahier .attr .bar-fill, html.glass.cahier .bar-fill { background: repeating-linear-gradient(-45deg, var(--ink) 0 2px, transparent 2px 5px) !important; box-shadow: none !important; }
+html.glass.cahier .bar { background: none !important; border: 1.5px solid var(--ink); border-radius: 3px; }
+html.glass.cahier .sys-line { background: var(--paper) !important; border: 2px solid var(--ink) !important; border-radius: var(--sk) !important; }
+html.glass.cahier .cell.perfect, html.glass.cahier .cell.held { background: var(--ink) !important; color: var(--paper) !important; box-shadow: none !important; }
+html.glass.cahier .cell.partial { background: repeating-linear-gradient(-45deg, var(--ink) 0 1.5px, transparent 1.5px 4px) !important; color: var(--ink) !important; }
+html.glass.cahier .cell.missed { color: var(--red) !important; background: transparent !important; box-shadow: inset 0 0 0 1px var(--red) !important; }
+html.glass.cahier .cell.today { outline: 2px solid var(--blue) !important; }
+html.glass.cahier .tl-dot { background: var(--paper) !important; border: 2px solid var(--ink) !important; color: var(--ink) !important; box-shadow: none !important; }
+html.glass.cahier .tl-item.on .tl-dot { background: var(--ink) !important; color: var(--paper) !important; }
+html.glass.cahier .rduel { background: var(--paper) !important; }
+html.glass.cahier .rd-side { color: var(--ink) !important; font-family: var(--title); text-shadow: none !important; }
