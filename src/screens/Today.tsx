@@ -214,8 +214,6 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
 
       {offset === 0 && <InAppNotif notices={[
         ...ch.unlocked.map((q): Notice => ({ key: `unlock:${day}:${q.id}`, icon: q.icon, kicker: 'Nouvelle quête débloquée', title: `${q.name}${q.target ? ` ${q.target} ${q.unit || ''}` : ''}`, sub: `Rang ${q.rank}, +${RANK_XP[q.rank]} XP, ${STATS[q.stat].label}` })),
-        ...ch.upgraded.map((u): Notice => ({ key: `up:${day}:${u.q.id}`, icon: u.q.icon, kicker: 'Quête renforcée', title: u.to, sub: `Avant : ${u.from}` })),
-        ...(props.length > 0 ? [{ key: `tune:${c.today}:${props.map(p => p.q.id).join(',')}`, icon: '⚙️', kicker: 'Mise au point', title: `${props.length} ajustement${props.length > 1 ? 's' : ''} proposé${props.length > 1 ? 's' : ''}`, sub: 'Selon tes derniers jours. Touche pour voir.', onTap: () => setTuneOpen(true) }] : []),
       ]} />}
 
       {/* ---- Quêtes ---- */}
