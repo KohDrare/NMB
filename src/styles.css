@@ -2319,8 +2319,8 @@ html.glass.cahier .rd-side { color: var(--ink) !important; font-family: var(--ti
 .hero-msg > span { flex: none; }
 .hero-cal { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -2px; padding: 0 2px; }
 .hero-cal::-webkit-scrollbar { display: none; }
-.hc-ev { flex: none; display: inline-flex; align-items: center; gap: 6px; max-width: 190px; padding: 6px 10px 6px 8px; border-radius: 10px; font-size: 13px; color: var(--text);
-  background: color-mix(in srgb, var(--ec) 16%, transparent); border-left: 3px solid var(--ec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hc-ev { flex: none; display: inline-flex; align-items: center; gap: 6px; max-width: 190px; padding: 6px 10px; border-radius: 10px; font-size: 13px; color: var(--text);
+  background: color-mix(in srgb, var(--ec) 16%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hc-ev b { font-variant-numeric: tabular-nums; font-weight: 700; opacity: .75; }
 
 /* liste groupée : un seul bloc, des lignes séparées par un trait */
@@ -2336,6 +2336,6 @@ html .qgroup.qgroup .quests .quest.quest.quest + .quest::before {
 html .qgroup.qgroup .quests .quest.quest.quest::after { content: none !important; }
 html .qgroup .quest .q-ill { transform: scale(.82); }
 html.gameboy .qgroup.qgroup .quests .quest.quest.quest + .quest::before { height: 2px; background: repeating-linear-gradient(90deg, var(--l1) 0 4px, transparent 4px 8px); opacity: 1; }
-html.gameboy .hc-ev { border-radius: 2px; background: var(--l2); border-left-color: var(--l0); color: var(--l0); }
+html.gameboy .hc-ev { border-radius: 2px; background: var(--l2); color: var(--l0); }
 html.gameboy .hero-sub { border-top: 2px dashed var(--l1); }
 html.cahier .hero-sub { border-top: 1.5px dashed currentColor; }
