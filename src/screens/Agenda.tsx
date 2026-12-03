@@ -13,7 +13,7 @@ import { questFromLib } from '../lib/program';
 import { buzz, uid } from '../lib/store';
 import { dayMinute } from '../lib/game';
 import { isAllDay, isMissed, nowMinute, questKind } from '../lib/focus';
-import { CATS, CAT_KEYS, fmtDur, guessCat } from '../lib/agenda';
+import { CATS, CAT_KEYS, fmtDur, guessCat, impCat, type CatK } from '../lib/agenda';
 import { questIcon, viceBlip } from '../components/QuestArt';
 import { Chip, Modal, Panel, RankBadge, Portal } from '../components/ui';
 
@@ -193,7 +193,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
       const cals = s.calendars || [];
       const old = cals.find(x => x.url === url);
       const calName = old?.name || (/ichec/i.test(url) ? 'ICHEC' : name.replace(/^HYP - /, '').split('(')[0].trim() || 'Abonnement');
-      const cal = { id: old?.id || uid(), name: calName, importedAt: c.today, color: old?.color || CAL_COLORS[cals.length % CAL_COLORS.length], items, url, syncedAt: Date.now(), ...(old?.weight ? { weight: old.weight } : {}) };
+      const cal = { id: old?.id || uid(), name: calName, importedAt: c.today, color: old?.color || CAL_COLORS[cals.length % CAL_COLORS.length], items, url, syncedAt: Date.now(), ...(old?.weight ? { weight: old.weight } : {}), ...(old?.cat ? { cat: old.cat } : {}) };
       return { ...s, calendars: old ? cals.map(x => x.id === old.id ? cal : x) : [...cals, cal] };
     });
     if (!quiet) flash(`Abonné : ${items.length} événements. Il se met à jour tout seul.`);
@@ -209,10 +209,10 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     for (const cal of state.calendars || []) if (cal.url && Date.now() - (cal.syncedAt || 0) > 3 * 3600e3) syncSub(cal.url, true).catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(''), 6000); };
-  const calsOn = (d: string): (ImportedItem & { color: string; cal: string; w: CalWeight })[] =>
-    (state.calendars || []).flatMap(cal => cal.items.filter(i => i.date === d).map(i => ({ ...i, color: cal.color, cal: cal.name, w: cal.weight || 'normal' })));
+  const calsOn = (d: string): (ImportedItem & { color: string; cal: string; w: CalWeight; k: CatK })[] =>
+    (state.calendars || []).flatMap(cal => cal.items.filter(i => i.date === d).map(i => ({ ...i, color: cal.color, cal: cal.name, w: cal.weight || 'normal', k: impCat(i.title, cal.name, cal.cat as CatK | 'auto' | undefined) })));
 
-  type Item = { key: string; slot: SlotK; time?: string; min?: number; q?: Quest; icon: string; title: string; sub?: string; state?: 'ok' | 'miss' | 'todo'; color?: string; kind: 'quest' | 'event' | 'imp' | 'obj'; w?: CalWeight; onClick?: () => void };
+  type Item = { key: string; slot: SlotK; time?: string; min?: number; q?: Quest; icon: string; title: string; sub?: string; state?: 'ok' | 'miss' | 'todo'; color?: string; kind: 'quest' | 'event' | 'imp' | 'obj'; w?: CalWeight; ck?: CatK; onClick?: () => void };
   const itemsOn = (d: string): Item[] => {
     const off = diffDays(state.arc.start, d);
     const arc = off >= 0 && d <= arcEnd;
@@ -225,8 +225,8 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     }
     for (const e of eventsOn(state, d)) out.push({ key: 'e' + e.id, kind: 'event', slot: slotOfTime(e.time), time: e.time, min: e.dur || 60, icon: CATS[guessCat(e.title, e.cat)].icon, title: e.title,
       sub: [e.time, e.repeat === 'daily' ? 'tous les jours' : e.repeat === 'weekly' ? 'chaque semaine' : ''].filter(Boolean).join(', '), color: CATS[guessCat(e.title, e.cat)].color, onClick: () => setEvEdit(e) });
-    for (const [i, e] of calsOn(d).entries()) out.push({ key: 'c' + i, kind: 'imp', slot: e.allDay ? 'any' : slotOfTime(e.time), time: e.time, min: e.allDay ? 0 : spanMin(e.time, e.end), icon: CATS[guessCat(e.title + ' ' + e.cal)].icon, title: e.title,
-      sub: [e.allDay ? 'toute la journée' : e.time && (e.end ? `${e.time} → ${e.end}` : e.time), e.note, e.loc, e.cal].filter(Boolean).join(', '), color: guessCat(e.title + ' ' + e.cal) === 'perso' ? e.color : CATS[guessCat(e.title + ' ' + e.cal)].color, w: e.w });
+    for (const [i, e] of calsOn(d).entries()) out.push({ key: 'c' + i, kind: 'imp', slot: e.allDay ? 'any' : slotOfTime(e.time), time: e.time, min: e.allDay ? 0 : spanMin(e.time, e.end), icon: CATS[e.k].icon, title: e.title, ck: e.k,
+      sub: [e.allDay ? 'toute la journée' : e.time && (e.end ? `${e.time} → ${e.end}` : e.time), e.note, e.loc, e.cal].filter(Boolean).join(', '), color: e.k === 'perso' ? e.color : CATS[e.k].color, w: e.w });
     for (const o of state.objectives.filter(o => o.date === d)) out.push({ key: 'o' + o.id, kind: 'obj', slot: 'any', icon: '🎯', title: o.title,
       sub: o.done ? 'objectif atteint ✓' : 'échéance de ton objectif', color: 'var(--accent2)', state: o.done ? 'ok' : 'todo', onClick: () => setObEdit(o) });
     return out.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
@@ -258,7 +258,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
       out.push({ key: 'e' + e.id, cat: k, title: e.title, time: e.time, end, min: e.dur || 60, allDay: !e.time, color: C.color, icon: C.icon, label: C.label, onClick: () => setEvEdit(e) });
     }
     for (const [i, e] of calsOn(d).entries()) {
-      const k = guessCat(e.title + ' ' + e.cal), C = CATS[k];
+      const k = e.k, C = CATS[k];
       out.push({ key: 'c' + i, imp: true, w: e.w, cat: k, title: e.title, time: e.allDay ? undefined : e.time, end: e.end, min: e.allDay ? 0 : spanMin(e.time, e.end), allDay: !!e.allDay || !e.time, color: k === 'perso' ? e.color || C.color : C.color, icon: C.icon, label: e.note || e.loc || e.cal });
     }
     for (const o of state.objectives.filter(o => o.date === d && !o.done)) out.push({ key: 'o' + o.id, title: o.title, min: 0, allDay: true, color: STATS[o.stat || 'discipline'].color, icon: '🎯', label: 'Objectif', obj: true, onClick: () => setObEdit(o) });
@@ -271,7 +271,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
     const m = q ? dayMinute(q) : it.time ? toMin(it.time) : 660;
     let extra: Partial<TItem> = {};
     if (!q) {
-      const ck = guessCat(it.kind === 'imp' ? it.title + ' ' + (it.sub || '') : it.title, it.kind === 'event' ? state.events.find(e => 'e' + e.id === it.key)?.cat : undefined), C = CATS[ck];
+      const ck = it.ck || guessCat(it.title, it.kind === 'event' ? state.events.find(e => 'e' + e.id === it.key)?.cat : undefined), C = CATS[ck];
       const end = it.time ? (() => { const t = toMin(it.time) + (it.min || 60); return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; })() : undefined;
       extra = { icon: C.icon, color: it.kind === 'imp' && ck === 'perso' ? it.color : C.color, label: C.label, end };
     }
@@ -608,6 +608,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
         {(state.calendars || []).map(cal => (
           <div key={cal.id} className="imp-cal" style={{ borderLeftColor: cal.color }}>
             <div><b>{cal.name}</b><small>{cal.items.length} événements, {cal.url ? `abonné · à jour ${cal.syncedAt ? new Date(cal.syncedAt).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' }) : ''}` : `importé le ${prettyDate(cal.importedAt)}`}</small></div>
+            <div className="imp-cats">{(['auto', ...CAT_KEYS] as const).map(k => <button key={k} className={`imp-cb ${(cal.cat || 'auto') === k ? 'on' : ''}`} style={k !== 'auto' ? { ['--cc' as string]: CATS[k].color } : undefined} onClick={() => update(s => ({ ...s, calendars: (s.calendars || []).map(x => x.id === cal.id ? { ...x, cat: k } : x) }))}>{k === 'auto' ? '✨ Auto' : `${CATS[k].icon} ${CATS[k].label}`}</button>)}</div>
             <div className="imp-w">{WEIGHTS.map(w => <button key={w.k} className={`imp-wb ${(cal.weight || 'normal') === w.k ? 'on' : ''}`} onClick={() => update(s => ({ ...s, calendars: (s.calendars || []).map(x => x.id === cal.id ? { ...x, weight: w.k } : x) }))}>{w.label}</button>)}</div>
             {cal.url && <button className="btn ghost" aria-label="Actualiser" onClick={() => { setSubBusy(true); syncSub(cal.url!).catch(e => flash((e as Error).message)).finally(() => setSubBusy(false)); }}>⟳</button>}
             <button className="btn ghost danger" onClick={() => update(s => ({ ...s, calendars: (s.calendars || []).filter(x => x.id !== cal.id) }))}>Retirer</button>

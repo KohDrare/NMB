@@ -3,7 +3,7 @@ import { addDays, toKey, fromKey, weekday } from './dates';
 /* Import d'un calendrier exporté depuis Calendrier Apple (fichier .ics) — récurrences simples gérées. */
 
 export interface ImportedItem { date: string; title: string; time?: string; end?: string; allDay?: boolean; loc?: string; note?: string }
-export interface ImportedCal { id: string; name: string; importedAt: string; color: string; items: ImportedItem[]; url?: string; syncedAt?: number; weight?: CalWeight }
+export interface ImportedCal { id: string; name: string; importedAt: string; color: string; items: ImportedItem[]; url?: string; syncedAt?: number; weight?: CalWeight; cat?: string }
 export type CalWeight = 'fort' | 'normal' | 'discret';
 export const WEIGHTS: { k: CalWeight; label: string }[] = [{ k: 'fort', label: '★ Important' }, { k: 'normal', label: 'Normal' }, { k: 'discret', label: 'Discret' }];
 
