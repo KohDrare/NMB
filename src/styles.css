@@ -2339,3 +2339,31 @@ html.gameboy .qgroup.qgroup .quests .quest.quest.quest + .quest::before { height
 html.gameboy .hc-ev { border-radius: 2px; background: var(--l2); color: var(--l0); }
 html.gameboy .hero-sub { border-top: 2px dashed var(--l1); }
 html.cahier .hero-sub { border-top: 1.5px dashed currentColor; }
+
+/* ---------- Notification dans l'app (vue une seule fois) ---------- */
+.ian { position: fixed; z-index: 9000; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 10px); max-width: 520px; margin: 0 auto;
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px; cursor: pointer;
+  background: color-mix(in srgb, var(--bg, #111) 72%, transparent); color: var(--text, #fff);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+  border: 1px solid rgba(255,255,255,.14); box-shadow: 0 14px 40px rgba(0,0,0,.35);
+  animation: ian-in .45s cubic-bezier(.2,1.2,.35,1) both; }
+.ian.out { animation: ian-out .3s ease-in both; }
+.ian-ic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; font-size: 24px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.ian-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ian-t small { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.ian-t b { font-size: 15.5px; line-height: 1.25; }
+.ian-t span { font-size: 13px; opacity: .7; }
+.ian-go { font-size: 22px; opacity: .5; }
+@keyframes ian-in { from { transform: translateY(-140%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ian-out { to { transform: translateY(-140%); opacity: 0; } }
+html.light .ian { background: color-mix(in srgb, #fff 82%, transparent); border-color: rgba(0,0,0,.08); box-shadow: 0 14px 40px rgba(0,0,0,.14); }
+html.vice .ian { background: rgba(30,12,40,.78); border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+html.vice .ian-t b { font-family: var(--display); text-transform: uppercase; letter-spacing: .02em; font-size: 17px; }
+html.cahier .ian { background: #fbf8f1; color: #1d1d1f; border: 1.6px solid #1d1d1f; border-radius: 6px 14px 8px 12px; box-shadow: 3px 4px 0 rgba(0,0,0,.18); backdrop-filter: none; }
+html.gameboy .ian { background: var(--l3); color: var(--l0); border: 3px solid var(--l0); border-radius: 4px; backdrop-filter: none;
+  box-shadow: inset 0 0 0 3px var(--l3), inset 0 0 0 5px var(--l0), 0 4px 0 var(--shell2); font-family: var(--body); }
+html.gameboy .ian-t small { color: var(--l1); font-family: 'Press Start 2P', monospace; font-size: 8px; }
+html.gameboy .ian-ic { background: var(--l2); border-radius: 2px; }
+
+.hero-tune { align-self: flex-start; background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.hero-tune span { opacity: .6; margin-left: 2px; }

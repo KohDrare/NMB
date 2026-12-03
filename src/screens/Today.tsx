@@ -14,6 +14,7 @@ import { Bar, Panel, RankBadge, Ring } from '../components/ui';
 import { ProgramBuilder } from '../components/ProgramBuilder';
 import { QuestEditor } from '../components/QuestEditor';
 import { WhyCards } from '../components/WhyCards';
+import { InAppNotif, type Notice } from '../components/InAppNotif';
 import { whyCards } from '../lib/why';
 import { uid } from '../lib/store';
 import { isAllDay, isMissed, nowMinute, pickNow, questKind, systemLine } from '../lib/focus';
@@ -191,10 +192,12 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
         {(() => {
           const ev = (state.calendars || []).flatMap(cal => cal.items.filter(i => i.date === day).map(i => ({ ...i, color: cal.color })))
             .sort((a, b) => (a.allDay ? '' : a.time || '').localeCompare(b.allDay ? '' : b.time || ''));
-          if (!sys && !ev.length) return null;
+          const tune = props.length > 0 && offset === 0;
+          if (!sys && !ev.length && !tune) return null;
           return (
             <div className="hero-sub">
               {sys && <p className={`hero-msg ${sys.tone}`}><span>{sys.icon}</span>{sys.text}</p>}
+              {tune && <button className="hero-tune" onClick={() => setTuneOpen(true)}>⚙️ {props.length} ajustement{props.length > 1 ? 's' : ''} proposé{props.length > 1 ? 's' : ''} <span>›</span></button>}
               {ev.length > 0 && (
                 <div className="hero-cal" aria-label="Aujourd’hui dans ton calendrier">
                   {ev.map((e, i) => (
@@ -209,19 +212,11 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
         })()}
       </div>
 
-      {ch.unlocked.length > 0 && (
-        <Panel label="NOUVELLE QUÊTE DÉBLOQUÉE" className="unlock">
-          {ch.unlocked.map(q => (
-            <div key={q.id} className="ul-row"><span className="ul-ic">{q.icon}</span><div><b>{q.name}{q.target ? ` ${q.target} ${q.unit}` : ''}</b><small className="muted">Rang {q.rank}, +{RANK_XP[q.rank]} XP, {STATS[q.stat].label}</small></div></div>
-          ))}
-        </Panel>
-      )}
-
-      {props.length > 0 && offset === 0 && (
-        <button className="tune-banner" onClick={() => setTuneOpen(true)}>
-          <span>⚙️</span><div><b>Mise au point disponible</b><small>{props.length} ajustement{props.length > 1 ? 's' : ''} proposé{props.length > 1 ? 's' : ''} selon tes derniers jours</small></div><span className="chev">›</span>
-        </button>
-      )}
+      {offset === 0 && <InAppNotif notices={[
+        ...ch.unlocked.map((q): Notice => ({ key: `unlock:${day}:${q.id}`, icon: q.icon, kicker: 'Nouvelle quête débloquée', title: `${q.name}${q.target ? ` ${q.target} ${q.unit || ''}` : ''}`, sub: `Rang ${q.rank}, +${RANK_XP[q.rank]} XP, ${STATS[q.stat].label}` })),
+        ...ch.upgraded.map((u): Notice => ({ key: `up:${day}:${u.q.id}`, icon: u.q.icon, kicker: 'Quête renforcée', title: u.to, sub: `Avant : ${u.from}` })),
+        ...(props.length > 0 ? [{ key: `tune:${c.today}:${props.map(p => p.q.id).join(',')}`, icon: '⚙️', kicker: 'Mise au point', title: `${props.length} ajustement${props.length > 1 ? 's' : ''} proposé${props.length > 1 ? 's' : ''}`, sub: 'Selon tes derniers jours. Touche pour voir.', onTap: () => setTuneOpen(true) }] : []),
+      ]} />}
 
       {/* ---- Quêtes ---- */}
 
