@@ -158,6 +158,7 @@ export function Settings({ state, c, update, replace, acct, part }: {
             ['pixel', 'Pixel', 'Le Système façon Solo Leveling.', '⚔️'],
             ['cahier', 'Cahier', 'Une feuille de cahier, au crayon et au stylo bille.', '✏️'],
             ['epure', 'Épure', 'Simple et efficace : cartes blanches, couleurs douces.', '☁️'],
+            ['gameboy', 'Game Boy', 'L’écran vert à 4 tons, la coque en plastique et le bouton A.', '🎮'],
           ] as const).map(([k, name, desc, ic]) => (
             <button key={k} className={`ui-style ${(state.ui || 'glass') === k ? 'on' : ''} ui-${k}`} onClick={() => update(s => ({ ...s, ui: k }))}>
               <span className="ui-prev"><i /><i /><i /></span>
@@ -178,6 +179,18 @@ export function Settings({ state, c, update, replace, acct, part }: {
                 <button key={k} className={(state.viceDeco || 'design') === k ? 'on' : ''} onClick={() => update(s => ({ ...s, viceDeco: k }))}>{l}</button>)}
             </div>
           </div>
+        ) : state.ui === 'gameboy' ? (
+          <div className="field" style={{ marginTop: 14 }}><span>Coque</span>
+            <div className="vbg-grid gb-shells">
+              {([['dmg', 'Classique', '#d3d1ca'], ['atomic', 'Atomic', '#7a5fb0'], ['berry', 'Framboise', '#c8285e'], ['teal', 'Turquoise', '#1aa3a3'], ['kiwi', 'Kiwi', '#a9cf3a'], ['dandelion', 'Pissenlit', '#f4c51f'], ['noir', 'Noir', '#2b2b30'], ['pocket', 'Argent', '#b9bcc4']] as const).map(([k, l, c]) =>
+                <button key={k} className={`vbg ${(state.gbShell || 'dmg') === k ? 'on' : ''}`} style={{ background: c }} onClick={() => update(s => ({ ...s, gbShell: k }))}><span>{l}</span></button>)}
+            </div>
+            <span style={{ marginTop: 12, display: 'block' }}>Écran</span>
+            <div className="seg three" style={{ marginTop: 6 }}>
+              {([['vert', 'Vert d’origine'], ['pocket', 'Pocket'], ['light', 'Light']] as const).map(([k, l]) =>
+                <button key={k} className={(state.gbScreen || 'vert') === k ? 'on' : ''} onClick={() => update(s => ({ ...s, gbScreen: k }))}>{l}</button>)}
+            </div>
+          </div>
         ) : <>
         <div className="field" style={{ marginTop: 14 }}><span>Mode</span>
           <div className="seg three">
@@ -193,7 +206,7 @@ export function Settings({ state, c, update, replace, acct, part }: {
 
       {state.ui === 'vice' && <MusicPanel state={state} update={update} />}
 
-      {state.ui !== 'vice' && state.ui !== 'cahier' && state.ui !== 'epure' && <Panel label="THÈME">
+      {state.ui !== 'vice' && state.ui !== 'cahier' && state.ui !== 'epure' && state.ui !== 'gameboy' && <Panel label="THÈME">
         <div className="themes">
           {(Object.keys(THEMES) as ThemeKey[]).map(k => (
             <button key={k} className={`theme ${state.theme === k ? 'on' : ''}`} onClick={() => update(s => ({ ...s, theme: k }))}

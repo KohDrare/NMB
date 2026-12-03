@@ -118,6 +118,7 @@ export default function App() {
   setArtUi(ui);
   useEffect(() => setUiStyle(ui), [ui]);
   useEffect(() => { document.documentElement.dataset.vbg = state.viceBg || 'couchant'; document.documentElement.dataset.vdeco = state.viceDeco || 'design'; }, [state.viceBg, state.viceDeco]);
+  useEffect(() => { document.documentElement.dataset.gbshell = state.gbShell || 'dmg'; document.documentElement.dataset.gbscreen = state.gbScreen || 'vert'; }, [state.gbShell, state.gbScreen]);
   const stateRef = useRef(state); stateRef.current = state;
   /* notifications : renvoie les rappels au serveur quand l'état change (et à chaque retour dans l'app) */
   useEffect(() => { const t = setTimeout(() => { syncPush(state).catch(() => {}); }, 800); return () => clearTimeout(t); }, [state]);

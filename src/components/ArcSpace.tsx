@@ -425,6 +425,37 @@ function bubblePath(ctx: CanvasRenderingContext2D, b: B, r: number, t: number) {
 }
 
 /* Thème Cahier : la bulle dessinée au crayon (double trait, hachures, écriture à la main) */
+/* Game Boy : bulle en gros pixels, 4 tons de l'écran */
+function pixelBubble(ctx: CanvasRenderingContext2D, b: B, r: number) {
+  const cs = getComputedStyle(document.documentElement);
+  const L = [0, 1, 2, 3].map(i => cs.getPropertyValue(`--l${i}`).trim() || ['#0f380f', '#306230', '#8bac0f', '#9bbc0f'][i]);
+  const px = Math.max(4, Math.round(r / 9)), n = Math.ceil(r / px) + 1;
+  for (let gy = -n; gy <= n; gy++) for (let gx = -n; gx <= n; gx++) {
+    const cx = (gx + .5) * px, cy = (gy + .5) * px, d = Math.hypot(cx, cy);
+    if (d > r) continue;
+    // contour sombre, ombre en bas à droite, reflet en haut à gauche
+    let c = L[3];
+    if (d > r - px * 1.05) c = L[0];
+    else if (cx + cy > r * .55 && d > r * .45) c = L[2];
+    else if (cx < -r * .3 && cy < -r * .3 && d > r * .4 && d < r * .62) c = '#ffffff';
+    ctx.fillStyle = c; ctx.fillRect(Math.round(gx * px), Math.round(gy * px), px, px);
+  }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = L[0];
+  if (b.label.trim()) {
+    ctx.font = `400 ${Math.max(7, Math.min(10, r / 7))}px 'Press Start 2P', monospace`;
+    ctx.fillText(b.tag, 0, -r * .5);
+    const fs = Math.max(12, Math.min(22, r / 3.4));
+    ctx.font = `600 ${fs}px 'Pixelify Sans', monospace`;
+    const words = b.label.split(/\s+/), lines: string[] = []; let cur = '';
+    for (const w of words) { const tt = cur ? cur + ' ' + w : w; if (ctx.measureText(tt).width > r * 1.4 && cur) { lines.push(cur); cur = w; } else cur = tt; }
+    if (cur) lines.push(cur);
+    const shown = lines.slice(0, 2); if (lines.length > 2) shown[1] += '…';
+    const lh = fs * 1.1, y0 = -((shown.length - 1) * lh) / 2 + (b.sub ? -fs * .2 : 0);
+    shown.forEach((l, i) => ctx.fillText(l, 0, y0 + i * lh, r * 1.55));
+    if (b.sub) { ctx.font = `400 ${Math.max(10, Math.min(13, r / 5))}px 'Pixelify Sans', monospace`; ctx.fillStyle = L[1]; ctx.fillText(b.sub, 0, y0 + shown.length * lh + 2, r * 1.5); }
+  } else { ctx.font = `400 ${Math.max(8, Math.min(14, r / 4))}px 'Press Start 2P', monospace`; ctx.fillText(b.tag, 0, 0); }
+}
+
 function sketch(ctx: CanvasRenderingContext2D, b: B, r: number, t: number) {
   const light = document.documentElement.classList.contains('light');
   const ink = light ? '#1d1f24' : '#ecebe5', paper = light ? '#f6f1e4' : '#1c1b19';
@@ -497,6 +528,7 @@ function draw(ctx: CanvasRenderingContext2D, b: B, font: string, t: number) {
   ctx.save(); ctx.translate(b.x, y);
   const rc = document.documentElement.classList;
   if (rc.contains('cahier')) { sketch(ctx, b, r, t); ctx.restore(); return; }
+  if (rc.contains('gameboy')) { pixelBubble(ctx, b, r); ctx.restore(); return; }
   if (!rc.contains('glass')) { hexa(ctx, b, r, t); ctx.restore(); return; }
   const dayText = rc.contains('light') && !rc.contains('vice');   // Liquid Glass en mode jour : texte sombre
 

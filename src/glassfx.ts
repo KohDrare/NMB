@@ -92,7 +92,7 @@ function install() {
   }, { passive: true });
 }
 
-export type UiStyle = 'pixel' | 'glass' | 'vice' | 'cahier' | 'epure';
+export type UiStyle = 'pixel' | 'glass' | 'vice' | 'cahier' | 'epure' | 'gameboy';
 
 /** Applique le style de l'interface choisi dans les Réglages. */
 export function setUiStyle(style: UiStyle) {
@@ -103,6 +103,7 @@ export function setUiStyle(style: UiStyle) {
   root.classList.toggle('vice', style === 'vice');
   root.classList.toggle('cahier', style === 'cahier');
   root.classList.toggle('epure', style === 'epure');
+  root.classList.toggle('gameboy', style === 'gameboy');
   if (style === 'vice') root.classList.remove('tb-min');
   // La lentille SVG dans backdrop-filter ne marche que sur Chromium (pas Safari / iPhone)
   const reduce = matchMedia('(prefers-reduced-transparency: reduce)').matches;

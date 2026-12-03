@@ -1,0 +1,221 @@
+/* =====================================================================
+   NMB · Game Boy — la console de poche de 1989
+   La page = la coque en plastique. Chaque carte = un petit écran LCD
+   vert à 4 tons, posé dans son cadre gris foncé (coin bas-droit arrondi
+   comme sur l'original). Polices pixel, bouton A magenta, grille du haut-
+   parleur en bas à droite. Se pose sur la mise en page « glass ».
+   ===================================================================== */
+
+/* ---------- Écrans : 4 tons, du plus sombre au plus clair ---------- */
+html.gameboy { --l0: #0f380f; --l1: #306230; --l2: #8bac0f; --l3: #9bbc0f; }
+html.gameboy[data-gbscreen='pocket'] { --l0: #1e1f1a; --l1: #56584d; --l2: #a4a796; --l3: #c9ccbb; }
+html.gameboy[data-gbscreen='light'] { --l0: #06332e; --l1: #157266; --l2: #3bb8a2; --l3: #73dcc6; }
+
+/* ---------- Coques ---------- */
+html.gameboy { --shell: #d3d1ca; --shell2: #b5b3ac; --ink: #2b2d7c; --bezel: #5b5d6c; }
+html.gameboy[data-gbshell='atomic'] { --shell: #7a5fb0; --shell2: #5a4290; --ink: #fff; --bezel: #3f305f; }
+html.gameboy[data-gbshell='berry'] { --shell: #c8285e; --shell2: #9c1a45; --ink: #fff; --bezel: #4a1428; }
+html.gameboy[data-gbshell='teal'] { --shell: #1aa3a3; --shell2: #11807f; --ink: #fff; --bezel: #0b4747; }
+html.gameboy[data-gbshell='kiwi'] { --shell: #a9cf3a; --shell2: #87aa22; --ink: #1d3a0a; --bezel: #3d4a1a; }
+html.gameboy[data-gbshell='dandelion'] { --shell: #f4c51f; --shell2: #d4a30c; --ink: #3a2a00; --bezel: #5a4a1e; }
+html.gameboy[data-gbshell='noir'] { --shell: #2b2b30; --shell2: #1d1d21; --ink: #ececf2; --bezel: #111114; }
+html.gameboy[data-gbshell='pocket'] { --shell: #b9bcc4; --shell2: #9a9ea8; --ink: #22242c; --bezel: #3c3e48; }
+
+html.glass.gameboy {
+  --display: 'Press Start 2P', monospace;
+  --body: 'Pixelify Sans', 'Press Start 2P', monospace;
+  --mono: 'Pixelify Sans', monospace;
+  --text: var(--l0); --muted: color-mix(in srgb, var(--l1) 92%, var(--l3)); --tertiary: color-mix(in srgb, var(--l1) 55%, var(--l3));
+  --group: var(--l3); --group2: var(--l2); --panel: var(--l3);
+  --fill: color-mix(in srgb, var(--l1) 22%, transparent); --fill2: color-mix(in srgb, var(--l1) 12%, transparent);
+  --sep: color-mix(in srgb, var(--l0) 25%, transparent); --line: var(--sep);
+  --good: var(--l0); --warn: var(--l1); --bad: #a8235a;
+  --gb-a: #a8235a;
+  --gb-r: 8px 8px 26px 8px;   /* le coin bas-droit arrondi de la Game Boy */
+  --gb-lcd: linear-gradient(color-mix(in srgb, var(--l0) 6%, transparent) 1px, transparent 1px) 0 0 / 3px 3px,
+            linear-gradient(90deg, color-mix(in srgb, var(--l0) 6%, transparent) 1px, transparent 1px) 0 0 / 3px 3px,
+            var(--l3);
+  --gb-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l0) 20%, transparent), inset 3px 3px 0 color-mix(in srgb, var(--l0) 10%, transparent), 0 3px 0 var(--shell2);
+  --lg-blur: none; --lg-bg: var(--l3); --lg-edge: none; --lg-shadow: var(--gb-shadow);
+  font-family: var(--body);
+  letter-spacing: 0;
+  -webkit-font-smoothing: none;
+
+  /* ---------- La coque ---------- */
+  & body {
+    background:
+      radial-gradient(120% 70% at 30% 0%, rgba(255,255,255,.22), transparent 60%),
+      radial-gradient(90% 50% at 100% 100%, rgba(0,0,0,.10), transparent 70%),
+      var(--shell);
+    background-attachment: fixed;
+    color: var(--text);
+  }
+  /* grille du haut-parleur, en bas à droite, comme sur la console */
+  & body::after {
+    content: ''; position: fixed; right: -18px; bottom: 96px; width: 120px; height: 70px; pointer-events: none; z-index: -1;
+    transform: rotate(-30deg); opacity: .55;
+    background: repeating-linear-gradient(90deg, transparent 0 9px, var(--shell2) 9px 15px, transparent 15px 24px);
+    -webkit-mask: linear-gradient(#000, #000); border-radius: 6px;
+  }
+  &[data-gbshell='atomic'] body {
+    background:
+      radial-gradient(120% 70% at 30% 0%, rgba(255,255,255,.25), transparent 60%),
+      repeating-linear-gradient(115deg, rgba(255,255,255,.03) 0 2px, transparent 2px 14px),
+      linear-gradient(160deg, #8c72c4, #5f4596);
+    background-attachment: fixed;
+  }
+  & .bg-fx, & .scroll-edge, & .tabbar::before { display: none !important; }
+
+  /* ---------- Typo ---------- */
+  & .screen-title, & .ap-title, & .lg-title, & .me-h { font-family: var(--display) !important; font-weight: 400 !important; font-size: 17px !important; line-height: 1.5 !important; letter-spacing: 0 !important; text-transform: uppercase !important; color: var(--ink) !important; }
+  & .rsec, & .day-h, & .panel-label span:first-child, & .rules-h, & .now-h b { font-family: var(--display) !important; font-weight: 400 !important; font-size: 9px !important; letter-spacing: .04em !important; text-transform: uppercase !important; color: var(--ink) !important; }
+  & .panel .panel-label span:first-child, & .panel .rules-h, & .now-box .now-h b { color: var(--l0) !important; }
+  & .muted { color: var(--muted) !important; }
+  & .q-name, & .quest .q-title { font-family: var(--body); font-weight: 600; letter-spacing: 0; text-transform: none !important; }
+  & .mono { font-family: var(--mono); letter-spacing: 0; }
+  & em { color: var(--l1); font-style: normal; }
+  & .ph-name { font-family: var(--display) !important; font-size: 16px !important; color: var(--ink) !important; text-transform: uppercase; }
+  & .ph-class { color: var(--ink) !important; opacity: .75; }
+  & ::selection { background: var(--l1); color: var(--l3); }
+
+  /* ---------- Chaque carte = un écran dans son cadre ---------- */
+  & .panel, & .tune-banner, & .sys-line, & .rules, & .done-fold, & .kpi, & .rcard, & .rmaster, & .rduel, & .parole-day,
+  & .me-tile, & .me-now, & .me-attr, & .me-badge, & .me-in, & .me-menu, & .qh-card, & .wk-next, & .wk-day, & .imp-cal, & .sheet-btn,
+  & .insight, & .nt-row, & .tl-tips, & .tl-wave, & .day-card, & .me-card, & .catchup, & .arc-hero, & .qstat, & .holds, & .ui-style, & .theme,
+  & .help-card, & .r, & .master, & .rx, & .fold, & .duel, & .creed, & .algo, & .chain-box, & .whyc-face, & .ms-lesson, & .preset, & .opt, & .gg,
+  & .now-box, & .today-cal, & .me-hero, & .rhero, & .unlock, & .tl-card, & .tool {
+    background: var(--gb-lcd) !important; color: var(--l0) !important;
+    border: 4px solid var(--bezel) !important; border-radius: var(--gb-r) !important;
+    box-shadow: var(--gb-shadow) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  }
+  & .panel .panel, & .panel .qstat, & .panel .rule { border-width: 0 !important; box-shadow: none !important; background: color-mix(in srgb, var(--l2) 45%, var(--l3)) !important; border-radius: 4px !important; }
+  & .mantra-card, & .panel.journal { background: none !important; box-shadow: none !important; border: 0 !important; }
+  & .panel *, & .now-box *, & .arc-hero *, & .tune-banner *, & .quest * { --text: var(--l0); }
+
+  /* ---------- L'en-tête du jour = l'écran de la console ---------- */
+  & .arc-hero { position: relative; padding-top: 30px !important; border-width: 12px 12px 14px !important; border-radius: 10px 10px 40px 10px !important; }
+  & .arc-hero::before {
+    content: 'DOT MATRIX WITH STEREO SOUND'; position: absolute; top: -9px; left: 26px; right: 8px; height: 10px;
+    font: 400 6px/10px 'Press Start 2P', monospace; color: #b7b9c6; letter-spacing: .02em; white-space: nowrap; overflow: hidden;
+    background: linear-gradient(var(--gb-a), var(--gb-a)) 0 3px / 100% 1px no-repeat, linear-gradient(#253b8c, #253b8c) 0 6px / 100% 1px no-repeat;
+    padding-left: 0; text-indent: 0;
+  }
+  & .arc-hero::after {
+    content: ''; position: absolute; left: -9px; top: 26px; width: 6px; height: 6px; border-radius: 50%;
+    background: #ff2a2a; box-shadow: 0 0 6px 1px rgba(255, 40, 40, .8);
+    animation: gb-led 4s steps(1) infinite;
+  }
+  & .arc-num { background: none !important; -webkit-text-fill-color: var(--l0) !important; color: var(--l0) !important; filter: none !important; font-family: 'Press Start 2P', monospace !important; font-weight: 400 !important; letter-spacing: 0 !important; font-size: 52px !important; text-shadow: 2px 2px 0 var(--l2); }
+  & .arc-label, & .arc-of { font-family: 'Press Start 2P', monospace !important; color: var(--l1) !important; font-size: 9px !important; }
+  & .ring-big { font-family: 'Press Start 2P', monospace !important; color: var(--l0) !important; font-size: 18px !important; }
+  & .ph-stats .pill { background: var(--l3) !important; border: 3px solid var(--bezel) !important; border-radius: 6px !important; box-shadow: 0 2px 0 var(--shell2) !important; color: var(--l0) !important; font-family: 'Press Start 2P', monospace; font-size: 10px; backdrop-filter: none !important; }
+  & svg circle { stroke-linecap: butt !important; }
+
+  /* ---------- Quêtes ---------- */
+  & .quests.quests { gap: 12px; }
+  & .quest, & .quests .quest.quest {
+    --stat: var(--l1) !important;
+    background: var(--gb-lcd) !important; color: var(--l0) !important;
+    border: 4px solid var(--bezel) !important; border-radius: var(--gb-r) !important; box-shadow: var(--gb-shadow) !important; backdrop-filter: none !important; }
+  & .quest + .quest::after { content: none !important; }
+  & .quest.done { opacity: 1; }
+  & .quest.done .q-name { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--l1) !important; }
+  & .q-ill { background: none !important; box-shadow: none !important; }
+  & .q-ill img, & img[src*='quest-icons-gb'] { filter: none !important; image-rendering: pixelated; image-rendering: crisp-edges; }
+  & .q-check { border-radius: 2px !important; border: 3px solid var(--l0) !important; background: var(--l3) !important; box-shadow: 2px 2px 0 var(--l2) !important; color: var(--l3) !important; }
+  & .quest.done .q-check { background: var(--l0) !important; border-color: var(--l0) !important; }
+  & .q-per, & .q-meta { color: var(--l1) !important; }
+  & .q-stat, & .q-sk { color: var(--l0) !important; font-family: 'Press Start 2P', monospace; font-size: 8px; }
+  & .q-bar, & .q-prog, & progress { background: var(--l2) !important; border-radius: 0 !important; }
+  & [class*='bar'] > i, & [class*='bar'] > span:only-child { border-radius: 0 !important; }
+
+  /* toutes les couleurs d'attribut redeviennent des tons de l'écran */
+  & .rcard, & .rmaster, & .me-attr, & .me-hero, & .tw-pill, & .wk-next, & .dv-ev, & .qh-card { --ic: var(--l1) !important; --ac: var(--l1) !important; --hc: var(--l1) !important; --stat: var(--l1) !important; }
+
+  /* ---------- Bulles de dialogue façon jeu de rôle ---------- */
+  & .tune-banner, & .sys-line, & .now-box, & .toast, & .sys-pop, & .insight {
+    border: 3px solid var(--l0) !important; border-radius: 4px !important;
+    box-shadow: inset 0 0 0 3px var(--l3), inset 0 0 0 5px var(--l0), 0 3px 0 var(--shell2) !important;
+    background: var(--l3) !important; position: relative;
+  }
+  & .now-box::after, & .tune-banner::after {
+    content: ''; position: absolute; right: 14px; bottom: 9px; width: 0; height: 0;
+    border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid var(--l0);
+    animation: gb-blink 1s steps(1) infinite;
+  }
+
+  /* ---------- Boutons : A magenta, SELECT / START gris ---------- */
+  & .btn { border-radius: 99px !important; border: 0 !important; background: var(--bezel) !important; color: #e8e8ee !important; box-shadow: 0 3px 0 rgba(0,0,0,.35) !important; font-family: 'Press Start 2P', monospace !important; font-size: 9px !important; font-weight: 400 !important; text-transform: uppercase !important; letter-spacing: .04em !important; backdrop-filter: none !important; }
+  & .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.35) !important; }
+  & .btn.primary { background: radial-gradient(circle at 35% 30%, #d04a80, var(--gb-a) 60%) !important; color: #fff !important; box-shadow: 0 3px 0 #6d1238, inset 0 -2px 0 rgba(0,0,0,.2) !important; }
+  & .btn.danger, & .btn.ghost.danger { color: #ffb3cf !important; }
+  & .seg { background: var(--bezel) !important; border: 0 !important; border-radius: 6px !important; box-shadow: 0 3px 0 var(--shell2) !important; backdrop-filter: none !important; padding: 3px; }
+  & .seg button { border-radius: 3px !important; color: #c9cad6 !important; font-family: var(--body); }
+  & .seg button.on { background: var(--l3) !important; color: var(--l0) !important; box-shadow: inset 0 0 0 2px var(--l0) !important; }
+  & .chip { border-radius: 3px !important; background: var(--fill) !important; border: 2px solid var(--l1) !important; color: var(--l0) !important; }
+  & .chip.on, & .chip.active { background: var(--l0) !important; color: var(--l3) !important; }
+  & .icon-btn, & .ap-pill { background: var(--bezel) !important; border: 0 !important; border-radius: 50% !important; box-shadow: 0 3px 0 rgba(0,0,0,.35) !important; color: #e8e8ee !important; backdrop-filter: none !important; }
+  & .field input, & .field textarea, & .input, & input, & textarea { background: var(--l3) !important; border: 3px solid var(--l0) !important; border-radius: 2px !important; color: var(--l0) !important; font-family: var(--body) !important; }
+  & .field > span { color: var(--l0); }
+  & .rule-st { border-radius: 3px !important; font-family: 'Press Start 2P', monospace; font-size: 8px; background: var(--l0) !important; color: var(--l3) !important; }
+  & .rule { border-radius: 3px !important; background: color-mix(in srgb, var(--l2) 45%, var(--l3)) !important; }
+
+  /* ---------- Barre d'onglets = la croix et les boutons ---------- */
+  & .tabbar-pill { background: var(--bezel) !important; border: 0 !important; border-radius: 12px 12px 30px 12px !important; box-shadow: 0 4px 0 rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.08) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  & .tabbar-pill::before, & .tabbar-pill::after { display: none !important; }
+  & .tb-ind { background: var(--l3) !important; box-shadow: inset 0 0 0 2px var(--l0) !important; border-radius: 4px !important; }
+  & .tabbar button { color: #a9abb8 !important; font-family: var(--body); }
+  & .tabbar button.on { color: var(--l0) !important; }
+  & .nav-compact-in { background: var(--bezel) !important; box-shadow: 0 3px 0 rgba(0,0,0,.35) !important; color: #e8e8ee !important; border: 0 !important; }
+  & .fab, & .wheel-btn, & .tb-fab { background: radial-gradient(circle at 35% 30%, #d04a80, var(--gb-a) 60%) !important; color: #fff !important; border: 0 !important; box-shadow: 0 4px 0 #6d1238 !important; }
+
+  /* ---------- Agenda ---------- */
+  & .tw-d b { border-radius: 3px; font-family: 'Press Start 2P', monospace; font-weight: 400; font-size: 11px; }
+  & .tw-d.today b { background: var(--l0) !important; color: var(--l3) !important; box-shadow: none; }
+  & .tw-pill { border-radius: 3px !important; background: var(--l3) !important; border: 2px solid var(--l0) !important; color: var(--l0) !important; box-shadow: 2px 2px 0 color-mix(in srgb, var(--l0) 40%, transparent) !important; }
+  & .tw-pill.k-quest.ok { background: var(--l2) !important; }
+  & .tw-pill.next { background: var(--l0) !important; color: var(--l3) !important; animation: none !important; }
+  & .dv-ev { border-radius: 3px !important; border: 2px solid var(--l0) !important; background: var(--l3) !important; color: var(--l0) !important; }
+  & .dv-now { background: var(--gb-a) !important; }
+  & .tm-sheet, & .pk-sheet, & .modal { background: var(--gb-lcd) !important; color: var(--l0) !important; border: 6px solid var(--bezel) !important; border-bottom: 0 !important; border-radius: 14px 14px 0 0 !important; box-shadow: 0 -6px 0 var(--shell2) !important; backdrop-filter: none !important; }
+  & .ap-chip { border-radius: 2px !important; }
+  & .ap-cell.today .ap-n { background: var(--l0) !important; color: var(--l3) !important; border-radius: 3px !important; }
+  & .modal-back { background: color-mix(in srgb, var(--shell) 55%, transparent) !important; backdrop-filter: none !important; }
+
+  /* ---------- Rise, Moi, stats ---------- */
+  & .rc-txt b, & .rmaster b, & .rduel, & .me-attr-h b { color: var(--l0) !important; }
+  & .me-hero-glow { display: none; }
+  & .me-attr.top { outline: 3px solid var(--l0); outline-offset: -7px; }
+  & .me-badge.on span { background: var(--l0); color: var(--l3); border-radius: 3px; box-shadow: none; }
+  & .qh-c { border-radius: 0 !important; }
+  & .qh-c.off, & .qh-c.miss { background: color-mix(in srgb, var(--l2) 50%, var(--l3)) !important; }
+  & .qh-today { border-radius: 0 !important; }
+  & .tl-ring .fg { filter: none; }
+  & .ui-style b, & .ui-style small { color: var(--l0) !important; }
+
+  /* « Maintenant » : juste un titre, la quête dessous est déjà un écran */
+  & .now-box { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+  & .now-box::after { content: none !important; }
+  & .rules-h, & .rules-h * { font-size: 9px !important; line-height: 1.6 !important; }
+  & .as-sky { display: none !important; }
+  & .as { color: var(--ink) !important; --as-light: var(--ink); --as-hi: var(--gb-a); }
+  & .as-title, & .as-title * { font-family: 'Press Start 2P', monospace !important; font-style: normal !important; color: var(--ink) !important; -webkit-text-fill-color: var(--ink) !important; background: none !important; text-shadow: 3px 3px 0 var(--shell2) !important; }
+  & .as-title em { font-size: .6em !important; }
+
+  /* citations : police lisible, pas la police titre */
+  & .mantra-card, & .mantra-card *, & .parole-day, & .parole-day *, & .quote, & .quote * { font-family: var(--body) !important; font-style: normal !important; color: var(--ink); }
+  & .parole-day, & .parole-day * { color: var(--l0); }
+  & .mantra-card p, & .mantra-card blockquote { font-size: 20px !important; line-height: 1.35 !important; font-weight: 600 !important; }
+
+  /* les émojis passent en vert de l'écran */
+  & .q-ill, & .ph-stats .pill, & .sn-ic, & .ul-ic { filter: none; }
+}
+
+@keyframes gb-blink { 50% { opacity: 0; } }
+@keyframes gb-led { 0%, 92% { opacity: 1; } 93%, 100% { opacity: .35; } }
+
+/* aperçu dans les réglages */
+.ui-gameboy .ui-prev { background: #d3d1ca; }
+.ui-gameboy .ui-prev i { background: #9bbc0f; border: 3px solid #5b5d6c; border-radius: 4px 4px 12px 4px; }
+.ui-gameboy .ui-prev i:nth-child(3) { background: #a8235a; border-color: #6d1238; border-radius: 50%; }
+.gb-shells .vbg span { text-shadow: 0 1px 2px rgba(0,0,0,.5); }

@@ -136,16 +136,18 @@ const VICE = { accent: '#ff6fb5', accent2: '#4fe3c1', bg: '#33163f' };
 const CAHIER = { accent: '#2346b8', accent2: '#c0392b', bg: '#1b1b1d' };
 /** Thème Épure : simple, blanc, pastel, indigo. */
 const EPURE = { accent: '#5b5ff0', accent2: '#2fb67c', bg: '#0f1116' };
+/** Thème Game Boy : écran vert à 4 tons, coque en plastique, bouton A magenta. */
+const GAMEBOY = { accent: '#306230', accent2: '#a8235a', bg: '#cfcdc6' };
 
 export function applyTheme(t: ThemeKey, mode: 'dark' | 'light' | 'auto' = 'dark', ui?: string) {
-  const th = ui === 'vice' ? { ...THEMES[t], ...VICE } : ui === 'cahier' ? { ...THEMES[t], ...CAHIER } : ui === 'epure' ? { ...THEMES[t], ...EPURE } : THEMES[t];
-  const light = ui !== 'vice' && (mode === 'light' || (mode === 'auto' && prefersLight()));
+  const th = ui === 'vice' ? { ...THEMES[t], ...VICE } : ui === 'cahier' ? { ...THEMES[t], ...CAHIER } : ui === 'epure' ? { ...THEMES[t], ...EPURE } : ui === 'gameboy' ? { ...THEMES[t], ...GAMEBOY } : THEMES[t];
+  const light = ui === 'gameboy' || (ui !== 'vice' && (mode === 'light' || (mode === 'auto' && prefersLight())));
   const root = document.documentElement, r = root.style;
   root.classList.toggle('light', light);
-  r.setProperty('--accent', ui === 'epure' ? (light ? th.accent : '#8b8eff') : ui === 'cahier' ? (light ? th.accent : '#8fb0ff') : light ? deepen(th.accent, .32) : th.accent);
-  r.setProperty('--accent2', light ? deepen(th.accent2, .25) : th.accent2);
+  r.setProperty('--accent', ui === 'gameboy' ? th.accent : ui === 'epure' ? (light ? th.accent : '#8b8eff') : ui === 'cahier' ? (light ? th.accent : '#8fb0ff') : light ? deepen(th.accent, .32) : th.accent);
+  r.setProperty('--accent2', ui === 'gameboy' ? th.accent2 : light ? deepen(th.accent2, .25) : th.accent2);
   r.setProperty('--glow', 'transparent');   // pas de halos décoratifs
-  const bg = light ? (ui === 'vice' ? '#fde3ef' : ui === 'cahier' ? '#f6f1e4' : ui === 'epure' ? '#eef1fb' : '#f2f2f7') : th.bg;
+  const bg = ui === 'gameboy' ? th.bg : light ? (ui === 'vice' ? '#fde3ef' : ui === 'cahier' ? '#f6f1e4' : ui === 'epure' ? '#eef1fb' : '#f2f2f7') : th.bg;
   r.setProperty('--bg', bg);
   r.setProperty('color-scheme', light ? 'light' : 'dark');
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', bg);

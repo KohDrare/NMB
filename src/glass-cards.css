@@ -5,7 +5,7 @@
    Seulement le thème Liquid Glass (pas Vice, Cahier ni Épure).
    ===================================================================== */
 
-html.glass:not(.vice):not(.cahier):not(.epure) {
+html.glass:not(.vice):not(.cahier):not(.epure):not(.gameboy) {
   --gc-bg: linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,.05) 55%, rgba(255,255,255,.08));
   --gc-edge: inset 1px 1px 0 -.5px rgba(255,255,255,.5), inset -1px -1px 0 -.5px rgba(255,255,255,.22), inset 0 0 0 .5px rgba(255,255,255,.14);
   --gc-shadow: 0 10px 30px -12px rgba(0,0,0,.55);
@@ -43,7 +43,7 @@ html.glass:not(.vice):not(.cahier):not(.epure) {
 }
 
 /* ---------- Mode jour : verre clair sur fond pastel ---------- */
-html.glass.light:not(.vice):not(.cahier):not(.epure) {
+html.glass.light:not(.vice):not(.cahier):not(.epure):not(.gameboy) {
   --gc-bg: linear-gradient(160deg, rgba(255,255,255,.72), rgba(255,255,255,.42) 55%, rgba(255,255,255,.55));
   --gc-edge: inset 1px 1px 0 -.5px rgba(255,255,255,1), inset -1px -1px 0 -.5px rgba(255,255,255,.7), inset 0 0 0 .5px rgba(0,0,0,.05);
   --gc-shadow: 0 10px 30px -14px rgba(30,40,90,.28);

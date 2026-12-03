@@ -60,6 +60,9 @@ const GLASS_ICONS = import.meta.glob('../quest-icons-glass/*.webp', { eager: tru
 const GLASS_ALIAS: Record<string, string> = { gratitude: 'coeur', marche: 'coeur' };
 const glassIcon = (k: string) => GLASS_ICONS[`../quest-icons-glass/${GLASS_ALIAS[k] || k}.webp`];
 
+/* icônes pixel 4 tons pour le thème Game Boy */
+const GB_ICONS = import.meta.glob('../quest-icons-gb/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+
 const VICE_SET = new Set(Object.values(VICE_ICONS));
 
 /** Icône Vice (tuile de carte du jeu) d'une quête, si elle existe. */
@@ -67,6 +70,7 @@ export function viceBlip(q: Quest): string | undefined { const u = questIcon(q, 
 
 export function questIcon(q: Quest, vice = false): string | undefined {
   const k = q.libKey && ICONS[`../quest-icons/${q.libKey}.webp`] ? q.libKey : (() => { const g = guess(q); return g === BY_STAT[q.stat] && !q.libKey ? STAT_KEY[q.stat] : BY_SCENE_KEY[g]; })();
+  if (UI === 'gameboy') { const gb = GB_ICONS[`../quest-icons-gb/${k}.png`]; if (gb) return gb; }
   if (UI === 'cahier') { const sk = sketchUrl(k); if (sk) return sk; }
   if (UI === 'glass' || UI === 'epure') { const gl = glassIcon(k); if (gl) return gl; }
   if (UI === 'epure') { const fl = flatUrl(k, EP[q.stat] || STATS[q.stat]?.color || '#5b5ff0'); if (fl) return fl; }

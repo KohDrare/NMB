@@ -96,7 +96,9 @@ export interface State {
   adaptSeen?: string;               // date du dernier popup
   calendars?: import('./icsimport').ImportedCal[];   // calendriers importés (Apple)
   whyChains?: WhyChain[];           // chaînes des pourquoi
-  ui?: 'pixel' | 'glass' | 'vice' | 'cahier' | 'epure';
+  ui?: 'pixel' | 'glass' | 'vice' | 'cahier' | 'epure' | 'gameboy';
+  gbShell?: string;
+  gbScreen?: string;
   social?: { handle?: string; shareQuests?: boolean; shareWhy?: boolean };
   music?: { on?: boolean; track?: string };
   viceBg?: string;
