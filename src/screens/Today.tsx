@@ -14,7 +14,7 @@ import { Bar, Panel, RankBadge, Ring } from '../components/ui';
 import { ProgramBuilder } from '../components/ProgramBuilder';
 import { QuestEditor } from '../components/QuestEditor';
 import { WhyCards } from '../components/WhyCards';
-import { courseOf, fmtH, nextExam } from '../lib/study';
+import { arcsOf, classCourse, courseOf, fmtH, getStudy, nextExam } from '../lib/study';
 import { InAppNotif, type Notice } from '../components/InAppNotif';
 import { whyCards } from '../lib/why';
 import { uid } from '../lib/store';
@@ -191,10 +191,10 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
           </Ring>
         </div>
         {(() => {
-          const ev = (state.calendars || []).flatMap(cal => cal.items.filter(i => i.date === day).map(i => ({ ...i, color: cal.color })))
+          const ev = (state.calendars || []).filter(cal => !/session de janvier/i.test(cal.name)).flatMap(cal => cal.items.filter(i => i.date === day && !i.allDay).map(i => { const cc = classCourse(getStudy(state), day, i.time); return { ...i, title: cc ? cc.short : i.title, color: cc?.color || cal.color }; }))
             .sort((a, b) => (a.allDay ? '' : a.time || '').localeCompare(b.allDay ? '' : b.time || ''));
           const tune = props.length > 0 && offset === 0;
-          const st = state.study, sb = st?.plan.find(b => b.d === day), sco = st && sb ? courseOf(st, sb.c) : undefined;
+          const st = getStudy(state), sb = st?.plan.find(b => b.d === day), sco = st && sb ? courseOf(st, sb.c) : undefined;
           const nx = nextExam(st, day), nco = st && nx ? courseOf(st, nx.c) : undefined;
           const jx = nx ? Math.round((new Date(nx.d + 'T12:00').getTime() - new Date(day + 'T12:00').getTime()) / 864e5) : 0;
           const sk = sb ? `${sb.d}:${sb.c}` : '', sok = !!(sk && st?.done?.[sk]);
@@ -202,9 +202,9 @@ export function Today({ state, c, update, onXp, onSettings, onCode }: {
           return (
             <div className="hero-sub">
               {sb && sco && (
-                <button className={`hero-study ${sok ? 'ok' : ''}`} style={{ ['--ac' as string]: sco.color }} onClick={() => { buzz(12); update(s => ({ ...s, study: s.study && { ...s.study, done: { ...(s.study.done || {}), [sk]: !sok } } })); }}>
+                <button className={`hero-study ${sok ? 'ok' : ''}`} style={{ ['--ac' as string]: sco.color }} onClick={() => { buzz(12); update(s => ({ ...s, studyDone: { ...(s.studyDone || {}), [sk]: !sok } })); }}>
                   <span className="hs-ck">{sok ? '✓' : ''}</span>
-                  <span className="hs-t"><b>📚 {sco.short} · {fmtH(sb.h)}</b><span>{sb.note}</span></span>
+                  <span className="hs-t"><b>📚 {(() => { const an = arcsOf(st!, addDays).find(a => a.c === sb.c && a.from <= day && a.to >= day); return an ? `Arc ${an.name}` : sco.short; })()} · {fmtH(sb.h)}</b><span>{sb.note}</span></span>
                   {nx && nco && nx.c === sb.c && jx >= 0 && <span className="hs-x">{jx === 0 ? 'examen auj.' : `exam J-${jx}`}</span>}
                 </button>
               )}

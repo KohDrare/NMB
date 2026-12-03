@@ -94,7 +94,8 @@ export interface State {
   updatedAt?: number;
   adapt?: Record<string, string>;   // questId → date de la dernière mise au point
   adaptSeen?: string;               // date du dernier popup
-  study?: import('./study').Study;                   // plan de session (révisions en arcs + examens)
+  study?: import('./study').Study;
+  studyDone?: Record<string, boolean>;               // blocs de révision faits                   // plan de session (révisions en arcs + examens)
   calendars?: import('./icsimport').ImportedCal[];   // calendriers importés (Apple)
   whyChains?: WhyChain[];           // chaînes des pourquoi
   ui?: 'pixel' | 'glass' | 'vice' | 'cahier' | 'epure' | 'gameboy';

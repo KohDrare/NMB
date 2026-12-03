@@ -13,7 +13,7 @@ import { questFromLib } from '../lib/program';
 import { buzz, uid } from '../lib/store';
 import { dayMinute } from '../lib/game';
 import { isAllDay, isMissed, nowMinute, questKind } from '../lib/focus';
-import { blockOn, courseOf, fmtH, parseStudyHtml } from '../lib/study';
+import { arcsOf, blockOn, classCourse, courseOf, fmtH, getStudy, parseStudyHtml } from '../lib/study';
 import { CATS, CAT_KEYS, fmtDur, guessCat, impCat, type CatK } from '../lib/agenda';
 import { questIcon, viceBlip } from '../components/QuestArt';
 import { Chip, Modal, Panel, RankBadge, Portal } from '../components/ui';
@@ -131,6 +131,9 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
   }, [view, part, monthOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   const [impOpen, setImpOpen] = useState(false);
   const [courseInfo, setCourseInfo] = useState<string | null>(null);
+  const study = getStudy(state);
+  const arcs = study ? arcsOf(study, addDays) : [];
+  const toggleBlock = (k: string, v: boolean) => update(s => ({ ...s, studyDone: { ...(s.studyDone || {}), [k]: v } }));
 
   const arcEnd = addDays(state.arc.start, state.arc.length - 1);
   const starts = phaseStarts(state.arc.length);
@@ -218,7 +221,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(''), 6000); };
   const studyOn = (d: string): (ImportedItem & { color: string; cal: string; w: CalWeight; k: CatK; own?: boolean })[] => {
-    const st = state.study; if (!st) return [];
+    const st = study; if (!st) return [];
     const out: (ImportedItem & { color: string; cal: string; w: CalWeight; k: CatK; own?: boolean })[] = [];
     for (const b of st.plan.filter(b => b.d === d)) { const co = courseOf(st, b.c); if (co) out.push({ date: d, title: `📚 ${co.short} · ${fmtH(b.h)}`, allDay: true, note: b.note, color: co.color, cal: st.name, w: 'normal', k: 'etude', own: true }); }
     for (const e of st.exams.filter(e => e.d === d)) { const co = courseOf(st, e.c); if (co) out.push({ date: d, title: `Examen · ${co.short}`, time: e.s, end: e.e, color: co.color, cal: st.name, w: 'fort', k: 'exam', own: true }); }
@@ -227,7 +230,10 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
   };
   const calsOn = (d: string): (ImportedItem & { color: string; cal: string; w: CalWeight; k: CatK; own?: boolean })[] => [...studyOn(d), ...calsOnly(d)];
   const calsOnly = (d: string): (ImportedItem & { color: string; cal: string; w: CalWeight; k: CatK; own?: boolean })[] =>
-    (state.calendars || []).flatMap(cal => cal.items.filter(i => i.date === d).map(i => ({ ...i, color: cal.color, cal: cal.name, w: cal.weight || 'normal', k: impCat(i.title, cal.name, cal.cat as CatK | 'auto' | undefined) })));
+    (state.calendars || []).filter(cal => !(study && /session de janvier/i.test(cal.name))).flatMap(cal => cal.items.filter(i => i.date === d).map(i => {
+      const k = impCat(i.title, cal.name, cal.cat as CatK | 'auto' | undefined), cc = classCourse(study, d, i.time);
+      return { ...i, title: cc && !/examen/i.test(i.title) ? `${cc.short}${i.loc ? ` · ${i.loc}` : ''}` : i.title, color: cc?.color || cal.color, own: !!cc, cal: cal.name, w: cal.weight || 'normal', k };
+    }));
 
   type Item = { key: string; slot: SlotK; time?: string; min?: number; q?: Quest; icon: string; title: string; sub?: string; state?: 'ok' | 'miss' | 'todo'; color?: string; kind: 'quest' | 'event' | 'imp' | 'obj'; w?: CalWeight; ck?: CatK; own?: boolean; onClick?: () => void };
   const itemsOn = (d: string): Item[] => {
@@ -365,12 +371,26 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
             {wmode === 'carte' ? (<>
               <div className="tw-grid tw-head">
                 {week.map(d => (
-                  <button key={d} className={`tw-d ${d === c.today ? 'today' : ''} ${dayState(d)}`} onClick={() => openDay(d)}>
+                  <button key={d} className={`tw-d ${d === c.today ? 'today' : ''} ${dayState(d)}`} style={(() => { const b = blockOn(study, d); const co = b && study ? courseOf(study, b.c) : undefined; return co ? { ['--ac' as string]: co.color } : undefined; })()} onClick={() => openDay(d)}>
                     <small>{WD_LETTER[weekday(d)]}</small><b>{fromKey(d).getDate()}</b>
                     {objOn(d).length > 0 && <i className="tw-flag" title={objOn(d).map(o => o.title).join(', ')}>🎯</i>}
                   </button>
                 ))}
               </div>
+              {study && (() => {
+                const segs: { c0: number; n: number; co: string; name?: string; s: boolean; e: boolean }[] = [];
+                week.forEach((d, i) => {
+                  const b = blockOn(study, d); if (!b) return;
+                  const last = segs[segs.length - 1], prev = blockOn(study, addDays(d, -1));
+                  const an = arcs.find(a => a.c === b.c && a.from <= d && a.to >= d);
+                  if (last && last.c0 + last.n === i && prev?.c === b.c) { last.n++; last.e = blockOn(study, addDays(d, 1))?.c !== b.c; }
+                  else segs.push({ c0: i, n: 1, co: b.c, name: an?.name, s: prev?.c !== b.c, e: blockOn(study, addDays(d, 1))?.c !== b.c });
+                });
+                return segs.length > 0 && <div className="tw-grid tw-arcs">{segs.map((g, k) => { const co = courseOf(study, g.co); return co && (
+                  <button key={k} className={`tw-arc ${g.s ? 'a-s' : ''} ${g.e ? 'a-e' : ''}`} style={{ gridColumn: `${g.c0 + 1} / span ${g.n}`, ['--ac' as string]: co.color }} onClick={() => setCourseInfo(co.id)}>
+                    <b>{g.name ? (g.n > 1 ? `Arc ${g.name}` : g.name) : co.short}</b>
+                  </button>); })}</div>;
+              })()}
               <div className="tw-grid tw-cols">
                 {week.map(d => {
                   const its = threadOf(d);
@@ -450,8 +470,8 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
           <span className="ap-pill ap-arrows"><button aria-label="Mois précédent" onClick={() => shift(-1)}>‹</button><button aria-label="Mois suivant" onClick={() => shift(1)}>›</button></span>
         </div>
         <p className="mo-hint">Pince pour changer d’affichage, touche un jour pour l’ouvrir.</p>
-        {state.study && (() => {
-          const st = state.study; const tot: Record<string, number> = {};
+        {study && (() => {
+          const st = study; const tot: Record<string, number> = {};
           st.plan.forEach(b => { tot[b.c] = (tot[b.c] || 0) + b.h; });
           const order = [...st.courses].sort((a, b) => (st.exams.find(e => e.c === a.id)?.d || '9').localeCompare(st.exams.find(e => e.c === b.id)?.d || '9'));
           return (
@@ -464,10 +484,10 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
           );
         })()}
         <div className="ap-wd">{WD.map((w, i) => <span key={i}>{w}</span>)}</div>
-        <div className={`ap-grid zs zs-${zoomRef.current} ${state.study ? 'has-arcs' : ''}`} ref={gridRef}>
-          {state.study && (() => {
+        <div className={`ap-grid zs zs-${zoomRef.current} ${study ? 'has-arcs' : ''}`} ref={gridRef}>
+          {study && (() => {
             // arcs : suites de jours consacrés au même cours, coupées à chaque fin de semaine
-            const st = state.study, segs: { r: number; c0: number; n: number; co: string; s: boolean; e: boolean; done: boolean }[] = [];
+            const st = study, segs: { r: number; c0: number; n: number; co: string; s: boolean; e: boolean; done: boolean }[] = [];
             cells.forEach((d, i) => {
               const b = d ? blockOn(st, d) : undefined; if (!d || !b) return;
               const r = Math.floor(i / 7), col = i % 7, last = segs[segs.length - 1];
@@ -476,7 +496,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
               else segs.push({ r, c0: col, n: 1, co: b.c, s: prev?.c !== b.c, e: blockOn(st, addDays(d, 1))?.c !== b.c, done: !!st.done?.[`${d}:${b.c}`] });
             });
             return <div className="ap-arcs" aria-hidden style={{ gridTemplateRows: `repeat(${Math.ceil(cells.length / 7)}, 1fr)` }}>
-              {segs.map((g, k) => { const co = courseOf(st, g.co); return co && <span key={k} className={`ap-arc ${g.s ? 'a-s' : ''} ${g.e ? 'a-e' : ''} ${g.done ? 'done' : ''}`} style={{ gridRow: g.r + 1, gridColumn: `${g.c0 + 1} / span ${g.n}`, ['--ac' as string]: co.color }}><b>{co.short}</b></span>; })}
+              {segs.map((g, k) => { const co = courseOf(st, g.co); const dd = cells[g.r * 7 + g.c0]!; const an = arcs.find(a => a.c === g.co && a.from <= dd && a.to >= dd); return co && <span key={k} className={`ap-arc ${g.s ? 'a-s' : ''} ${g.e ? 'a-e' : ''} ${g.done ? 'done' : ''} ${an ? '' : 'mini'}`} style={{ gridRow: g.r + 1, gridColumn: `${g.c0 + 1} / span ${g.n}`, ['--ac' as string]: co.color }}><b>{an ? an.name : co.short}</b></span>; })}
             </div>;
           })()}
           {cells.map((d, i) => {
@@ -490,7 +510,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
               <button key={i} className={`ap-cell ${wk ? 'we' : ''} ${d === c.today ? 'today' : ''} ${d === sel ? 'sel' : ''}`} onClick={() => { setSel(d); setView('jour'); scrollTo(0, 0); }}>
                 <span className="ap-n">{fromKey(d).getDate()}</span>
                 {st && <i className={`ap-dot ${st}`} />}
-                {state.study?.exams.some(e => e.d === d) && <span className="ap-exam" style={{ ['--ac' as string]: courseOf(state.study!, state.study!.exams.find(e => e.d === d)!.c)?.color }}>📝</span>}
+                {study?.exams.some(e => e.d === d) && <span className="ap-exam" style={{ ['--ac' as string]: courseOf(study, study.exams.find(e => e.d === d)!.c)?.color }}>📝</span>}
                 {qs.length > 0 && <span className="ap-qdots">{qs.map(x => <i key={x.key} className={x.state} style={{ ['--ic' as string]: x.color }} />)}</span>}
                 <span className="ap-chips">
                   {its.map(x => <span key={x.key} className={`ap-chip k-${x.kind} w-${x.w || 'normal'}`} style={{ ['--ic' as string]: x.color, ['--cl' as string]: String(Math.max(1, Math.min(4, Math.round((x.min || 60) / 45)))) }}><span>{x.title}</span>{x.time && <em>{x.time}</em>}</span>)}
@@ -586,7 +606,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
                 const its = schedOn(d);
                 const st = dayState(d);
                 return (
-                  <button key={i} className={`tm-cell ${d === c.today ? 'today' : ''} ${st} ${blockOn(state.study, d) ? 'has-arc' : ''}`} style={{ ['--ac' as string]: (() => { const b = blockOn(state.study, d); return b ? courseOf(state.study!, b.c)?.color : undefined; })() }} onClick={() => { setMonthOpen(false); openDay(d); }}>
+                  <button key={i} className={`tm-cell ${d === c.today ? 'today' : ''} ${st} ${blockOn(study, d) ? 'has-arc' : ''}`} style={{ ['--ac' as string]: (() => { const b = blockOn(study, d); return b ? courseOf(study!, b.c)?.color : undefined; })() }} onClick={() => { setMonthOpen(false); openDay(d); }}>
                     <b>{fromKey(d).getDate()}</b>
                     <span className="tm-dots">{its.slice(0, 6).map(it => <i key={it.key} className="ok" style={{ ['--ic' as string]: it.color }} />)}</span>
                   </button>
@@ -598,8 +618,8 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
         </div></Portal>
       )}
 
-      {courseInfo && state.study && (() => {
-        const st = state.study, co = courseOf(st, courseInfo); if (!co) return null;
+      {courseInfo && study && (() => {
+        const st = study, co = courseOf(st, courseInfo); if (!co) return null;
         const bl = st.plan.filter(b => b.c === co.id), ex = st.exams.filter(e => e.c === co.id);
         const tot = bl.reduce((a, b) => a + b.h, 0), done = bl.filter(b => st.done?.[`${b.d}:${b.c}`]).reduce((a, b) => a + b.h, 0);
         return (
@@ -613,7 +633,7 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
                 {bl.map(b => {
                   const k = `${b.d}:${b.c}`, ok = !!st.done?.[k];
                   return (
-                    <button key={k} className={`ses-b ${ok ? 'ok' : ''} ${b.d === c.today ? 'today' : ''} ${b.d < c.today && !ok ? 'past' : ''}`} onClick={() => update(s => ({ ...s, study: s.study && { ...s.study, done: { ...(s.study.done || {}), [k]: !ok } } }))}>
+                    <button key={k} className={`ses-b ${ok ? 'ok' : ''} ${b.d === c.today ? 'today' : ''} ${b.d < c.today && !ok ? 'past' : ''}`} onClick={() => toggleBlock(k, !ok)}>
                       <span className="ses-ck">{ok ? '✓' : ''}</span>
                       <span className="ses-bt"><small>{prettyDate(b.d)} · {fmtH(b.h)}</small>{b.note}</span>
                     </button>
@@ -677,9 +697,9 @@ export function Agenda({ part, state, c, update }: { part?: 'calendrier' | 'obje
       {/* ---- Import Calendrier Apple ---- */}
       {(part !== 'calendrier' || impOpen) && <Modal open onClose={() => setImpOpen(false)} title="CALENDRIERS"><div>
         <p className="muted small">Importe ton calendrier (boulot, cours, entraînements) pour voir tes journées chargées directement dans NMB, à côté de tes quêtes.</p>
-        {state.study && (
-          <div className="imp-cal" style={{ borderLeftColor: state.study.courses[0]?.color }}>
-            <div><b>📚 {state.study.name}</b><small>Plan de session · {state.study.plan.length} jours de révision, {state.study.exams.length} examens, {state.study.courses.length} cours</small></div>
+        {study && (
+          <div className="imp-cal" style={{ borderLeftColor: study.courses[0]?.color }}>
+            <div><b>📚 {study.name}</b><small>Plan de session · {study.plan.length} jours de révision, {study.exams.length} examens</small></div>
             <button className="btn ghost danger" onClick={() => update(s => ({ ...s, study: undefined }))}>Retirer</button>
           </div>
         )}
