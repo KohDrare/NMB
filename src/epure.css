@@ -1,0 +1,170 @@
+/* =====================================================================
+   NMB · Épure — simple et efficace, façon app Apple
+   Fond pastel doux, cartes blanches très arrondies avec une teinte de couleur
+   à gauche, icônes plates en couleur, typo système grasse. Jour et nuit.
+   Se pose sur la mise en page « glass » (html.glass.epure).
+   ===================================================================== */
+
+html.glass.epure {
+  --display: -apple-system, 'SF Pro Display', 'SF Pro Rounded', BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
+  --body: -apple-system, 'SF Pro Text', BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
+  --mono: var(--body);
+  --text: #12131a; --muted: rgba(60, 64, 82, .62); --tertiary: rgba(60, 64, 82, .32);
+  --group: #ffffff; --group2: #f6f7fb; --panel: #ffffff;
+  --fill: rgba(30, 40, 80, .06); --fill2: rgba(30, 40, 80, .04);
+  --sep: rgba(30, 40, 80, .08); --line: rgba(30, 40, 80, .08);
+  --good: #22a86d; --warn: #e8890c; --bad: #ef4444;
+  --ep-shadow: 0 1px 2px rgba(20, 30, 70, .04), 0 12px 32px -14px rgba(30, 40, 100, .22);
+  --ep-r: 24px;
+  --lg-blur: none; --lg-bg: #fff; --lg-edge: none; --lg-shadow: var(--ep-shadow);
+  letter-spacing: -.01em;
+
+  /* ---------- Fond pastel ---------- */
+  & body {
+    background:
+      radial-gradient(70% 45% at 0% 0%, #d6e4ff 0%, transparent 70%),
+      radial-gradient(60% 40% at 100% 12%, #f3d9f3 0%, transparent 70%),
+      radial-gradient(65% 45% at 0% 100%, #d5f3e6 0%, transparent 70%),
+      radial-gradient(60% 45% at 100% 95%, #ffe4d2 0%, transparent 70%),
+      #eef1fb;
+    background-attachment: fixed;
+  }
+  & .bg-fx, & .scroll-edge, & .tabbar::before { display: none !important; }
+
+  /* ---------- Typo ---------- */
+  & .screen-title, & .ap-title, & .rsec, & .me-h, & .lg-title { font-family: var(--display) !important; font-weight: 800 !important; letter-spacing: -.03em !important; text-transform: none !important; }
+  & .panel-label span:first-child { font-family: var(--body) !important; font-weight: 700 !important; font-size: 13px !important; color: var(--muted) !important; text-transform: none !important; letter-spacing: 0 !important; }
+  & .q-name, & .quest .q-title { font-weight: 700; letter-spacing: -.02em; text-transform: none !important; }
+  & .mono { font-family: var(--body); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+  & em { color: var(--accent); }
+
+  /* ---------- Cartes blanches, très arrondies, ombre douce ---------- */
+  & .panel, & .tune-banner, & .sys-line, & .rules, & .done-fold, & .kpi, & .rcard, & .rmaster, & .rduel, & .parole-day,
+  & .me-tile, & .me-now, & .me-attr, & .me-badge, & .me-in, & .me-menu, & .qh-card, & .wk-next, & .wk-day, & .imp-cal, & .sheet-btn,
+  & .insight, & .nt-row, & .tl-tips, & .tl-wave, & .day-card, & .me-card, & .catchup, & .arc-hero, & .qstat, & .holds, & .ui-style, & .theme,
+  & .help-card, & .r, & .master, & .rx, & .fold, & .duel, & .creed, & .algo, & .chain-box, & .whyc-face, & .ms-lesson, & .preset, & .opt, & .gg, & .mantra-card.card {
+    background: var(--group) !important; border: 0 !important; border-radius: var(--ep-r) !important;
+    box-shadow: var(--ep-shadow) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  }
+  & .panel .panel, & .panel .qstat { box-shadow: none !important; background: var(--group2) !important; }
+  & .mantra-card, & .panel.journal { background: none !important; box-shadow: none !important; }
+
+  /* quêtes : une teinte de leur couleur à gauche, comme une étiquette */
+  & .quests.quests { gap: 12px; }
+  & .quests .quest.quest, & .quest {
+    background: linear-gradient(100deg, color-mix(in srgb, var(--stat) 18%, #fff) 0%, #fff 62%) !important;
+    border: 0 !important; border-radius: var(--ep-r) !important; box-shadow: var(--ep-shadow) !important; backdrop-filter: none !important; }
+  & .quest + .quest::after { content: none !important; }
+  & .quest.done { opacity: .62; }
+  & .q-ill { background: none !important; box-shadow: none !important; }
+  & .q-ill img { filter: none !important; }
+  & .q-check { border-radius: 50% !important; border: 2px solid color-mix(in srgb, var(--stat) 55%, #c9cedb) !important; background: #fff !important; box-shadow: none !important; }
+  & .quest.done .q-check { background: var(--good) !important; border-color: var(--good) !important; }
+  & .q-per, & .q-meta { color: var(--muted) !important; }
+  & .q-stat, & .q-sk { color: color-mix(in srgb, var(--stat) 70%, #000) !important; }
+
+  /* ---------- Boutons, segments, puces ---------- */
+  & .btn { border-radius: 14px !important; border: 0 !important; background: var(--fill) !important; color: var(--text) !important; box-shadow: none !important; font-weight: 700; text-transform: none !important; letter-spacing: -.01em !important; backdrop-filter: none !important; }
+  & .btn.primary { background: var(--accent) !important; color: #fff !important; box-shadow: 0 8px 20px -8px var(--accent) !important; }
+  & .btn.danger, & .btn.ghost.danger { color: var(--bad) !important; }
+  & .seg { background: var(--fill) !important; border: 0 !important; border-radius: 14px !important; box-shadow: none !important; backdrop-filter: none !important; padding: 3px; }
+  & .seg button { border-radius: 11px !important; color: var(--muted); }
+  & .seg button.on { background: #fff !important; color: var(--text) !important; box-shadow: 0 2px 8px rgba(20,30,70,.12) !important; }
+  & .chip { border-radius: 99px !important; background: var(--fill) !important; border: 0 !important; color: var(--text) !important; }
+  & .chip.on, & .chip.active { background: var(--accent) !important; color: #fff !important; }
+  & .icon-btn, & .ap-pill { background: #fff !important; border: 0 !important; border-radius: 99px !important; box-shadow: var(--ep-shadow) !important; color: var(--text) !important; backdrop-filter: none !important; }
+  & .field input, & .field textarea, & .input { background: var(--fill) !important; border: 0 !important; border-radius: 14px !important; color: var(--text) !important; }
+  & .rule-st { border-radius: 99px !important; }
+  & .rule { border-radius: 16px !important; background: var(--group2) !important; }
+
+  /* ---------- En-tête du jour ---------- */
+  & .arc-num { background: none !important; -webkit-text-fill-color: var(--text) !important; color: var(--text) !important; filter: none !important; font-weight: 800 !important; letter-spacing: -.05em !important; }
+  & .ph-stats .pill { background: #fff !important; border: 0 !important; border-radius: 99px !important; box-shadow: var(--ep-shadow) !important; backdrop-filter: none !important; }
+
+  /* ---------- Barre d'onglets ---------- */
+  & .tabbar-pill { background: rgba(255,255,255,.92) !important; border: 0 !important; border-radius: 28px !important; box-shadow: 0 10px 30px -10px rgba(30,40,100,.3), 0 1px 2px rgba(20,30,70,.06) !important; backdrop-filter: blur(20px) !important; -webkit-backdrop-filter: blur(20px) !important; }
+  & .tabbar-pill::before, & .tabbar-pill::after { display: none !important; }
+  & .tb-ind { background: color-mix(in srgb, var(--accent) 13%, transparent) !important; box-shadow: none !important; border-radius: 20px !important; }
+  & .tabbar button { color: #8a90a2 !important; }
+  & .tabbar button.on { color: var(--accent) !important; }
+  & .nav-compact-in { background: #fff !important; box-shadow: var(--ep-shadow) !important; color: var(--text) !important; border: 0 !important; }
+
+  /* ---------- Agenda ---------- */
+  & .tw-d b { border-radius: 14px; }
+  & .tw-d.today b { background: var(--accent) !important; color: #fff !important; box-shadow: 0 6px 14px -6px var(--accent); }
+  & .tw-pill { border-radius: 14px !important; background: color-mix(in srgb, var(--ic) 15%, #fff) !important; border: 0 !important; box-shadow: 0 4px 12px -8px rgba(30,40,100,.4) !important; }
+  & .tw-pill.k-quest.ok { background: color-mix(in srgb, var(--ic) 32%, #fff) !important; }
+  & .tw-pill.next { box-shadow: 0 0 0 2.5px var(--accent) !important; animation: none !important; }
+  & .wk-next { background: linear-gradient(100deg, color-mix(in srgb, var(--ic) 16%, #fff), #fff 65%) !important; }
+  & .dv-ev { border-radius: 12px !important; border: 0 !important; background: color-mix(in srgb, var(--ic) 16%, #fff) !important; color: var(--text) !important; }
+  & .dv-now { background: var(--bad) !important; }
+  & .tm-sheet, & .pk-sheet { background: #fff !important; border: 0 !important; border-radius: 28px 28px 0 0 !important; box-shadow: 0 -10px 40px -10px rgba(30,40,100,.25) !important; backdrop-filter: none !important; }
+  & .ap-chip { border-radius: 8px !important; }
+  & .ap-cell.today .ap-n { background: var(--accent) !important; }
+
+  /* ---------- Fenêtres ---------- */
+  & .modal-back { background: rgba(20, 24, 40, .28) !important; backdrop-filter: blur(4px) !important; }
+  & .modal { background: #fff !important; border: 0 !important; border-radius: 30px 30px 0 0 !important; box-shadow: 0 -10px 40px -10px rgba(30,40,100,.25) !important; backdrop-filter: none !important; }
+  & .toast, & .sys-pop { background: #fff !important; border: 0 !important; border-radius: 20px !important; box-shadow: 0 12px 32px -10px rgba(30,40,100,.3) !important; color: var(--text) !important; backdrop-filter: none !important; }
+
+  /* ---------- Rise ---------- */
+  & .rcard, & .rmaster { background: linear-gradient(160deg, color-mix(in srgb, var(--ic) 16%, #fff), #fff 70%) !important; color: var(--text) !important; }
+  & .rc-txt b, & .rmaster b { color: var(--text) !important; }
+  & .rhero { border-radius: var(--ep-r) !important; box-shadow: 0 12px 28px -12px #ff6a3d !important; }
+  & .rduel { color: var(--text) !important; }
+
+  /* ---------- Moi ---------- */
+  & .me-hero { background: linear-gradient(150deg, color-mix(in srgb, var(--hc) 22%, #fff), #fff 70%) !important; border-radius: 28px !important; box-shadow: var(--ep-shadow) !important; }
+  & .me-hero-glow { display: none; }
+  & .me-attr { background: linear-gradient(160deg, color-mix(in srgb, var(--ac) 14%, #fff), #fff 70%) !important; }
+  & .me-attr-h b { color: color-mix(in srgb, var(--ac) 75%, #000) !important; }
+  & .me-attr.top { box-shadow: 0 0 0 2px var(--ac), var(--ep-shadow) !important; }
+  & .me-tile.fire b { color: #f26b1d; }
+  & .me-badge.on span { background: linear-gradient(135deg, #ffd56b, #ff9f43); box-shadow: 0 6px 14px -6px #ff9f43; }
+
+  /* ---------- Stats par quête ---------- */
+  & .qh-c { border-radius: 5px; }
+  & .qh-c.off, & .qh-c.miss { background: rgba(30, 40, 80, .06) !important; }
+  & .qh-today { border-radius: 50% !important; }
+
+  /* ---------- Outils ---------- */
+  & .tl-ring .fg { filter: none; }
+}
+
+/* ---------- Nuit : même esprit, fond graphite ---------- */
+html.glass.epure:not(.light) {
+  --text: #f3f4f8; --muted: rgba(225, 230, 245, .6); --tertiary: rgba(225, 230, 245, .3);
+  --group: #1b1e26; --group2: #232733; --panel: #1b1e26;
+  --fill: rgba(255, 255, 255, .07); --fill2: rgba(255, 255, 255, .04);
+  --sep: rgba(255, 255, 255, .08); --line: rgba(255, 255, 255, .08);
+  --ep-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 14px 34px -16px rgba(0, 0, 0, .7);
+  & body {
+    background:
+      radial-gradient(70% 45% at 0% 0%, rgba(91, 95, 240, .22) 0%, transparent 70%),
+      radial-gradient(60% 40% at 100% 15%, rgba(214, 90, 200, .14) 0%, transparent 70%),
+      radial-gradient(65% 45% at 0% 100%, rgba(34, 168, 109, .14) 0%, transparent 70%),
+      #0f1116;
+    background-attachment: fixed;
+  }
+  & .quests .quest.quest, & .quest { background: linear-gradient(100deg, color-mix(in srgb, var(--stat) 20%, #1b1e26) 0%, #1b1e26 62%) !important; }
+  & .q-check { background: transparent !important; }
+  & .seg button.on { background: #2c313d !important; }
+  & .icon-btn, & .ap-pill, & .ph-stats .pill, & .nav-compact-in { background: #1b1e26 !important; }
+  & .tabbar-pill { background: rgba(27, 30, 38, .92) !important; }
+  & .tw-pill { background: color-mix(in srgb, var(--ic) 22%, #1b1e26) !important; }
+  & .tw-pill.k-quest.ok { background: color-mix(in srgb, var(--ic) 40%, #1b1e26) !important; }
+  & .wk-next { background: linear-gradient(100deg, color-mix(in srgb, var(--ic) 22%, #1b1e26), #1b1e26 65%) !important; }
+  & .dv-ev { background: color-mix(in srgb, var(--ic) 22%, #1b1e26) !important; }
+  & .tm-sheet, & .pk-sheet, & .modal, & .toast, & .sys-pop { background: #1b1e26 !important; }
+  & .rcard, & .rmaster { background: linear-gradient(160deg, color-mix(in srgb, var(--ic) 22%, #1b1e26), #1b1e26 70%) !important; }
+  & .me-hero { background: linear-gradient(150deg, color-mix(in srgb, var(--hc) 26%, #1b1e26), #1b1e26 70%) !important; }
+  & .me-attr { background: linear-gradient(160deg, color-mix(in srgb, var(--ac) 18%, #1b1e26), #1b1e26 70%) !important; }
+  & .me-attr-h b { color: var(--ac) !important; }
+  & .q-stat, & .q-sk { color: var(--stat) !important; }
+}
+
+/* aperçu dans les réglages */
+.ui-epure .ui-prev { background: radial-gradient(60% 60% at 0% 0%, #d6e4ff, transparent), radial-gradient(60% 60% at 100% 100%, #ffe4d2, transparent), #eef1fb; }
+.ui-epure .ui-prev i { background: #fff; border-radius: 10px; box-shadow: 0 4px 10px -4px rgba(30,40,100,.3); }
+.ui-epure .ui-prev i:nth-child(1) { background: linear-gradient(90deg, #dfe8ff, #fff 70%); }
+.ui-epure .ui-prev i:nth-child(3) { background: #5b5ff0; }

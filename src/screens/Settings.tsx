@@ -157,6 +157,7 @@ export function Settings({ state, c, update, replace, acct, part }: {
             ['vice', 'Vice', 'Coucher de soleil à Vice City, néons et palmiers.', '🌴'],
             ['pixel', 'Pixel', 'Le Système façon Solo Leveling.', '⚔️'],
             ['cahier', 'Cahier', 'Une feuille de cahier, au crayon et au stylo bille.', '✏️'],
+            ['epure', 'Épure', 'Simple et efficace : cartes blanches, couleurs douces.', '☁️'],
           ] as const).map(([k, name, desc, ic]) => (
             <button key={k} className={`ui-style ${(state.ui || 'glass') === k ? 'on' : ''} ui-${k}`} onClick={() => update(s => ({ ...s, ui: k }))}>
               <span className="ui-prev"><i /><i /><i /></span>
@@ -192,7 +193,7 @@ export function Settings({ state, c, update, replace, acct, part }: {
 
       {state.ui === 'vice' && <MusicPanel state={state} update={update} />}
 
-      {state.ui !== 'vice' && state.ui !== 'cahier' && <Panel label="THÈME">
+      {state.ui !== 'vice' && state.ui !== 'cahier' && state.ui !== 'epure' && <Panel label="THÈME">
         <div className="themes">
           {(Object.keys(THEMES) as ThemeKey[]).map(k => (
             <button key={k} className={`theme ${state.theme === k ? 'on' : ''}`} onClick={() => update(s => ({ ...s, theme: k }))}

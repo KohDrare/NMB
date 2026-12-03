@@ -93,3 +93,18 @@ export function sketchUrl(key: string): string | undefined {
   }
   return u;
 }
+
+/* Thème Épure : les mêmes dessins en version plate et nette, à la couleur de l'attribut */
+const flatCache = new Map<string, string>();
+export function flatUrl(key: string, color: string): string | undefined {
+  const body = S[key];
+  if (!body) return undefined;
+  const id = key + color;
+  let u = flatCache.get(id);
+  if (!u) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 52 52" fill="none" stroke="${color}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+    u = 'data:image/svg+xml,' + encodeURIComponent(svg);
+    flatCache.set(id, u);
+  }
+  return u;
+}

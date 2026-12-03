@@ -1,0 +1,55 @@
+/* =====================================================================
+   Liquid Glass : les cartes deviennent vraiment du verre
+   (translucides, floutent ce qui est derrière, reflet sur le bord),
+   posées sur un fond plus coloré pour que le verre se voie.
+   Seulement le thème Liquid Glass (pas Vice, Cahier ni Épure).
+   ===================================================================== */
+
+html.glass:not(.vice):not(.cahier):not(.epure) {
+  --gc-bg: linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,.05) 55%, rgba(255,255,255,.08));
+  --gc-edge: inset 1px 1px 0 -.5px rgba(255,255,255,.5), inset -1px -1px 0 -.5px rgba(255,255,255,.22), inset 0 0 0 .5px rgba(255,255,255,.14);
+  --gc-shadow: 0 10px 30px -12px rgba(0,0,0,.55);
+  --gc-blur: blur(22px) saturate(180%);
+
+  /* fond : des taches de couleur qui bougent doucement, pour que le verre ait quelque chose à flouter */
+  & .bg-fx { background: radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 60%), #05060a !important; }
+  & .bg-fx::before { opacity: .95 !important; width: 560px !important; height: 560px !important; }
+  & .bg-fx::after { opacity: .8 !important; width: 540px !important; height: 540px !important; }
+
+  & .panel, & .tune-banner, & .sys-line, & .rules, & .done-fold, & .kpi, & .rcard, & .rmaster, & .parole-day,
+  & .me-tile, & .me-now, & .me-attr, & .me-badge, & .me-in, & .me-menu, & .qh-card, & .wk-next, & .wk-day, & .imp-cal, & .sheet-btn,
+  & .insight, & .nt-row, & .tl-tips, & .day-card, & .me-card, & .catchup, & .arc-hero, & .qstat, & .help-card, & .r, & .master, & .rx,
+  & .fold, & .creed, & .algo, & .chain-box, & .whyc-face, & .ms-lesson, & .preset, & .opt, & .gg {
+    background: var(--gc-bg) !important; border: 0 !important;
+    backdrop-filter: var(--gc-blur) !important; -webkit-backdrop-filter: var(--gc-blur) !important;
+    box-shadow: var(--gc-edge), var(--gc-shadow) !important;
+  }
+  & .panel .panel, & .panel .qstat, & .panel .qh-card, & .panel .me-in { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(255,255,255,.05) !important; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.1) !important; }
+  & .mantra-card, & .panel.journal { background: none !important; box-shadow: none !important; backdrop-filter: none !important; }
+
+  /* quêtes : verre teinté de leur couleur */
+  & .quests .quest.quest {
+    background: linear-gradient(105deg, color-mix(in srgb, var(--stat) 26%, transparent), transparent 62%), var(--gc-bg) !important;
+    backdrop-filter: var(--gc-blur) !important; -webkit-backdrop-filter: var(--gc-blur) !important;
+    box-shadow: var(--gc-edge), 0 12px 34px -14px color-mix(in srgb, var(--stat) 60%, rgba(0,0,0,.6)) !important; }
+  & .quests .quest.quest.done { background: var(--gc-bg) !important; box-shadow: var(--gc-edge) !important; opacity: .7; }
+  & .rcard, & .rmaster { background: linear-gradient(160deg, color-mix(in srgb, var(--ic) 34%, transparent), transparent 70%), var(--gc-bg) !important; }
+  & .me-hero { background: linear-gradient(150deg, color-mix(in srgb, var(--hc) 34%, transparent), transparent 70%), var(--gc-bg) !important;
+    backdrop-filter: var(--gc-blur) !important; -webkit-backdrop-filter: var(--gc-blur) !important; box-shadow: var(--gc-edge), var(--gc-shadow) !important; }
+  & .me-attr { background: linear-gradient(160deg, color-mix(in srgb, var(--ac) 26%, transparent), transparent 70%), var(--gc-bg) !important; }
+  & .me-attr.top { box-shadow: var(--gc-edge), 0 0 0 1.5px var(--ac), 0 0 22px -6px var(--ac) !important; }
+  & .wk-next { background: linear-gradient(105deg, color-mix(in srgb, var(--ic) 30%, transparent), transparent 65%), var(--gc-bg) !important; }
+  & .rule { background: rgba(255,255,255,.06) !important; }
+}
+
+/* ---------- Mode jour : verre clair sur fond pastel ---------- */
+html.glass.light:not(.vice):not(.cahier):not(.epure) {
+  --gc-bg: linear-gradient(160deg, rgba(255,255,255,.72), rgba(255,255,255,.42) 55%, rgba(255,255,255,.55));
+  --gc-edge: inset 1px 1px 0 -.5px rgba(255,255,255,1), inset -1px -1px 0 -.5px rgba(255,255,255,.7), inset 0 0 0 .5px rgba(0,0,0,.05);
+  --gc-shadow: 0 10px 30px -14px rgba(30,40,90,.28);
+  & .bg-fx { background: radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%), #eef0f7 !important; }
+  & .bg-fx::before { opacity: .55 !important; }
+  & .bg-fx::after { opacity: .5 !important; }
+  & .panel .panel, & .panel .qstat, & .panel .qh-card, & .panel .me-in { background: rgba(255,255,255,.5) !important; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.05) !important; }
+  & .rule { background: rgba(255,255,255,.5) !important; }
+}

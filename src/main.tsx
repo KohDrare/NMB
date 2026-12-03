@@ -11,6 +11,8 @@ import '@fontsource/caveat/latin-600.css';
 import '@fontsource/caveat/latin-700.css';
 import '@fontsource/patrick-hand/latin-400.css';
 import './cahier.css';
+import './epure.css';
+import './glass-cards.css';
 import { startUpdater } from './updater';
 import { initScrollLock } from './scrolllock';
 initScrollLock();

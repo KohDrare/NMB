@@ -1,9 +1,12 @@
 import type React from 'react';
 import type { Quest, StatKey } from '../lib/types';
-import { sketchUrl } from '../lib/sketchIcons';
+import { flatUrl, sketchUrl } from '../lib/sketchIcons';
+import { STATS } from '../lib/game';
 
 /* style d'interface courant (réglé par App à chaque rendu) : le thème Cahier remplace les icônes par des dessins au crayon */
 let UI = '';
+/* couleurs plus franches pour les icônes plates sur fond blanc (thème Épure) */
+const EP: Record<string, string> = { force: '#f0464b', vitalite: '#22a86d', focus: '#2f80ed', discipline: '#8b5cf6', sagesse: '#e89a12', confiance: '#f26b1d' };
 export const setArtUi = (u: string) => { UI = u; };
 
 /* =====================================================================
@@ -60,6 +63,7 @@ export function viceBlip(q: Quest): string | undefined { const u = questIcon(q, 
 export function questIcon(q: Quest, vice = false): string | undefined {
   const k = q.libKey && ICONS[`../quest-icons/${q.libKey}.webp`] ? q.libKey : (() => { const g = guess(q); return g === BY_STAT[q.stat] && !q.libKey ? STAT_KEY[q.stat] : BY_SCENE_KEY[g]; })();
   if (UI === 'cahier') { const sk = sketchUrl(k); if (sk) return sk; }
+  if (UI === 'epure') { const fl = flatUrl(k, EP[q.stat] || STATS[q.stat]?.color || '#5b5ff0'); if (fl) return fl; }
   return (vice && VICE_ICONS[`../quest-icons-vice/${k}.webp`]) || ICONS[`../quest-icons/${k}.webp`];
 }
 
